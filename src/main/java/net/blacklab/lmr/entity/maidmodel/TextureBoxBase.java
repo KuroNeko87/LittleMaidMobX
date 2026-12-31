@@ -23,6 +23,11 @@ public abstract class TextureBoxBase {
 		modelMountedYOffset = pMountedYOffset;
 	}
 
+	/** Its model has failed, see {@link TextureBox#isBroken}. */
+	public boolean isBroken() {
+		return false;
+	}
+
 	protected int getRandomColor(int pColor, Random pRand) {
 		List<Integer> llist = new ArrayList<Integer>();
 		for (int li = 0; li < 16; li++) {

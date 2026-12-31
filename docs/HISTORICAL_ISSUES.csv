@@ -32,7 +32,7 @@ Verclene GitHub,"83, 137",Maids do not play in the snow,Defect,83 fixed by afdc9
 Verclene GitHub,91,"Fencers cannot attack some mobs (open, Japanese)",Limitation,Open upstream,Not checked,P2A-4
 Verclene GitHub,138,Register key does not change mode (open),Defect,Open upstream,Not checked,P2A-4
 Verclene GitHub,20,Archers hit friends,Design,Firis adds a setting,Read,P3
-Verclene GitHub,"53, 118, 119",1.6.2 models do not load,Defect,Converter is off in the published JAR,Read,P2A-3
+Verclene GitHub,"53, 118, 119",1.6.2 models do not load,Defect,Fixed in P2A-3,Read,P2A-3
 Verclene GitHub,142,"Glowing armour textures turn white (open, Japanese)",Defect,Open upstream,Not checked,P2A-3
 Verclene GitHub,"13, 112",Player skin damaged by the mod,Defect,Closed upstream,Check,P2A-3
 CurseForge issue,9,Breaking skins,Historical report,May be the same as 13 and 112,Not checked,P2A-3
@@ -70,5 +70,5 @@ Japanese wiki,littleMaidMob pages,Cook burns wooden tools as fuel,Limitation,Pro
 Japanese wiki,littleMaidMob pages,Fuel lost while cooking with a full inventory,Historical report,"Likely LMMX-042, fixed in P2A-1",Reproduced with finished food,P2A-1
 Japanese wiki,littleMaidMob pages,Armour or colour shown only after an update,Historical report,,Not tried,P2A-2
 Japanese wiki,littleMaidMob pages,Healer and torch layer keep working while she waits,Intended,Keep,Read,P2A-4
-Japanese wiki,littleMaidMob pages,The ymntSet pack does not load,Compatibility,,See PACK_COMPATIBILITY if included,P2A-3
-Japanese wiki,blog,MORU voice pack: the readme inside the folder stops Firis from loading it,Defect,Our loader must ignore other files,Read,P2A-3
+Japanese wiki,littleMaidMob pages,The ymntSet pack does not load,Compatibility,"One look drawn, eight need MF-4",See PACK_COMPATIBILITY if included,P2A-3
+Japanese wiki,blog,MORU voice pack: the readme inside the folder stops Firis from loading it,Defect,Fixed in P2A-3: other files are ignored,Read,P2A-3

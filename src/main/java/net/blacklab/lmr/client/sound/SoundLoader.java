@@ -1,353 +1,202 @@
 package net.blacklab.lmr.client.sound;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.MalformedURLException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
-import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipException;
-import java.util.zip.ZipFile;
-import java.util.zip.ZipInputStream;
+import java.util.Map;
+import java.util.Set;
 
-import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
-import org.apache.logging.log4j.Level;
-
-import net.blacklab.lmr.util.helper.LoaderHelper;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.maidmodel.TextureBox;
+import net.blacklab.lmr.pack.PackFile;
+import net.blacklab.lmr.pack.PackLibrary;
 import net.blacklab.lmr.util.EnumSound;
-import net.blacklab.lmr.util.FileList;
 import net.blacklab.lmr.util.manager.ModelManager;
-import net.minecraftforge.fml.common.FMLLog;
 
 /**
- * 新サウンドローディング(from 4.3)
- *
+ * Reads voice packs. "littleMaidMob.cfg" is for every maid, a file with the name of a look is for that look.
+ * Lines look like "se_attack=name" or "se_attack=look;color;name,...". Everything else in a pack is ignored.
  */
 public class SoundLoader {
 
-	protected static SoundLoader instance = new SoundLoader();
-	private boolean found = false;
-	private boolean sound = false;
+	/** A sound file in a pack. */
+	private record Sound(PackFile pack, String entry) {}
 
-	private List<String> loadedTPNames;
+	private static final int MAX_SETTINGS = 256 << 10;
 
-	private List<String> pathStore;
+	/** The sound files that are used. The place in this list is their name for the game. */
+	private static List<Sound> sounds = new ArrayList<>();
+	private static boolean found;
 
-	public SoundLoader() {
-		pathStore = new ArrayList<String>();
-		loadedTPNames = new ArrayList<String>();
-	}
-
+	/** At least one voice was found. Without voice packs the game's own sounds are used. */
 	public static boolean isFoundSoundpack() {
-		return instance.found;
-	}
-
-	public static boolean isSoundLoaded() {
-		return instance.sound;
+		return found;
 	}
 
 	public static void load() {
-		// 読み込みを開始するstaticメソッド．
-		// 処理用のメソッドは全てインスタンス内に．
-		for (TextureBox box: ModelManager.getTextureList()) {
-			String s = box.textureName;
-			if (s!=null && !s.isEmpty()) {
-				instance.loadedTPNames.add(s);
+		SoundRegistry.clear();
+		sounds = new ArrayList<>();
+		found = false;
+		Map<String, String> looks = new HashMap<>();
+		for (TextureBox box : ModelManager.getTextureList()) {
+			if (box.textureName != null) {
+				looks.put(PackFile.small(box.textureName), box.textureName);
 			}
 		}
 
-		instance.searchDir(FileList.dirMods);
+		Map<PackFile, Set<String>> names = new HashMap<>();
+		for (PackFile pack : PackLibrary.packs()) {
+			if (!PackLibrary.isUsed(pack) || pack.sounds().isEmpty()) {
+				continue;
+			}
+			for (String entry : pack.settings()) {
+				String file = PackFile.small(entry.substring(entry.lastIndexOf('/') + 1));
+				String name = file.substring(0, file.length() - ".cfg".length());
+				boolean general = name.equals("littlemaidmob");
+				if (!general && !looks.containsKey(name)) {
+					continue;
+				}
+				String look = general ? looks.get(PackFile.small(pack.name).replaceFirst("\\.zip$", "")) : looks.get(name);
+				try {
+					decodeConfig(pack, entry, look, names.computeIfAbsent(pack, key -> new HashSet<>()));
+				} catch (IOException e) {
+					pack.problem(entry + " cannot be read: " + e.getMessage());
+				}
+			}
+		}
 		SoundRegistry.copySoundsAdjust();
-		instance.appendPath();
-		instance.createJson();
+
+		Set<String> registered = new HashSet<>(SoundRegistry.getRegisteredNamesList());
+		// First the files of the pack that names the sound. Only names that are still silent take them from other packs.
+		names.forEach((pack, own) -> addFiles(pack, own));
+		registered.removeIf(name -> SoundRegistry.getPathListFromRegisteredName(name) != null);
+		if (!registered.isEmpty()) {
+			for (PackFile pack : PackLibrary.packs()) {
+				if (PackLibrary.isUsed(pack) && pack.origin == PackFile.Origin.PACK) {
+					addFiles(pack, registered);
+				}
+			}
+		}
+		found = !sounds.isEmpty();
 	}
 
-	private static Pattern CFG_FILE_PATTERN = Pattern.compile("(.+)\\.cfg");
-
-	private void searchDir(File f) {
-		if (!f.isDirectory()) {
-			throw new IllegalStateException(f.getName()+" is not a directory!");
-		}
-		for (File t: f.listFiles()) {
-			if (t.isDirectory()) {
-				searchDir(t);
-			}
-			if (t.getName().endsWith(".zip")) {
-				searchZip(t, Charset.forName("UTF-8"));
-			}
-			if (t.getName().endsWith(".ogg")) {
-				String c1 = LoaderHelper.getLinuxAntiDotName(t.getAbsolutePath());
-				String c2 = LoaderHelper.getLinuxAntiDotName(FileList.dirMods.getAbsolutePath());
-				String p = c1.substring(c2.length());
-				if (p.startsWith("/")) {
-					p = p.substring(1);
+	/** Files whose folder and name match a sound. "attack1.ogg" and "attack2.ogg" are two versions of "attack". */
+	private static void addFiles(PackFile pack, Set<String> names) {
+		for (String entry : pack.sounds()) {
+			String name = PackFile.small(entry);
+			name = name.substring(0, name.length() - ".ogg".length()).replaceFirst("(?<=.)[0-9]+$", "").replace('/', '.');
+			Set<String> matches = new HashSet<>();
+			for (int from = 0; ; ) {
+				String part = name.substring(from);
+				if (names.contains(part)) {
+					matches.add(part);
 				}
-				pathStore.add(p);
+				if (names.contains("littlemaidmob." + part)) {
+					matches.add("littlemaidmob." + part);
+				}
+				from = name.indexOf('.', from) + 1;
+				if (from == 0 || name.indexOf('.', from) < 0) {
+					break;
+				}
 			}
-			Matcher matcher = CFG_FILE_PATTERN.matcher(t.getName());
-			if (matcher.find()) {
-				String cfgName = matcher.group(1);
-				if ("littleMaidMob".equals(cfgName)) {
-					LittleMaidReengaged.Debug("Cfg found in file %s", t.getAbsolutePath());
-					try {
-						decodeConfig(new FileInputStream(t), null);
-					} catch (FileNotFoundException e) {
-						LittleMaidReengaged.Debug("Cfg read fail: UNEXPECTED NOT FOUND.");
-					}
-				}
-				if (loadedTPNames.contains(cfgName)) {
-					try {
-						LittleMaidReengaged.Debug("Cfg found (T)in file %s", t.getAbsolutePath());
-						decodeConfig(new FileInputStream(t), cfgName);
-					} catch (FileNotFoundException e) {
-						LittleMaidReengaged.Debug("Cfg read fail: UNEXPECTED NOT FOUND.");
-					}
-				}
+			if (!matches.isEmpty()) {
+				String number = String.valueOf(sounds.size());
+				sounds.add(new Sound(pack, entry));
+				pack.voices++;
+				matches.forEach(match -> SoundRegistry.registerSoundPath(match, number));
 			}
 		}
 	}
 
-	private void searchZip(File f, Charset charset) {
-		String zipname = LoaderHelper.getFileName(LoaderHelper.getLinuxAntiDotName(f.getAbsolutePath()));
-		if (zipname.endsWith(".zip")) {
-			zipname = zipname.substring(0, zipname.length()-4);
-		}
+	/** The content of a sound file, by its number. */
+	public static java.io.InputStream open(int number) throws IOException {
+		Sound sound = sounds.get(number);
+		return sound.pack().openSound(sound.entry());
+	}
+
+	public static int count() {
+		return sounds.size();
+	}
+
+	private static String text(byte[] content) {
 		try {
-			FileInputStream inputStream = new FileInputStream(f);
-			ZipInputStream zipInputStream = new ZipInputStream(inputStream, charset);
-			ZipEntry entry;
-			while ((entry = zipInputStream.getNextEntry()) != null) {
-				String fName = LoaderHelper.getFileName(entry.getName());
-				Matcher matcher = CFG_FILE_PATTERN.matcher(fName);
-				if (matcher.find()) {
-					String cfgName = matcher.group(1);
-					if ("littleMaidMob".equals(cfgName)) {
-						LittleMaidReengaged.Debug("Cfg found in zip %s -> %s", f.getAbsolutePath(), entry.getName());
-						ZipFile zipFile = new ZipFile(f);
-						decodeConfig(zipFile.getInputStream(new ZipArchiveEntry(entry.getName())), loadedTPNames.contains(zipname) ? zipname : null);
-						zipFile.close();
-					}
-					if (loadedTPNames.contains(cfgName)) {
-						LittleMaidReengaged.Debug("Cfg found (T)in zip %s -> %s", f.getAbsolutePath(), entry.getName());
-						ZipFile zipFile = new ZipFile(f);
-						decodeConfig(zipFile.getInputStream(new ZipArchiveEntry(entry.getName())), cfgName);
-						zipFile.close();
-					}
-				}
-				if (entry.getName().endsWith(".ogg")) {
-					String fString = entry.getName().substring(entry.getName().startsWith("/") ? 1 : 0);
-					pathStore.add(fString);
-				}
-			}
-			zipInputStream.close();
-		} catch (ZipException e) {
-			e.printStackTrace();
-		} catch (IOException e) {
-			e.printStackTrace();
-		} catch (IllegalArgumentException e) {
-			// 文字コード違反
-			System.err.println("Loading sound: Unexpected error occured. Maybe sound archive contains "+ charset.name() +" characters?");
-			e.printStackTrace();
+			return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(content)).toString().replace("\uFEFF", "");
+		} catch (CharacterCodingException e) {
+			return new String(content, Charset.forName("windows-31j"));
 		}
-
 	}
 
-	private void decodeConfig(InputStream inputStream, String texture) {
+	private static EnumSound sound(String name) {
+		for (EnumSound sound : EnumSound.values()) {
+			if (sound != EnumSound.Null && sound.name().equalsIgnoreCase(name)) {
+				return sound;
+			}
+		}
+		return null;
+	}
+
+	private static void decodeConfig(PackFile pack, String entry, String texture, Set<String> names) throws IOException {
 		if (texture != null) {
 			SoundRegistry.markTexVoiceReserved(texture);
 		}
-		BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream));
-		List<String> readLines = new ArrayList<String>();
-		// 読み込みだけ先に行う
-		try {
-			String buf;
-			while ((buf = bufferedReader.readLine()) != null) {
-				readLines.add(buf);
-			}
-			bufferedReader.close();
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
+		List<String> readLines = text(pack.read(entry, MAX_SETTINGS)).lines().map(String::trim).toList();
 
 		// 先にlivingVoiceRateのみを読み込み
 		float livingVoiceRate = LittleMaidReengaged.cfg_voiceRate;
 		for (String buf: readLines) {
 			if (buf.startsWith("LivingVoiceRate=")) {
-				String vals[] = buf.split("=");
-				try{
-					livingVoiceRate = Float.valueOf(vals[1]);
-				} catch(NumberFormatException exception) {}
+				try {
+					livingVoiceRate = Float.parseFloat(buf.substring(buf.indexOf('=') + 1).trim());
+				} catch (NumberFormatException e) {
+					pack.problem(entry + ": not a number: " + buf);
+				}
 			}
 		}
 
 		// 登録処理
 		for (String buf: readLines) {
-
-			int a = buf.indexOf("=");
-			if (buf.startsWith("se_") && a != -1) {
-				EnumSound sound = EnumSound.valueOf(buf.substring(3, a));
-				String enmString = buf.substring(++a);
-				LittleMaidReengaged.Debug("LINE READ: detected %s as %s", enmString, sound.toString());
-
-				for (String s : enmString.split(",")) {
-					LittleMaidReengaged.Debug("DECODING %s", s);
-					String[] vlStrings = s.split(";");
-					// テクスチャ色
-					Integer col = -1;
-					// サウンド名
-					String name = vlStrings[vlStrings.length - 1];
-					// テクスチャネーム
-					String texname = SoundRegistry.DEFAULT_TEXTURE_REGISTRATION_KEY;
-					switch (vlStrings.length) {
-					case 3:
-						texname = vlStrings[0];
-					case 2:
-						try {
-							col = Integer.valueOf(vlStrings[vlStrings.length - 2]);
-							if (col > 15) col = 15;
-							if (col < -1) col = -1;
-						} catch (NumberFormatException e) {
-						}
-					case 1:
-						String tString = texture!=null ? texture : texname;
-						if (texture == null && SoundRegistry.isTexVoiceMarked(texname)) {
-							LittleMaidReengaged.Debug("TEXTURE %s is marked by cfg", texname);
-							break;
-						}
-						LittleMaidReengaged.Debug("REGISTER NAME %s, %s, %s", tString, col, name);
-						SoundRegistry.registerSoundName(sound, tString, col, name);
-						break;
-					default:
-						break;
-					}
-					if ((sound.index & 0xf00) == EnumSound.living_daytime.index) {
-						// LivingSound
-						SoundRegistry.setLivingVoiceRatio(name, livingVoiceRate);
-					}
-				}
-			}
-		}
-		found = true;
-	}
-
-	/**
-	 * sounds.jsonの生成
-	 */
-	private void createJson() {
-		File jsonDir = new File(FileList.dirMods, "LittleMaidReengaged");
-		if (jsonDir.isFile()) {
-			throw new IllegalStateException("Remove 'LittleMaidReengaged' file in the mods folder!");
-		}
-		if (!jsonDir.exists()) {
-			if (!jsonDir.mkdir()) {
-				FMLLog.log(Level.ERROR, "[LittleMaidReengaged]Making LittleMaidReengaged directory failed.");
-				found = false;
-				return;
-			}
-		}
-
-		// JSON書き込み
-		File jsonFile = new File(jsonDir, "sounds.json");
-		if (jsonFile.isDirectory()) {
-			FMLLog.log(Level.ERROR, "[LittleMaidReengaged]There is sounds.json folder?");
-			found = false;
-			return;
-		}
-		try {
-			// 出力行を生成
-			List<CharSequence> output = new ArrayList<CharSequence>();
-
-			// トップブロック
-			output.add("{");
-
-				Iterator iterator = SoundRegistry.getRegisteredNamesList().iterator();
-				while (iterator.hasNext()) {
-					String soundName = (String) iterator.next();
-
-					List m = SoundRegistry.getPathListFromRegisteredName(soundName);
-					// サウンド登録名
-					output.add("  \"" + soundName + "\": {");
-
-					// サウンドの各種設定
-					output.add("    \"category\": \"master\",");
-					output.add("    \"sounds\": [");
-					if (m!=null && !m.isEmpty()) {
-						Iterator n = m.iterator();
-						while (n.hasNext()) {
-							String path = (String) n.next();
-							output.add("      \""+LittleMaidReengaged.DOMAIN+":" + soundName + "//" + path + "\"" + (n.hasNext() ? "," : ""));
-						}
-					}
-
-					output.add("    ]");
-
-					output.add("  }");
-
-					if (iterator.hasNext()) {
-						output.add("  ,");
-					}
-				}
-
-			output.add("}");
-
-			// Files.writeはJava7以降を要求
-			Files.write(jsonFile.toPath(), output, Charset.forName("UTF-8"));
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-
-		try {
-			FileList.COMMON_CLASS_LOADER.addURL(jsonDir.toURI().toURL());
-		} catch (MalformedURLException e) {
-		}
-	}
-
-	private void appendPath() {
-		for (String path : pathStore) {
-			// サーチ用に末尾の数値と拡張子を切り落とす
-			String p1 = "";
-			Pattern pattern = Pattern.compile("(.+?)[0-9]*+\\.ogg");
-			Matcher matcher = pattern.matcher(path);
-			if (matcher.find()) {
-				p1 = matcher.group(1);
-			} else {
+			int a = buf.indexOf('=');
+			if (!buf.startsWith("se_") || a < 0) {
 				continue;
 			}
-
-			// サウンドネーム式に置換
-			String p2 = p1.replace('/', '.');
-
-			checkPathAndRegister(path, p2, "");
-			checkPathAndRegister(path, p2, "littleMaidMob.");
-		}
-	}
-	/**
-	 * サウンドネームとパスの比較を行う．
-	 * 最低限，サウンドファイルの直上のディレクトリ名が一致していれば登録する．
-	 */
-	private void checkPathAndRegister(String path, String str, String prefix) {
-		int i = -1;
-		do {
-			String p3 = prefix + str.substring(++i);
-			LittleMaidReengaged.Debug("NAME CHECK %s", p3);
-			if (SoundRegistry.isSoundNameRegistered(p3)) {
-				LittleMaidReengaged.Debug("APPEND SOUND PATH %s as %s", path, p3);
-				SoundRegistry.registerSoundPath(p3, path);
+			EnumSound sound = sound(buf.substring(3, a).trim());
+			if (sound == null) {
+				pack.problem(entry + ": unknown sound " + buf.substring(3, a));
+				continue;
 			}
-			i=str.indexOf(".", i);
-		} while (i!=-1 && i!=str.lastIndexOf("."));
+			for (String s : buf.substring(a + 1).split(",")) {
+				String[] vlStrings = s.trim().split(";");
+				if (vlStrings.length > 3) {
+					continue;
+				}
+				String name = vlStrings[vlStrings.length - 1].trim();
+				int col = -1;
+				if (vlStrings.length > 1) {
+					try {
+						col = Math.max(-1, Math.min(15, Integer.parseInt(vlStrings[vlStrings.length - 2].trim())));
+					} catch (NumberFormatException e) {
+						pack.problem(entry + ": not a colour: " + s);
+					}
+				}
+				String texname = vlStrings.length == 3 ? vlStrings[0].trim() : SoundRegistry.DEFAULT_TEXTURE_REGISTRATION_KEY;
+				if (texture == null && SoundRegistry.isTexVoiceMarked(texname)) {
+					// That look has its own file.
+					continue;
+				}
+				SoundRegistry.registerSoundName(sound, texture != null ? texture : texname, col, name);
+				names.add(PackFile.small(name));
+				if ((sound.index & 0xf00) == EnumSound.living_daytime.index) {
+					// LivingSound
+					SoundRegistry.setLivingVoiceRatio(name, livingVoiceRate);
+				}
+			}
+		}
 	}
 
 }

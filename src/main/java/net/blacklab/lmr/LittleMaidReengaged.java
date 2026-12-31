@@ -2,8 +2,6 @@ package net.blacklab.lmr;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -21,9 +19,9 @@ import net.blacklab.lmr.item.ItemTriggerRegisterKey;
 import net.blacklab.lmr.network.GuiHandler;
 import net.blacklab.lmr.network.LMRNetwork;
 import net.blacklab.lmr.network.ProxyCommon;
+import net.blacklab.lmr.pack.PackLibrary;
 import net.blacklab.lmr.util.DevMode;
 import net.blacklab.lmr.util.FileList;
-import net.blacklab.lmr.util.FileList.CommonClassLoaderWrapper;
 import net.blacklab.lmr.registry.CommandMaids;
 import net.blacklab.lmr.registry.RegistryEvents;
 import net.blacklab.lmr.util.IFF;
@@ -31,7 +29,6 @@ import net.blacklab.lmr.util.SettingsFile;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.blacklab.lmr.util.manager.EntityModeManager;
 import net.blacklab.lmr.util.manager.ModelManager;
-import net.blacklab.lmr.util.manager.StabilizerManager;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -43,9 +40,11 @@ import net.minecraft.world.biome.Biome;
 import net.minecraftforge.common.BiomeDictionary;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.Mod.Instance;
+import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
@@ -63,7 +62,8 @@ import net.minecraftforge.registries.IForgeRegistry;
 		name = LittleMaidReengaged.NAME,
 		version = LittleMaidReengaged.VERSION,
 		acceptedMinecraftVersions=LittleMaidReengaged.ACCEPTED_MCVERSION,
-		dependencies = LittleMaidReengaged.DEPENDENCIES)
+		dependencies = LittleMaidReengaged.DEPENDENCIES,
+		guiFactory = "net.blacklab.lmr.client.gui.PackScreenFactory")
 public class LittleMaidReengaged {
 
 	public static final String DOMAIN = "lmreengaged";
@@ -166,27 +166,13 @@ public class LittleMaidReengaged {
 
 	@EventHandler
 	public void preInit(FMLPreInitializationEvent evt) {
-		// MMMLibからの引継ぎ
-		// ClassLoaderを初期化
-		List<URL> urls = new ArrayList<URL>();
-		try {
-			urls.add(FileList.dirMods.toURI().toURL());
-		} catch (MalformedURLException e1) {
-		}
-		if(DevMode.DEVMODE==DevMode.DEVMODE_ECLIPSE){
-			for(File f:FileList.dirDevIncludeClasses){
-				try {
-					urls.add(f.toURI().toURL());
-				} catch (MalformedURLException e) {
-				}
+		List<File> mods = new ArrayList<File>();
+		for (ModContainer mod : Loader.instance().getModList()) {
+			if (mod.getSource() != null) {
+				mods.add(mod.getSource());
 			}
 		}
-		FileList.COMMON_CLASS_LOADER = new CommonClassLoaderWrapper(urls.toArray(new URL[]{}), LittleMaidReengaged.class.getClassLoader());
-
-		StabilizerManager.init();
-
-		// テクスチャパックの構築
-		ModelManager.instance.init();
+		PackLibrary.load(evt.getSourceFile(), mods, FileList.dirMinecraft, evt.getModConfigurationDirectory());
 		ModelManager.instance.loadTextures();
 		// ロード
 		if (CommonHelper.isClient) {
@@ -296,23 +282,20 @@ public class LittleMaidReengaged {
 		maidPorter = new ItemMaidPorter();
 		ForgeRegistries.ITEMS.register(maidPorter);
 		
-		// AIリストの追加
-		EntityModeManager.init();
 
 		// アイテムスロット更新用のパケット
 		LMRNetwork.init(DOMAIN);
 
 		// Register model and renderer
 		proxy.rendererRegister();
+		proxy.registerResources();
 	}
 
 	@EventHandler
 	public void init(FMLInitializationEvent event) {
-		proxy.loadSounds();
-
 		NetworkRegistry.INSTANCE.registerGuiHandler(instance, new GuiHandler());
 
-		proxy.registerResources();
+		proxy.registerClientEvents();
 
 		MinecraftForge.EVENT_BUS.register(new EventHookLMRE());
 		MinecraftForge.EVENT_BUS.register(new RegistryEvents());
@@ -364,9 +347,7 @@ public class LittleMaidReengaged {
 		// モードリストを構築
 		EntityModeManager.loadEntityMode();
 		EntityModeManager.showLoadedModes();
-
-		// サウンドのロード
-		// TODO ★ proxy.loadSounds();
+		PackLibrary.report();
 
 		// IFFのロード
 		IFF.loadIFFs();

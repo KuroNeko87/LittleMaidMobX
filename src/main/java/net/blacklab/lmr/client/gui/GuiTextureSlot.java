@@ -17,6 +17,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiSlot;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
@@ -93,6 +94,9 @@ public class GuiTextureSlot extends GuiSlot {
 
 	@Override
 	protected void elementClicked(int var1, boolean var2, int var3, int var4) {
+		if (getSelectedBox(var1).isBroken()) {
+			return;
+		}
 		if (mode) {
 			selected = var1;
 			texsel[1] = var1;
@@ -156,6 +160,11 @@ public class GuiTextureSlot extends GuiSlot {
 
 		owner.drawString(this.owner.mc.fontRenderer, lbox.textureName,
 				xPos + 207 - mc.fontRenderer.getStringWidth(lbox.textureName), yPos + 25, -1);
+		if (lbox.isBroken()) {
+			owner.drawString(mc.fontRenderer, I18n.format("littleMaidMob.gui.packs.broken"), xPos + 15, yPos + 5, 0xFF5555);
+			GL11.glPopMatrix();
+			return;
+		}
 		GL11.glTranslatef(xPos + 8F, yPos + 25F, 50F);
 		GL11.glScalef(12F, -12F, 12F);
 		entity.renderYawOffset = 30F;

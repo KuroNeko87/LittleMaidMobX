@@ -5,6 +5,7 @@ import java.util.Map;
 import org.lwjgl.opengl.GL11;
 
 import net.blacklab.lmr.LittleMaidReengaged;
+import net.blacklab.lmr.client.renderer.ModelGuard;
 import net.blacklab.lmr.util.helper.RendererHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.TextureOffset;
@@ -29,20 +30,17 @@ public class ModelBaseSolo extends ModelBaseNihil implements IModelBaseMMM {
 	@Override
 	public void setLivingAnimations(EntityLivingBase par1EntityLiving, float par2, float par3, float par4) {
 		if (model != null) {
-			try
-			{
-				model.setLivingAnimations(entityCaps, par2, par3, par4);
-			}
-			catch(Exception e)
-			{
-				e.printStackTrace();
-			}
+			ModelGuard.run(model, () -> model.setLivingAnimations(entityCaps, par2, par3, par4));
 		}
 		isAlphablend = true;
 	}
 
 	@Override
 	public void render(Entity par1Entity, float par2, float par3, float par4, float par5, float par6, float par7) {
+		ModelGuard.run(model, () -> renderModel(par2, par3, par4, par5, par6, par7));
+	}
+
+	private void renderModel(float par2, float par3, float par4, float par5, float par6, float par7) {
 		if (model == null) {
 			isAlphablend = false;
 			return;
@@ -107,7 +105,7 @@ public class ModelBaseSolo extends ModelBaseNihil implements IModelBaseMMM {
 	public void setRotationAngles(float par1, float par2, float par3,
 			float par4, float par5, float par6, Entity par7Entity) {
 		if (model != null) {
-			model.setRotationAngles(par1, par2, par3, par4, par5, par6, entityCaps);
+			ModelGuard.run(model, () -> model.setRotationAngles(par1, par2, par3, par4, par5, par6, entityCaps));
 		}
 	}
 

@@ -151,32 +151,21 @@ public class ModelConfigCompound  {
 		TextureBox lbox;
 
 		if (textureBox[0] instanceof TextureBox) {
-			int lc = (color & 0x00ff) + (contract ? 0 : ModelManager.tx_wild);
 			lbox = (TextureBox)textureBox[0];
-			if (lbox.hasColor(lc)) {
-				textures[0][0] = lbox.getTextureName(lc);
-				lc = (color & 0x00ff) + (contract ? ModelManager.tx_eyecontract : ModelManager.tx_eyewild);
-				textures[0][1] = lbox.getTextureName(lc);
-				lf = true;
-				textureModel[0] = lbox.models[0];
-			}
-			// TODO ★ 暫定処置 クライアントに存在しないテクスチャが指定された場合、デフォルトを読み出す。
-			else
-			{
+			int lc = color & 0x00ff;
+			if (!lbox.hasColor(lc, contract)) {
+				// Her look is not here, or not in her colour. She is drawn in the default look and keeps what she was given.
 				lbox = ModelManager.instance.getDefaultTexture((IModelEntity)owner);
 				textureBox[0] = textureBox[1] = lbox;
-
-				if (lbox.hasColor(lc)) {
-					textures[0][0] = lbox.getTextureName(lc);
-					lc = (color & 0x00ff) + (contract ? ModelManager.tx_eyecontract : ModelManager.tx_eyewild);
-					textures[0][1] = lbox.getTextureName(lc);
-					lf = true;
-					textureModel[0] = lbox.models[0];
+				if (!lbox.hasColor(lc, contract)) {
+					lc = 12;
 				}
-				else
-				{
-					// もう諦める
-				}
+			}
+			if (lbox.hasColor(lc, contract)) {
+				textures[0][0] = lbox.getTextureName(lc + (contract ? 0 : ModelManager.tx_wild));
+				textures[0][1] = lbox.getTextureName(lc + (contract ? ModelManager.tx_eyecontract : ModelManager.tx_eyewild));
+				lf = true;
+				textureModel[0] = lbox.models[0];
 			}
 		} else {
 //			textureBox[0] = MMM_TextureManager.instance.getTextureBoxServerIndex(textureIndex[0]);

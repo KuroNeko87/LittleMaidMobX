@@ -1,6 +1,7 @@
 package net.blacklab.lmr.entity.maidmodel;
 
 import net.blacklab.lmr.util.helper.NetworkHelper;
+import net.blacklab.lmr.util.manager.ModelManager;
 
 public class TextureBoxServer extends TextureBoxBase {
 
@@ -28,6 +29,11 @@ public class TextureBoxServer extends TextureBoxBase {
 */
 	}
 
+	@Override
+	public boolean isBroken() {
+		return localBox != null && localBox.isBroken();
+	}
+
 	/*
 	 * MMM_Statics.Server_GetTextureIndex
 	 */
@@ -43,22 +49,22 @@ public class TextureBoxServer extends TextureBoxBase {
 
 	@Override
 	public float getHeight(IModelCaps pEntityCaps) {
-		return localBox != null ? localBox.models[0].getHeight(pEntityCaps) : modelHeight;
+		return localBox != null ? ModelManager.measure(localBox.models[0], pEntityCaps, ModelMultiBase::getHeight) : modelHeight;
 	}
 
 	@Override
 	public float getWidth(IModelCaps pEntityCaps) {
-		return localBox != null ? localBox.models[0].getWidth(pEntityCaps) : modelWidth;
+		return localBox != null ? ModelManager.measure(localBox.models[0], pEntityCaps, ModelMultiBase::getWidth) : modelWidth;
 	}
 
 	@Override
 	public float getYOffset(IModelCaps pEntityCaps) {
-		return localBox != null ? localBox.models[0].getyOffset(pEntityCaps) : modelYOffset;
+		return localBox != null ? ModelManager.measure(localBox.models[0], pEntityCaps, ModelMultiBase::getyOffset) : modelYOffset;
 	}
 
 	@Override
 	public float getMountedYOffset(IModelCaps pEntityCaps) {
-		return localBox != null ? localBox.models[0].getMountedYOffset(pEntityCaps) : modelMountedYOffset;
+		return localBox != null ? ModelManager.measure(localBox.models[0], pEntityCaps, ModelMultiBase::getMountedYOffset) : modelMountedYOffset;
 	}
 
 }

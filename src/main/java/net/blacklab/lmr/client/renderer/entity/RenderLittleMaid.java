@@ -4,11 +4,15 @@ import java.util.Iterator;
 
 import org.lwjgl.opengl.GL11;
 
+import net.blacklab.lmr.client.renderer.ModelGuard;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.maidmodel.IModelCaps;
 import net.blacklab.lmr.entity.maidmodel.ModelBaseDuo;
+import net.blacklab.lmr.entity.maidmodel.ModelMultiBase;
+import net.blacklab.lmr.entity.maidmodel.ModelRenderer;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
 import net.blacklab.lmr.util.helper.RendererHelper;
+import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.renderer.GlStateManager;
@@ -75,7 +79,9 @@ public class RenderLittleMaid extends RenderModelMulti {
 
 			for (int i=0; i<4; i++) {
 				if (!lmm.maidInventory.armorItemInSlot(i).isEmpty()) {
-					render(par1EntityLiving, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, i);
+					int part = i;
+					ModelGuard.run(modelFATT.modelInner, () ->
+							render(par1EntityLiving, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, part));
 				}
 			}
 		}
@@ -89,14 +95,14 @@ public class RenderLittleMaid extends RenderModelMulti {
 			INNER:{
 				if(modelFATT.textureInner!=null){
 					ResourceLocation texInner = modelFATT.textureInner[renderParts];
-					if(texInner!=null&&lmm.isArmorVisible(0)) try{
+					if(texInner!=null&&lmm.isArmorVisible(0)) {
 						Minecraft.getMinecraft().getTextureManager().bindTexture(texInner);
 						GL11.glEnable(GL11.GL_BLEND);
 						GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
 						modelFATT.modelInner.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, fcaps);
 						modelFATT.modelInner.setLivingAnimations(fcaps, limbSwing, limbSwingAmount, partialTicks);
 						modelFATT.modelInner.render(fcaps, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, true);
-					}catch(Exception e){ break INNER; }
+					}
 				} else {
 //					modelFATT.modelInner.render(lmm.maidCaps, par2, par3, lmm.ticksExisted, par5, par6, renderScale, true);
 				}
@@ -106,7 +112,6 @@ public class RenderLittleMaid extends RenderModelMulti {
 			INNERLIGHT: if (modelFATT.modelInner!=null) {
 				ResourceLocation texInnerLight = modelFATT.textureInnerLight[renderParts];
 				if (texInnerLight != null&&lmm.isArmorVisible(1)) {
-					try{
 						Minecraft.getMinecraft().getTextureManager().bindTexture(texInnerLight);
 						GL11.glEnable(GL11.GL_BLEND);
 						GL11.glDisable(GL11.GL_ALPHA_TEST);
@@ -129,7 +134,6 @@ public class RenderLittleMaid extends RenderModelMulti {
 						GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 						GL11.glDisable(GL11.GL_BLEND);
 						GL11.glEnable(GL11.GL_ALPHA_TEST);
-					}catch(Exception e){ break INNERLIGHT; }
 				}
 			}
 
@@ -139,14 +143,14 @@ public class RenderLittleMaid extends RenderModelMulti {
 			OUTER:{
 				if(modelFATT.textureOuter!=null){
 					ResourceLocation texOuter = modelFATT.textureOuter[renderParts];
-					if(texOuter!=null&&lmm.isArmorVisible(2)) try{
+					if(texOuter!=null&&lmm.isArmorVisible(2)) {
 						Minecraft.getMinecraft().getTextureManager().bindTexture(texOuter);
 						GL11.glEnable(GL11.GL_BLEND);
 						GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
 						modelFATT.modelOuter.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, fcaps);
 						modelFATT.modelOuter.setLivingAnimations(fcaps, limbSwing, limbSwingAmount, partialTicks);
 						modelFATT.modelOuter.render(fcaps, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, true);
-					}catch(Exception e){break OUTER;}
+					}
 				}else{
 //					modelFATT.modelOuter.render(lmm.maidCaps, limbSwing, par3, lmm.ticksExisted, par5, par6, renderScale, true);
 				}
@@ -156,7 +160,6 @@ public class RenderLittleMaid extends RenderModelMulti {
 			OUTERLIGHT: if (modelFATT.modelOuter!=null) {
 				ResourceLocation texOuterLight = modelFATT.textureOuterLight[renderParts];
 				if (texOuterLight != null&&lmm.isArmorVisible(3)) {
-					try{
 						Minecraft.getMinecraft().getTextureManager().bindTexture(texOuterLight);
 						GL11.glEnable(GL11.GL_BLEND);
 						GL11.glEnable(GL11.GL_ALPHA_TEST);
@@ -179,7 +182,6 @@ public class RenderLittleMaid extends RenderModelMulti {
 						GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 						GL11.glDisable(GL11.GL_BLEND);
 						GL11.glEnable(GL11.GL_ALPHA_TEST);
-					}catch(Exception e){ break OUTERLIGHT; }
 					GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
 				}
 			}
@@ -190,6 +192,12 @@ public class RenderLittleMaid extends RenderModelMulti {
 	 * 手持ちアイテムレイヤー
 	 */
 	public class MMMLayerHeldItem extends LayerHeldItem{
+
+		/** Some models have no arms. The place of the usual ones is better than none. */
+		private ModelRenderer arm(ModelMultiBase model, int hand) {
+			boolean has = model.Arms != null && model.Arms.length > hand && model.Arms[hand] != null;
+			return (has ? model : ModelManager.instance.getDefaultModel()).Arms[hand];
+		}
 
 		//レイヤーと化したアイテム描画
 
@@ -219,7 +227,8 @@ public class RenderLittleMaid extends RenderModelMulti {
 						GlStateManager.pushMatrix();
 
 						// Use dominant arm as mainhand.
-						modelMain.model.Arms[handindexes[i]].postRender(0.0625F);
+						int hand = handindexes[i];
+						ModelGuard.run(modelMain.model, () -> arm(modelMain.model, hand).postRender(0.0625F));
 
 						if (lmm.isSneaking()) {
 							GlStateManager.translate(0.0F, 0.2F, 0.0F);

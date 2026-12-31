@@ -4,6 +4,34 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## P2A-3: Model, texture and voice packs load
+
+| Change | Why | Tested |
+|---|---|---|
+| **Pictures of old packs are shown**, whatever their capitals, also from the old folder `mob/littleMaid` | Since 1.11 the game asks for small letters only, and 3,245 of 3,252 pictures in the test collection have capitals. Players saw purple maids or nothing (LMMX-030) | 38 packs: 219 looks drawn. Before, 71 of them purple and the rest missing. Firis's Patch draws 161 |
+| **Models of old packs work.** Class names from 1.5 to 1.7 are replaced by today's while a pack is loaded | The converter was in the code of 8.0.1.66 but never in use (LMMX-023) | Every model of the collection |
+| **A pack with models asks for permission once.** Until then its pictures are used, its models not. A changed file asks again. The list is also behind "Config" in the list of mods | D-P0-09. A model is a program and can do whatever the game can. 8.0.1.66 ran everything it found | Unit, and in the game: no model is there before the answer, all are there after "Allow all". The button in the list of mods: read |
+| Only classes of packs are changed. The old converter looked at every class of the game, and is removed | Slow, and it could damage other mods | Read, unit |
+| Each pack has its own class loader. It asks the game first, then its own file, then other allowed packs | Two packs may contain different classes with the same name. Packs that need another pack find it by themselves | KMExtend with KemonoMdl, and two versions of KemonoMdl at once |
+| Classes that lie in a pack never count as part of the game | Cleanroom puts every archive in `mods` on the game's own class path. Models could have run from there without permission | Game: this was seen in the first test and is why the check exists |
+| **A model that fails costs one look, not the game.** Another pack's model of the same name is tried, then the default look is shown. The error is in the log once and in the list of packs | One faulty model closed the game (LMMX-031), also in Firis's Patch | Five looks that need old game classes, and a model whose twin works |
+| **A missing pack changes nothing about her.** She has the default look, the name stays saved, her screen says "(not found)" | 8.0.1.66 gave her a random look, another one each time (LMMX-058) | Pack removed, world opened and closed, pack returned: same look. Also on a server |
+| A maid without a picture for her colour is shown in the default look | A wild maid could become invisible (LMMX-058) | Read |
+| **Voices from packs can be heard by the game.** Names are compared without capitals | The files were found but could not be opened, so MORU was silent (LMMX-059) | Game: 210 files, sound list and file content checked. Not heard, the test computer has no sound card |
+| Voices and pictures survive F3+T, another language and another resource pack | They were registered once and forgotten at the next reload (LMMX-060) | Old: gone. New: still there |
+| `LivingVoiceRate` of a voice pack is used | It was stored under a name with capitals and looked up without, so the general `voiceRate` was used instead (LMMX-061). **She may talk more often than before**, if her pack says so | Read |
+| A line with an unknown sound in a voice pack is skipped and named | It stopped the game at the start (LMMX-062) | Game: unknown sound, wrong number, too many parts |
+| Files that are no voices are ignored | A read-me in the folder stopped the MORU pack in Firis's Patch | MORU |
+| Damaged, huge and dishonest archives are refused with a reason. Nothing is ever unpacked to the disk | A pack comes from strangers. Limits are in model-framework/SECURITY.md | Unit, and three bad archives in the game and on a server |
+| Archives with Japanese file names can be read on every computer | Such names were only readable on Japanese Windows | Unit |
+| Packs may also lie in `LittleMaidPacks`, `LittleMaidResource` (Firis's Patch) or `LMMLResources` (ReBirth) | Players with a collection need not move it. Outside of `mods` Forge does not look at them and logs no errors | Read |
+| The mod no longer writes `mods/LittleMaidReengaged/sounds.json` | The list of sounds is made in memory. The old file can be deleted | Game |
+| A dedicated server knows only the names of looks. It never runs models | Models are for drawing. Names must be known, or wild maids could not have them | Server with 38 packs |
+
+**For players:** maids with a pack model have the default size on a dedicated server, because the size is in the model. In single-player they have their own.
+
+**For addon authors:** jobs (`EntityMode_...`) in other mods load as before. In a loose archive that is no mod they now need permission, on a server in `config/littlemaidmobx/pack-trust.json`. Gone are `FileList.COMMON_CLASS_LOADER`, `getModFile` and the development folders, `LoaderHelper`, the `coremod` package, `OldZipTexturesWrapper`, `SoundResourcePack` and `SoundRegistry.getSoundStream`. New: `net.blacklab.lmr.pack.PackLibrary`.
+
 ## GUI-1: New main screen
 
 | Change | Why | Tested |

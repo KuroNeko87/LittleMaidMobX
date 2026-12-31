@@ -1,0 +1,201 @@
+package net.blacklab.lmr.pack;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
+import org.objectweb.asm.Opcodes;
+
+import net.blacklab.lmr.pack.PackFile.Origin;
+import net.blacklab.lmr.pack.PackTrust.Choice;
+
+/** PACK-001, 003 and 004: what does not need the game. */
+class PackTest {
+
+	private static final String LOOK = "mob/littleMaid/Foo_SR2/mob_littleMaid_0C.PNG";
+
+	@TempDir
+	Path folder;
+
+	private Path zip(String name, Charset charset, Object... content) throws IOException {
+		Path file = folder.resolve(name);
+		try (OutputStream out = Files.newOutputStream(file); ZipOutputStream zip = new ZipOutputStream(out, charset)) {
+			for (int i = 0; i < content.length; i += 2) {
+				zip.putNextEntry(new ZipEntry((String) content[i]));
+				zip.write(content[i + 1] instanceof byte[] bytes ? bytes : ((String) content[i + 1]).getBytes(StandardCharsets.UTF_8));
+			}
+		}
+		return file;
+	}
+
+	private PackFile pack(Object... content) throws IOException {
+		return PackFile.open(zip("a.zip", StandardCharsets.UTF_8, content), Origin.PACK);
+	}
+
+	@Test
+	void capitalsDoNotMatterButAreKept() throws IOException {
+		PackFile pack = pack(LOOK, "picture", "readme.txt", "x", "textures/other.png", "x");
+		assertEquals(List.of(LOOK), pack.pictures());
+		assertEquals(LOOK, pack.find("mob/littlemaid/foo_sr2/mob_littlemaid_0c.png"));
+		assertEquals("mob/littlemaid/foo_sr2/mob_littlemaid_0c.png", PackLibrary.location(LOOK));
+		assertEquals("textures/entity/littlemaid/a/b_1.png", PackLibrary.location("assets/minecraft/textures/entity/littleMaid/A/b_1.png"));
+		assertTrue(pack.isUseful());
+		assertFalse(pack.hasCode());
+	}
+
+	@Test
+	void smallLettersDoNotDependOnTheLanguage() {
+		Locale before = Locale.getDefault();
+		try {
+			Locale.setDefault(Locale.forLanguageTag("tr"));
+			assertEquals("littlemaid", PackFile.small("LITTLEMAID"));
+		} finally {
+			Locale.setDefault(before);
+		}
+	}
+
+	@Test
+	void archivesWithJapaneseNamesCanBeRead() throws IOException {
+		Path file = zip("j.zip", Charset.forName("windows-31j"), "必ず見てください.txt", "x", LOOK, "picture");
+		PackFile pack = PackFile.open(file, Origin.PACK);
+		assertArrayEquals("picture".getBytes(StandardCharsets.UTF_8), pack.read(LOOK, 100));
+	}
+
+	@Test
+	void forbiddenPathsAndDoubleNamesAreReported() throws IOException {
+		PackFile pack = pack("../mob/littleMaid/A_SR2/a_1.png", "x", "/mob/littleMaid/A_SR2/a_1.png", "x", "C:/mob/littleMaid/a_1.png", "x",
+				LOOK, "first", LOOK.toLowerCase(Locale.ROOT), "second");
+		assertEquals(List.of(LOOK), pack.pictures());
+		assertEquals(4, pack.problems().size());
+	}
+
+	@Test
+	void damagedAndHugeFilesAreRefused() throws IOException {
+		Path broken = Files.writeString(folder.resolve("broken.zip"), "this is no archive");
+		assertThrows(IOException.class, () -> PackFile.open(broken, Origin.PACK));
+
+		PackFile pack = pack(LOOK, new byte[5000]);
+		assertThrows(IOException.class, () -> pack.read(LOOK, 4999));
+		assertEquals(5000, pack.read(LOOK, 5000).length);
+
+		// A small file that says it is 60000 pixels wide.
+		byte[] wide = ByteBuffer.allocate(32).putInt(0, 0x89504E47).putInt(16, 60000).putInt(20, 1).array();
+		PackFile bomb = PackFile.open(zip("b.zip", StandardCharsets.UTF_8, LOOK, wide), Origin.PACK);
+		assertThrows(IOException.class, () -> bomb.openPicture(LOOK));
+		assertThrows(IOException.class, () -> pack.openPicture(LOOK), "not a picture");
+		assertEquals(1, pack.problems().size());
+	}
+
+	@Test
+	void anUnpackedFolderIsAPackToo() throws IOException {
+		Path file = folder.resolve("unpacked").resolve(LOOK);
+		Files.createDirectories(file.getParent());
+		Files.writeString(file, "picture");
+		PackFile pack = PackFile.open(folder.resolve("unpacked"), Origin.PACK);
+		assertEquals(List.of(LOOK), pack.pictures());
+		String before = pack.hash();
+		Files.writeString(file, "changed");
+		assertFalse(before.equals(PackFile.open(folder.resolve("unpacked"), Origin.PACK).hash()));
+	}
+
+	@Test
+	void modelsNeedApprovalAndAChangedFileAsksAgain() throws IOException {
+		PackFile pack = pack("MMM_ModelLittleMaid_Foo.class", "one", LOOK, "picture");
+		PackTrust trust = new PackTrust(folder.resolve("config"));
+		trust.load();
+		assertEquals(Choice.ASK, trust.of(pack));
+		trust.set(pack, Choice.ALLOW);
+		trust.save();
+
+		PackTrust next = new PackTrust(folder.resolve("config"));
+		next.load();
+		assertEquals(Choice.ALLOW, next.of(pack));
+		assertEquals(Choice.ASK, next.of(PackFile.open(zip("a2.zip", StandardCharsets.UTF_8, "MMM_ModelLittleMaid_Foo.class", "two"), Origin.PACK)));
+		assertEquals(Choice.ALLOW, next.of(pack(LOOK, "picture")), "pictures need no approval");
+
+		next.set(pack, Choice.PICTURES);
+		assertEquals(Choice.PICTURES, next.of(pack));
+	}
+
+	@Test
+	void aDamagedListAllowsNothing() throws IOException {
+		PackFile pack = pack("MMM_ModelLittleMaid_Foo.class", "one");
+		Path config = Files.createDirectories(folder.resolve("config"));
+		for (String content : List.of("{", "[]", "{\"" + pack.hash() + "\":{\"choice\":\"YES\",\"name\":\"a\"}}", "")) {
+			Files.writeString(config.resolve("pack-trust.json"), content);
+			PackTrust trust = new PackTrust(config);
+			assertThrows(IOException.class, trust::load, content);
+			assertEquals(Choice.ASK, trust.of(pack));
+		}
+	}
+
+	@Test
+	void aRecommendationIsNoApproval() throws IOException {
+		PackFile pack = pack("MMM_ModelLittleMaid_Foo.class", "one");
+		Path config = Files.createDirectories(folder.resolve("config"));
+		Files.writeString(config.resolve("recommended-packs.json"), "[\"" + pack.hash() + "\"]");
+		PackTrust trust = new PackTrust(config);
+		trust.load();
+		assertTrue(trust.isRecommended(pack));
+		assertEquals(Choice.ASK, trust.of(pack));
+	}
+
+	@Test
+	void classesOfOtherModsAreNotTakenForJobs() throws IOException {
+		assertFalse(pack("foo/EntityModelLoader.class", "x").hasCode());
+		assertTrue(pack("foo/EntityMode_Baker.class", "x").hasCode());
+		assertEquals(List.of("a/ModelMulti_B.class"), pack("a/ModelMulti_B.class", "x", "a/ModelMulti_B$1.class", "x").modelClasses());
+	}
+
+	@Test
+	void oldNamesAreReplacedAsAWhole() {
+		ClassWriter out = new ClassWriter(0);
+		out.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "MMM_ModelLittleMaid_Foo", null, "MMM_ModelLittleMaidBase", null);
+		out.visitField(Opcodes.ACC_PUBLIC, "part", "LMMM_ModelRenderer;", null, null);
+		out.visitField(Opcodes.ACC_PUBLIC, "own", "LMMM_ModelRendererOfMine;", null, null);
+		MethodVisitor method = out.visitMethod(Opcodes.ACC_PUBLIC, "test", "(LMMM_IModelCaps;)V", null, null);
+		method.visitCode();
+		method.visitTypeInsn(Opcodes.NEW, "mmmlibx/lib/multiModel/model/mc162/ModelRenderer");
+		method.visitInsn(Opcodes.POP);
+		method.visitInsn(Opcodes.RETURN);
+		method.visitMaxs(1, 2);
+		method.visitEnd();
+		out.visitEnd();
+		String text = new String(PackClassLoader.rename(out.toByteArray()), StandardCharsets.ISO_8859_1);
+		ClassReader result = new ClassReader(PackClassLoader.rename(out.toByteArray()));
+		assertEquals("MMM_ModelLittleMaid_Foo", result.getClassName());
+		assertEquals("net/blacklab/lmr/entity/maidmodel/ModelLittleMaidBase", result.getSuperName());
+		assertTrue(text.contains("LMMM_ModelRendererOfMine;"));
+		assertFalse(text.contains("LMMM_ModelRenderer;"));
+		assertFalse(text.contains("mmmlibx"));
+	}
+
+	@Test
+	void everyNewNameExists() {
+		for (String name : PackClassLoader.names().values()) {
+			assertNotNull(getClass().getResource("/" + name + ".class"), name);
+		}
+		assertTrue(PackClassLoader.isShortName("bfj"));
+		assertFalse(PackClassLoader.isShortName("Foo"));
+	}
+}

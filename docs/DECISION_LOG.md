@@ -31,6 +31,7 @@
 | D-P2-08 | 2026-12-31 | Every change is documented with its reason, in `CHANGES.md` | Approved |
 | D-P2-09 | 2026-12-31 | Project images come from the maintainer's pixel branding kit and are used unchanged, with the content credentials they contain | Approved |
 | D-P2-10 | 2026-12-31 | GUI-1 starts | Approved, done |
+| D-P2-11 | 2026-12-31 | P2A-3 starts | Approved, done |
 | D-MP-01 | 2026-12-31 | Only her owner may put a lead on a hired maid | Approved, done |
 | D-ADD-01 | 2026-12-31 | From the two addons: refilling the hotbar, sorting chests, breeding, guarding, a totem, "call all maids", blocking with a shield. All only in Enhanced. The totem is modelled on the Totem of Undying, has its own recipe, rather expensive, with diamonds: golden apple, 4 gold ingots, 4 diamonds (approved for now) | Approved. Built after P3, which brings the presets. "Call all maids" comes with GUI-4 |
 | D-P1-06 | 2026-12-31 | The ReBirth change list is included with the original titles, unchanged | Approved, done |

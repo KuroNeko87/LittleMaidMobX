@@ -2,38 +2,36 @@ package net.blacklab.lmr.util.manager;
 
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
-import java.net.MalformedURLException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Random;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
-import net.blacklab.lmr.util.helper.LoaderHelper;
 import net.blacklab.lmr.LittleMaidReengaged;
-import net.blacklab.lmr.client.resource.OldZipTexturesWrapper;
+import net.blacklab.lmr.entity.maidmodel.IModelCaps;
 import net.blacklab.lmr.entity.maidmodel.IModelEntity;
 import net.blacklab.lmr.entity.maidmodel.ModelMultiBase;
 import net.blacklab.lmr.entity.maidmodel.TextureBox;
 import net.blacklab.lmr.entity.maidmodel.TextureBoxBase;
 import net.blacklab.lmr.entity.maidmodel.TextureBoxServer;
-import net.blacklab.lmr.util.DevMode;
-import net.blacklab.lmr.util.FileList;
+import net.blacklab.lmr.pack.PackFile;
+import net.blacklab.lmr.pack.PackLibrary;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.fml.common.FMLCommonHandler;
-import net.minecraftforge.fml.relauncher.Side;
 
 public class ModelManager {
 
@@ -79,6 +77,10 @@ public class ModelManager {
 	 * ローカルで保持しているモデルのリスト
 	 */
 	protected Map<String, ModelMultiBase[]> modelMap = new TreeMap<String, ModelMultiBase[]>();
+	/** The models of each pack. A pack's own model comes before one with the same name in another pack. */
+	private final Map<PackFile, Map<String, ModelMultiBase[]>> packModels = new LinkedHashMap<>();
+	/** The server in a single player game asks for sizes at the same time. */
+	private final Set<ModelMultiBase> failedModels = Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
 	/**
 	 * ローカルで保持しているテクスチャパック
 	 */
@@ -100,39 +102,17 @@ public class ModelManager {
 	protected Map<IModelEntity, int[]> stackGetTexturePack = new HashMap<IModelEntity, int[]>();
 	protected Map<IModelEntity, Object[]> stackSetTexturePack = new HashMap<IModelEntity, Object[]>();
 
-	protected List<String[]> searchPrefix = new ArrayList<String[]>();
-
-	public static final String[] searchFileNamePrefix = new String[]{"littleMaidMob","mmmlibx","ModelMulti","LittleMaidMob"};
-
-	public void init() {
-		// 検索対象ファイル名を登録します。
-		// パターンを登録しない場合、独自名称のMODファイル、テクスチャディレクトリ、クラスが読み込まれません。
-		FileList.getModFile("littleMaidMob", "littleMaidMob");
-		FileList.getModFile("littleMaidMob", "mmmlibx");
-		FileList.getModFile("littleMaidMob", "ModelMulti");
-		FileList.getModFile("littleMaidMob", "LittleMaidMob");
-
-		addSearch("littleMaidMob", "/assets/minecraft/textures/entity/ModelMulti/", "ModelMulti_");
-		addSearch("littleMaidMob", "/assets/minecraft/textures/entity/littlemaid/", "ModelMulti_");
-		addSearch("littleMaidMob", "/assets/minecraft/textures/entity/littlemaid/", "ModelLittleMaid_");
-		addSearch("littleMaidMob", "/mob/ModelMulti/", "ModelMulti_");
-		addSearch("littleMaidMob", "/mob/littleMaid/", "ModelLittleMaid_");
-	}
-
-	protected String[] getSearch(String pName) {
-		for (String[] lss : searchPrefix) {
-			if (lss[0].equals(pName)) {
-				return lss;
-			}
-		}
-		return null;
-	}
-
 	/**
-	 * 追加対象となる検索対象ファイル群とそれぞれの検索文字列を設定する。
+	 * Adds a folder with pictures, and a part of class names that marks models. Before the packs are read.
 	 */
 	public void addSearch(String pName, String pTextureDir, String pClassPrefix) {
-		searchPrefix.add(new String[] {pName, pTextureDir, pClassPrefix});
+		String folder = PackFile.small(pTextureDir.startsWith("/") ? pTextureDir.substring(1) : pTextureDir);
+		if (!PackFile.PICTURE_FOLDERS.contains(folder)) {
+			PackFile.PICTURE_FOLDERS.add(folder);
+		}
+		if (!PackFile.MODEL_CLASSES.contains(pClassPrefix)) {
+			PackFile.MODEL_CLASSES.add(pClassPrefix);
+		}
 	}
 
 	/**
@@ -140,7 +120,7 @@ public class ModelManager {
 	 */
 	public TextureBox getTextureBox(String pName) {
 		for (TextureBox ltb : getTextureList()) {
-			if (ltb.textureName.equals(pName)) {
+			if (ltb.textureName.equals(pName) && !ltb.isBroken()) {
 				return ltb;
 			}
 		}
@@ -168,7 +148,7 @@ public class ModelManager {
 
 	public TextureBoxServer getTextureBoxServer(String pName) {
 		for (TextureBoxServer lbox : textureServer) {
-			if (lbox.textureName.equals(pName)) {
+			if (lbox.textureName.equals(pName) && !lbox.isBroken()) {
 				return lbox;
 			}
 		}
@@ -183,10 +163,18 @@ public class ModelManager {
 		return null;
 	}
 	
-	private ModelMultiBase[] getModel(String pName) {
-		for (Entry<String, ModelMultiBase[]> le : modelMap.entrySet()) {
-			if (le.getKey().toLowerCase().equals(pName.toLowerCase())) {
-				return le.getValue();
+	/** Finds a model without regard to capitals, first in the pack that has the picture. */
+	private ModelMultiBase[] getModel(PackFile pack, String pName) {
+		ModelMultiBase[] own = find(packModels.get(pack), pName);
+		return own != null ? own : find(modelMap, pName);
+	}
+
+	private static ModelMultiBase[] find(Map<String, ModelMultiBase[]> models, String name) {
+		if (models != null) {
+			for (Entry<String, ModelMultiBase[]> le : models.entrySet()) {
+				if (le.getKey().equalsIgnoreCase(name)) {
+					return le.getValue();
+				}
 			}
 		}
 		return null;
@@ -205,28 +193,21 @@ public class ModelManager {
 			getArmorPrefix();
 		}
 
-		// ファイルを解析してテクスチャを追加
-		// jar内のテクスチャを追加
-		/*
-		if (FileManager.minecraftJar == null) {
-			LittleMaidReengaged.Debug("getTexture-append-jar-file not founded.");
-		} else {
-			for (String[] lss : searchPrefix) {
-				LittleMaidReengaged.Debug("getTexture[%s:%s].", lss[0], lss[1]);
-				addTexturesJar(FileManager.minecraftJar, lss);
+		textures.clear();
+		modelMap.clear();
+		packModels.clear();
+		defaultTextures.clear();
+		for (PackFile pack : PackLibrary.packs()) {
+			// A server knows the names of looks. It never runs a pack.
+			if (pack.origin == PackFile.Origin.OWN || CommonHelper.isClient && PackLibrary.mayRun(pack)) {
+				for (String entry : pack.modelClasses()) {
+					addModelClass(pack, entry);
+				}
 			}
-		}
-		*/
-
-		for (String[] lst : searchPrefix) {
-			// mods
-			searchFiles(FileList.dirMods, lst);
-			if (DevMode.DEVMODE != DevMode.NOT_IN_DEV) {
-				searchFiles(FileList.dirDevClasses, lst);
-			}
-			if (DevMode.DEVMODE == DevMode.DEVMODE_ECLIPSE) {
-				for (File ln: FileList.dirDevIncludeClasses)
-					searchFiles(ln, lst);
+			if (PackLibrary.isUsed(pack)) {
+				for (String entry : pack.pictures()) {
+					addTextureName(pack, entry);
+				}
 			}
 		}
 
@@ -242,9 +223,17 @@ public class ModelManager {
 			if (ltb.modelName.isEmpty()) {
 				ltb.setModels(defaultModelName, null, ldm);
 			} else {
-				ModelMultiBase[] model = getModel(ltb.modelName);
+				ModelMultiBase[] model = getModel(ltb.pack, ltb.modelName);
 				if (model != null) {
 					ltb.setModels(ltb.modelName, model, ldm);
+				} else if (!CommonHelper.isClient) {
+					// The clients have the model. Its size is not known here.
+					ltb.setModels(ltb.modelName, null, ldm);
+				} else if (ltb.pack != null && ltb.getContractColorBits() + ltb.getWildColorBits() > 0) {
+					String problem = missingModel(ltb);
+					if (problem != null) {
+						ltb.pack.problem(problem);
+					}
 				}
 			}
 		}
@@ -272,8 +261,11 @@ public class ModelManager {
 			LittleMaidReengaged.Debug("texture: %s(%s) - hasModel:%b", lbox.textureName, lbox.fileName, lbox.models != null);
 		}
 		for (int li = textures.size() - 1; li >= 0; li--) {
-			if (textures.get(li).models == null) {
+			TextureBox lbox = textures.get(li);
+			if (lbox.models == null) {
 				textures.remove(li);
+			} else if (lbox.pack != null) {
+				lbox.pack.looks++;
 			}
 		}
 		LittleMaidReengaged.Debug("Rebuild Texture Lists.(%d)", textures.size());
@@ -289,20 +281,28 @@ public class ModelManager {
 		return false;
 	}
 
-	private void searchFiles(File ln, String[] lst) {
-		LittleMaidReengaged.Debug("getTexture[%s:%s].", lst[0], lst[1]);
-		// mods
-		for (File lf : ln.listFiles()) {
-			boolean lflag;
-			if (lf.isDirectory()) {
-				// ディレクトリ
-				lflag = addTexturesDir(lf, lst);
-			} else {
-				// zip
-				lflag = addTexturesZip(lf, lst);
+	private static String missingModel(TextureBox box) {
+		String name = box.modelName;
+		for (PackFile pack : PackLibrary.packs()) {
+			if (PackLibrary.isUsed(pack)) {
+				for (String entry : pack.modelClasses()) {
+					if (modelName(entry).equalsIgnoreCase(name)) {
+						if (PackLibrary.mayRun(pack)) {
+							// Why it cannot be used is already in the list.
+							return pack == box.pack ? null : "Model " + name + " of " + pack.name + " cannot be used";
+						}
+						return "Model " + name + " waits for your approval" + (pack == box.pack ? "" : " of " + pack.name);
+					}
+				}
 			}
-			LittleMaidReengaged.Debug("getTexture-append-%s-%s.", lf.getName(), lflag ? "done" : "fail");
 		}
+		return "Model " + name + " is not in any pack";
+	}
+
+	/** Reads everything again after the player has decided about packs. Not while a world is open. */
+	public void reload() {
+		loadTextures();
+		initTextureList(true);
 	}
 
 	public void buildCrafterTexture() {
@@ -425,199 +425,137 @@ public class ModelManager {
 		}
 	}
 
-	/**
-	 * 渡された名称を解析してLMM用のモデルクラスかどうかを判定する。
-	 * 「ModelLittleMaid_」という文字列が含まれていて、
-	 * 「MMM_ModelBiped」を継承していればマルチモデルとしてクラスを登録する。
-	 * @param fname
-	 */
-	protected void addModelClass(String fname, String[] pSearch) {
-		// モデルを追加
-		int lfindprefix = fname.indexOf(pSearch[2]);
-		if (lfindprefix > -1/* && fname.endsWith(".class")*/) {
-			String cn = fname.endsWith(".class") ? fname.substring(0,fname.lastIndexOf(".class")) : fname;
-			String pn = cn.substring(pSearch[2].length() + lfindprefix);
+	private static String modelName(String entry) {
+		String name = entry.substring(entry.lastIndexOf('/') + 1, entry.length() - ".class".length());
+		for (String part : PackFile.MODEL_CLASSES) {
+			int at = name.indexOf(part);
+			if (at >= 0) {
+				return name.substring(at + part.length());
+			}
+		}
+		return name;
+	}
 
-			if (modelMap.containsKey(pn)) return;
-			try {
-				Package lpackage = LittleMaidReengaged.class.getPackage();
-				Class lclass;
-				if (lpackage != null) {
-//					cn = (new StringBuilder("")).append(".").append(cn).toString();
-					cn = cn.replace("/", ".");
-					System.out.println("MMM_TextureManager.addModelClass : "+cn);
-					lclass = FileList.COMMON_CLASS_LOADER.loadClass(cn);
-				} else {
-					lclass = Class.forName(cn);
-				}
-				if (!(ModelMultiBase.class).isAssignableFrom(lclass) || Modifier.isAbstract(lclass.getModifiers())) {
-					LittleMaidReengaged.Debug("getModelClass-fail.");
-					return;
-				}
-				ModelMultiBase mlm[] = new ModelMultiBase[3];
-				Constructor<ModelMultiBase> cm = lclass.getConstructor(float.class);
-				mlm[0] = cm.newInstance(0.0F);
-				float[] lsize = mlm[0].getArmorModelsSize();
-				mlm[1] = cm.newInstance(lsize[0]);
-				mlm[2] = cm.newInstance(lsize[1]);
-				modelMap.put(pn, mlm);
-				LittleMaidReengaged.Debug("getModelClass-%s:%s", pn, cn);
+	/** Creates a model. One that cannot be created is named in the list of packs, and everything else goes on. */
+	private void addModelClass(PackFile pack, String entry) {
+		String pn = modelName(entry);
+		Map<String, ModelMultiBase[]> own = packModels.computeIfAbsent(pack, key -> new TreeMap<>());
+		if (own.containsKey(pn)) {
+			return;
+		}
+		try {
+			Class<?> lclass = pack.loadClass(entry);
+			if (!ModelMultiBase.class.isAssignableFrom(lclass) || Modifier.isAbstract(lclass.getModifiers())) {
+				return;
 			}
-			catch (Exception exception) {
-				LittleMaidReengaged.Debug("getModelClass-Exception: %s", fname);
-				if(DevMode.DEVELOPMENT_DEBUG_MODE || LittleMaidReengaged.cfg_PrintDebugMessage) exception.printStackTrace();
-			}
-			catch (Error error) {
-				LittleMaidReengaged.Debug("getModelClass-Error: %s", fname);
-				if(DevMode.DEVELOPMENT_DEBUG_MODE || LittleMaidReengaged.cfg_PrintDebugMessage) error.printStackTrace();
-			}
+			ModelMultiBase[] mlm = new ModelMultiBase[3];
+			Constructor<?> cm = lclass.getConstructor(float.class);
+			mlm[0] = (ModelMultiBase) cm.newInstance(0.0F);
+			float[] lsize = mlm[0].getArmorModelsSize();
+			mlm[1] = (ModelMultiBase) cm.newInstance(lsize[0]);
+			mlm[2] = (ModelMultiBase) cm.newInstance(lsize[1]);
+			own.put(pn, mlm);
+			modelMap.putIfAbsent(pn, mlm);
+		} catch (Exception | LinkageError e) {
+			pack.problem("Model " + pn + " cannot be used: " + reason(e));
+			LittleMaidReengaged.LOGGER.debug("Model {} of {}", pn, pack.name, e);
 		}
 	}
 
-	protected boolean addTextureName(String fname, String[] pSearch) {
-		// パッケージにテクスチャを登録
-		if (!fname.startsWith("/")) {
-			fname = (new StringBuilder()).append("/").append(fname).toString();
+	private static String reason(Throwable error) {
+		Throwable cause = error;
+		while (cause.getCause() != null && cause.getCause() != cause) {
+			cause = cause.getCause();
 		}
+		return cause.getClass().getSimpleName() + (cause.getMessage() == null ? "" : ": " + cause.getMessage());
+	}
 
-//		LittleMaidReengaged.Debug("MMM_TextureManager.addTextureName : %s # %s # %s # %s", fname, pSearch[0], pSearch[1], pSearch[2]);
-		if (fname.startsWith(pSearch[1])) {
-			int i = fname.lastIndexOf("/");
-			if (pSearch[1].length() < i) {
-				String pn = fname.substring(pSearch[1].length(), i);
-				pn = pn.replace('/', '.');
-				String fn = fname.substring(i);
-				int lindex = getIndex(fn);
-				if (lindex > -1) {
-					if (lindex == tx_oldarmor1) {
-						lindex = tx_armor1;
-					}
-					if (lindex == tx_oldarmor2) {
-						lindex = tx_armor2;
-					}
-					if (lindex == tx_oldwild) {
-						lindex = tx_wild + 12;
-					}
-					TextureBox lts = getTextureBox(pn);
-					if (lts == null) {
-						lts = new TextureBox(pn, pSearch);
-						textures.add(lts);
-						LittleMaidReengaged.Debug("getTextureName-append-texturePack-%s", pn);
-					}
-					lts.addTexture(lindex, fname);
-					return true;
-				}
+	/**
+	 * A model has failed while it was drawn or measured. Every look with it is given up until the next start, and maids
+	 * who have it get the default look. What is saved about them does not change.
+	 */
+	public void modelFailed(ModelMultiBase model, Throwable error) {
+		failedModels.add(model);
+		for (TextureBox box : textures) {
+			if (box.isBroken() || !box.uses(model) || box.uses(getDefaultModel())) {
+				continue;
 			}
+			if (box.pack != null) {
+				box.pack.problem("Model " + box.modelName + " failed: " + reason(error));
+			}
+			ModelMultiBase[] other = anotherModel(box.modelName);
+			if (other != null) {
+				LittleMaidReengaged.LOGGER.warn("The look {} takes its model from another pack", box.textureName, error);
+				box.models = other;
+				continue;
+			}
+			box.setBroken();
+			LittleMaidReengaged.LOGGER.error("The look {} has failed and is not used any more", box.textureName, error);
+		}
+	}
+
+	/** Asks a model for a size. Pack models may fail here too. */
+	public static float measure(ModelMultiBase model, IModelCaps caps, Measure what) {
+		try {
+			return what.of(model, caps);
+		} catch (RuntimeException | LinkageError e) {
+			instance.modelFailed(model, e);
+			return what.of(instance.getDefaultModel(), caps);
+		}
+	}
+
+	/** One with the same name that has not failed. */
+	private ModelMultiBase[] anotherModel(String name) {
+		for (Map<String, ModelMultiBase[]> models : packModels.values()) {
+			ModelMultiBase[] model = find(models, name);
+			if (model != null && !failedModels.contains(model[0]) && !failedModels.contains(model[1]) && !failedModels.contains(model[2])) {
+				return model;
+			}
+		}
+		return null;
+	}
+
+	/** The model that is always there. */
+	public ModelMultiBase getDefaultModel() {
+		return modelMap.get(defaultModelName)[0];
+	}
+
+	public interface Measure {
+		float of(ModelMultiBase model, IModelCaps caps);
+	}
+
+	private boolean addTextureName(PackFile pack, String entry) {
+		String small = PackFile.small(entry);
+		for (String folder : PackFile.PICTURE_FOLDERS) {
+			int i = entry.lastIndexOf('/');
+			if (!small.startsWith(folder) || i < folder.length()) {
+				continue;
+			}
+			// Worlds remember this name, so it keeps its capitals.
+			String pn = entry.substring(folder.length(), i).replace('/', '.');
+			int lindex = getIndex(small.substring(i));
+			if (lindex < 0) {
+				return false;
+			}
+			if (lindex == tx_oldarmor1) {
+				lindex = tx_armor1;
+			}
+			if (lindex == tx_oldarmor2) {
+				lindex = tx_armor2;
+			}
+			if (lindex == tx_oldwild) {
+				lindex = tx_wild + 12;
+			}
+			TextureBox lts = getTextureBox(pn);
+			if (lts == null) {
+				lts = new TextureBox(pn, new String[] {"littleMaidMob", "/" + folder, ""});
+				lts.pack = pack;
+				textures.add(lts);
+			}
+			lts.addTexture(lindex, PackLibrary.location(entry));
+			return true;
 		}
 		return false;
-	}
-
-	protected boolean addTexturesZip(File file, String[] pSearch) {
-		//
-		if (file == null || file.isDirectory()) {
-			return false;
-		}
-		try {
-			FileList.COMMON_CLASS_LOADER.addURL(file.toURI().toURL());
-		} catch (MalformedURLException e) {
-		}
-		try {
-			FileInputStream fileinputstream = new FileInputStream(file);
-			ZipInputStream zipinputstream = new ZipInputStream(fileinputstream);
-			ZipEntry zipentry;
-			LittleMaidReengaged.Debug("Start searching %s", file.getName());
-			do {
-				zipentry = zipinputstream.getNextEntry();
-				if(zipentry == null)
-				{
-					break;
-				}
-				if (!zipentry.isDirectory()) {
-					if (zipentry.getName().endsWith(".class")) {
-						addModelClass(zipentry.getName(), pSearch);
-					} else if(zipentry.getName().endsWith(".png")){
-						String lt1 = "mob/littleMaid";
-						String lt2 = "mob/ModelMulti";
-						addTextureName(zipentry.getName(), pSearch);
-						if(FMLCommonHandler.instance().getSide()==Side.CLIENT&&
-								(zipentry.getName().startsWith(lt1)||zipentry.getName().startsWith(lt2)))
-							OldZipTexturesWrapper.keys.add(zipentry.getName());
-					}
-				}
-			} while(true);
-
-			zipinputstream.close();
-			fileinputstream.close();
-
-			return true;
-		} catch (Exception exception) {
-			LittleMaidReengaged.Debug("addTextureZip-Exception.");
-			return false;
-		}
-	}
-
-	protected boolean addTexturesDir(File file, String[] pSearch) {
-		// modsフォルダに突っ込んであるものも検索、再帰で。
-		if (file == null) {
-			return false;
-		}
-
-		try {
-			FileList.COMMON_CLASS_LOADER.addURL(file.toURI().toURL());
-		} catch (MalformedURLException e1) {
-		}
-
-		try {
-			for (File nfile : file.listFiles()) {
-				if(nfile.isDirectory()) {
-					addTexturesDir(nfile, pSearch);
-				} else {
-					String tn = LoaderHelper.getLinuxAntiDotName(nfile.getAbsolutePath());
-					String rmn = LoaderHelper.getLinuxAntiDotName(FileList.dirMods.getAbsolutePath());
-					ADDMODEL: if (nfile.getName().endsWith(".class")) {
-						if(DevMode.DEVMODE != DevMode.NOT_IN_DEV){
-							String rdn = LoaderHelper.getLinuxAntiDotName(FileList.dirDevClasses.getAbsolutePath());
-							if(tn.startsWith(rdn)){
-								addModelClass(LoaderHelper.getClassName(tn, rdn),pSearch);
-								break ADDMODEL;
-							}
-							for(File f:FileList.dirDevIncludeClasses){
-								String rin = LoaderHelper.getLinuxAntiDotName(f.getAbsolutePath());
-								if(tn.startsWith(rin)){
-									addModelClass(LoaderHelper.getClassName(tn, rin),pSearch);
-									break ADDMODEL;
-								}
-							}
-						}else if(tn.startsWith(rmn)) addModelClass(LoaderHelper.getClassName(tn, rmn), pSearch);
-					} else if(nfile.getName().endsWith(".png")) {
-						String s = nfile.getPath().replace('\\', '/');
-						int i = s.indexOf(pSearch[1]);
-						if (i > -1) {
-							// 対象はテクスチャディレクトリ
-							addTextureName(s.substring(i), pSearch);
-							if(DevMode.DEVMODE==DevMode.DEVMODE_ECLIPSE) for(File f:FileList.dirDevIncludeClasses){
-								String rin = LoaderHelper.getLinuxAntiDotName(f.getAbsolutePath());
-								if(tn.startsWith(rin)){
-									String cname = tn.substring(rin.length()+1);
-									String pr="assets/minecraft/";
-									if(cname.startsWith(pr)) cname=cname.substring(pr.length());
-									if(FMLCommonHandler.instance().getSide()==Side.CLIENT)
-										OldZipTexturesWrapper.keys.add(cname);
-								}
-							}
-//							addTextureName(s.substring(i).replace('\\', '/'));
-						}
-					} else {
-						// サブフォルダ分のアーカイブを検索
-						addTexturesZip(nfile, pSearch);
-					}
-				}
-			}
-			return true;
-		} catch (Exception e) {
-			LittleMaidReengaged.Debug("addTextureDebug-Exception.");
-			return false;
-		}
 	}
 
 	protected int getIndex(String name) {
@@ -628,7 +566,7 @@ public class ModelManager {
 			}
 		}
 
-		Pattern p = Pattern.compile("_([0-9a-f]+).png");
+		Pattern p = Pattern.compile("_([0-9a-f]{1,3})\\.png$");
 		Matcher m = p.matcher(name);
 		if (m.find()) {
 			return Integer.decode("0x" + m.group(1));
@@ -642,7 +580,7 @@ public class ModelManager {
 		boolean f = false;
 		TextureBox lreturn = null;
 		for (TextureBox ltb : getTextureList()) {
-			if (ltb.hasColor(pColor)) {
+			if (ltb.hasColor(pColor) && !ltb.isBroken()) {
 				if (f) {
 					return ltb;
 				}
@@ -666,7 +604,7 @@ public class ModelManager {
 					break;
 				}
 			}
-			if (ltb.hasColor(pColor)) {
+			if (ltb.hasColor(pColor) && !ltb.isBroken()) {
 				lreturn = ltb;
 			}
 		}
@@ -685,7 +623,7 @@ public class ModelManager {
 		boolean f = false;
 		TextureBox lreturn = null;
 		for (TextureBox ltb : getTextureList()) {
-			if (ltb.hasArmor()) {
+			if (ltb.hasArmor() && !ltb.isBroken()) {
 				if (f) {
 					return ltb;
 				}
@@ -709,7 +647,7 @@ public class ModelManager {
 					break;
 				}
 			}
-			if (ltb.hasArmor()) {
+			if (ltb.hasArmor() && !ltb.isBroken()) {
 				lreturn = ltb;
 			}
 		}
@@ -727,7 +665,7 @@ public class ModelManager {
 		// 野生色があるものをリストアップ
 		List<TextureBoxServer> llist = new ArrayList<TextureBoxServer>();
 		for (TextureBoxServer lbox : textureServer) {
-			if (lbox.getWildColorBits() > 0) {
+			if (lbox.getWildColorBits() > 0 && !lbox.isBroken()) {
 				llist.add(lbox);
 			}
 		}

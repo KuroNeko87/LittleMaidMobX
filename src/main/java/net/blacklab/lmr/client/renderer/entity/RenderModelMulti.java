@@ -4,6 +4,11 @@ import java.util.List;
 
 import org.lwjgl.opengl.GL11;
 
+import net.blacklab.lmr.client.renderer.ModelGuard;
+import net.blacklab.lmr.entity.EntityLittleMaid;
+import net.blacklab.lmr.entity.maidmodel.ModelConfigCompound;
+import net.blacklab.lmr.entity.maidmodel.ModelMultiBase;
+import net.blacklab.lmr.entity.maidmodel.TextureBox;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.maidmodel.IModelCaps;
 import net.blacklab.lmr.entity.maidmodel.IModelEntity;
@@ -100,6 +105,24 @@ public class RenderModelMulti extends RenderLiving {
 //	public void renderModelMulti(EntityLivingBase par1EntityLiving, double par2,
 	public void renderModelMulti(EntityLiving par1EntityLiving, double par2,
 			double par4, double par6, float par8, float par9, IModelCaps pEntityCaps) {
+		ModelMultiBase model = null;
+		if (par1EntityLiving instanceof IModelEntity) {
+			ModelConfigCompound look = ((IModelEntity) par1EntityLiving).getModelConfigCompound();
+			if (par1EntityLiving instanceof EntityLittleMaid && changed(look)) {
+				((EntityLittleMaid) par1EntityLiving).refreshModels();
+			}
+			model = look.textureModel[0];
+		}
+		if (model == null) {
+			// Only armour is shown, in the list of models.
+			renderNow(par1EntityLiving, par2, par4, par6, par8, par9, pEntityCaps);
+		} else {
+			ModelGuard.run(model, () -> renderNow(par1EntityLiving, par2, par4, par6, par8, par9, pEntityCaps));
+		}
+	}
+
+	private void renderNow(EntityLiving par1EntityLiving, double par2,
+			double par4, double par6, float par8, float par9, IModelCaps pEntityCaps) {
 		setModelValues(par1EntityLiving, par2, par4, par6, par8, par9, pEntityCaps);
 		super.doRender(par1EntityLiving, par2, par4, par6, par8, par9);
 	}
@@ -109,6 +132,12 @@ public class RenderModelMulti extends RenderLiving {
 			double par4, double par6, float par8, float par9) {
 		fcaps = (IModelCaps)par1EntityLiving;
 		renderModelMulti(par1EntityLiving, par2, par4, par6, par8, par9, fcaps);
+	}
+
+	/** A model has failed since she got her look. */
+	private static boolean changed(ModelConfigCompound look) {
+		return look.textureBox[0].isBroken() || look.textureBox[1].isBroken()
+				|| look.textureBox[0] instanceof TextureBox && !((TextureBox) look.textureBox[0]).uses(look.textureModel[0]);
 	}
 
 	@Override

@@ -2,14 +2,15 @@ package net.blacklab.lmr.network;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.List;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.client.entity.EntityLittleMaidForTexSelect;
 import net.blacklab.lmr.client.gui.GuiIFF;
 import net.blacklab.lmr.client.gui.inventory.GuiMaidInventory;
 import net.blacklab.lmr.client.resource.ClassicSkinTexture;
-import net.blacklab.lmr.client.resource.OldZipTexturesWrapper;
-import net.blacklab.lmr.client.resource.SoundResourcePack;
+import net.blacklab.lmr.client.gui.PackQuestion;
+import net.blacklab.lmr.client.resource.PackResources;
 import net.blacklab.lmr.client.sound.SoundLoader;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.EntityMarkerDummy;
@@ -23,13 +24,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleItemPickup;
 import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.client.resources.IResourcePack;
 import net.minecraft.client.resources.SimpleReloadableResourceManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.client.model.ModelLoader;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.client.FMLClientHandler;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 /**
  * クライアント専用処理。
@@ -110,23 +115,23 @@ public class ProxyClient extends ProxyCommon
 	}
 	*/
 
-	public void loadSounds()
-	{
-		// 音声の解析
-//		LMM_SoundManager.instance.init();
-		// サウンドパック
-//		LMM_SoundManager.instance.loadDefaultSoundPack();
+	/** In the first phase, before the game reads its sounds and pictures. */
+	@Override
+	public void registerResources() {
 		SoundLoader.load();
+		PackResources packs = new PackResources();
+		// The game makes a new list from this one whenever resources are reloaded (F3+T, another resource pack or language).
+		List<IResourcePack> always = ReflectionHelper.getPrivateValue(FMLClientHandler.class, FMLClientHandler.instance(), "resourcePackList");
+		always.add(packs);
+		Minecraft mc = Minecraft.getMinecraft();
+		((SimpleReloadableResourceManager) mc.getResourceManager()).reloadResourcePack(packs);
 	}
 
 	@Override
-	public void registerResources() {
+	public void registerClientEvents() {
 		Minecraft mc = Minecraft.getMinecraft();
-		SimpleReloadableResourceManager resourceManager = (SimpleReloadableResourceManager) mc.getResourceManager();
-		resourceManager.reloadResourcePack(new SoundResourcePack());
-		resourceManager.reloadResourcePack(new OldZipTexturesWrapper());
-		mc.getSoundHandler().onResourceManagerReload(resourceManager);
 		mc.getTextureManager().loadTexture(ClassicSkinTexture.LOCATION, new ClassicSkinTexture());
+		MinecraftForge.EVENT_BUS.register(PackQuestion.class);
 	}
 
 	public boolean isSinglePlayer()

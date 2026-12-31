@@ -12,9 +12,9 @@ public class ProxyCommon
 	public void onCriticalHit(EntityPlayer pAvatar, Entity par1Entity) {}
 	public void onEnchantmentCritical(EntityPlayer pAvatar, Entity par1Entity) {}
 	public EntityPlayer getClientPlayer(){ return null; }
-	public void loadSounds(){}
 	/** Pictures and sounds from packs. Client only. */
 	public void registerResources() {}
+	public void registerClientEvents() {}
 	public void runCountThread() {}
 	public void onClientCustomPayLoad(LMRMessage lmrMessage) {};
 	

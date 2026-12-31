@@ -22,13 +22,13 @@ assets/minecraft/textures/entity/littleMaid/<Name>_<Model>/<anything>_<number>.p
 
 ## Model packs
 
-Class names start with `ModelLittleMaid_` or `ModelMulti_`. Extend `net.blacklab.lmr.entity.maidmodel.ModelLittleMaidBase` for new work. Old packs for `MMM_`, `mmmlibx` and Firis classes are converted while loading.
+Class names start with `ModelLittleMaid_` or `ModelMulti_`. Extend `net.blacklab.lmr.entity.maidmodel.ModelLittleMaidBase` for new work. Old packs for `MMM_` and `mmmlibx` classes are converted while loading. Packs for Firis classes and packs that use the short class names of 1.6 are planned.
 
 Players must approve packs with code. Keep your files unchanged after release: every change asks the player again.
 
 ## Voice packs
 
-`littleMaidMob.cfg` beside a folder of `.ogg` files:
+`littleMaidMob.cfg` beside a folder of `.ogg` files. Capitals do not matter, other files are ignored:
 
 ```
 LivingVoiceRate=0.2
@@ -41,3 +41,7 @@ Several files with a number at the end, such as `hurt1.ogg` and `hurt2.ogg`, are
 ## Please add
 
 A text file with your name and what others may do with your work. Without one, nobody may share it.
+
+## If something is missing
+
+The list of packs is behind "Config" in the list of mods. A yellow line has notes: put the mouse over it. The same text is in the log.

@@ -88,14 +88,16 @@ NET tests use a dedicated server with two real game clients, or a local network 
 
 ## Packs
 
-| ID | Test |
-|---|---|
-| PACK-001 | Every pack of PACK_COMPATIBILITY.csv: its result is as recorded |
-| PACK-002 | Remove a pack, save, return it: the look comes back |
-| PACK-003 | Pack code does not run before approval; changed file asks again; approval withdrawn |
-| PACK-004 | Damaged, huge and dishonest archives |
-| PACK-006 | A model that fails while it is drawn: that model is replaced and reported, the game goes on |
-| PACK-005 | Voices with other files in the folder, wrong capitals, missing sounds |
+| ID | Test | Result |
+|---|---|---|
+| PACK-001 | Every pack of PACK_COMPATIBILITY.csv: its result is as recorded | Table filled from a run in the game, every look drawn |
+| PACK-002 | Remove a pack, save, return it: the look comes back | Pass, single-player. On a server the names stay |
+| PACK-003 | Pack code does not run before approval; changed file asks again; approval withdrawn | Pass. Game: asking and allowing. Unit: changed file, withdrawal |
+| PACK-004 | Damaged, huge and dishonest archives | Pass, unit, game and server |
+| PACK-005 | Voices with other files in the folder, wrong capitals, missing sounds | Pass, game. Not heard |
+| PACK-006 | A model that fails while it is drawn: that model is replaced and reported, the game goes on | Old: the game ends. **Now passes**, game |
+| PACK-007 | F3+T: pictures and voices are still there | Old: voices gone. **Now passes**, game |
+| PACK-008 | Armour of the built-in looks, in the world and in the list | Same picture as before the change |
 
 ## Setup
 

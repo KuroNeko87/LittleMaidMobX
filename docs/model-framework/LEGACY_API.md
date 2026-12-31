@@ -10,10 +10,10 @@
 | `MMM_X` | up to 1.6.2 | `.../maidmodel/X` | Rename |
 | `mmmlibx/lib/multiModel/model/mc162/X` | MobX 1.7 | `.../maidmodel/X` | Rename |
 | `mmmlibx/lib/MMM_EntityCaps`, `littleMaidMobX/EntityCaps` | MobX | `net/blacklab/lmr/util/EntityCapsLiving`, `EntityCaps` | Rename |
-| `firis/lmmm/api/model/X`, `api/caps`, `api/renderer`, `api/model/parts`, `builtin/model` | Firis | `.../maidmodel/X` | Rename, plus an adapter where the methods differ |
-| `littleMaidMobX/LMM_EntityLittleMaid` | MobX | Small adapter around the maid | Adapter |
+| `firis/lmmm/api/model/X`, `api/caps`, `api/renderer`, `api/model/parts`, `builtin/model` | Firis | `.../maidmodel/X` | **Not yet**, MF-4: no such pack in the collection to test with |
+| `LMM_EntityLittleMaid`, `littleMaidMobX/LMM_EntityLittleMaid` | up to 1.7 | `net/blacklab/lmr/entity/EntityLittleMaid` | Rename. A model that calls a method she no longer has gets the default look |
 | `modchu/...` | ModchuLib | - | Studied later |
-| Short names such as `bfj` | 1.6.2 obfuscated | Current names | Per-pack name table |
+| Short names such as `bfj` | 1.6.2 obfuscated | Current names | **Not yet**, MF-4. Until then an empty class stands there, so that "is this a ...?" is answered with no |
 
 The list lives in a data file, so a new name needs no code. Names are compared whole, never as part of a longer name.
 

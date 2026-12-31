@@ -4,6 +4,7 @@ import org.lwjgl.opengl.GL11;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.client.entity.EntityLittleMaidForTexSelect;
+import net.blacklab.lmr.client.renderer.ModelGuard;
 import net.blacklab.lmr.entity.maidmodel.IModelEntity;
 import net.blacklab.lmr.entity.maidmodel.ModelBaseDuo;
 import net.blacklab.lmr.util.helper.RendererHelper;
@@ -62,10 +63,10 @@ public class RenderEntitySelect extends RenderModelMulti {
 			lmm = (EntityLittleMaidForTexSelect) par1EntityLiving;
 			if(!lmm.modeArmor) return;
 			// TODO もっと手っ取り早い方法ない？
-			render(par1EntityLiving, par2, par3, par4, par6, par7, par8, 3);
-			render(par1EntityLiving, par2, par3, par4, par6, par7, par8, 2);
-			render(par1EntityLiving, par2, par3, par4, par6, par7, par8, 1);
-			render(par1EntityLiving, par2, par3, par4, par6, par7, par8, 0);
+			for (int part = 3; part >= 0; part--) {
+				int shown = part;
+				ModelGuard.run(lmm.textureData.textureModel[1], () -> render(par1EntityLiving, par2, par3, par4, par6, par7, par8, shown));
+			}
 		}
 
 		public void setModelValues(EntityLivingBase par1EntityLiving) {

@@ -1950,6 +1950,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				}
 
 				String sname = SoundRegistry.getSoundRegisteredName(enumsound, textureNameMain, getColor());
+				if (sname != null && SoundRegistry.getPathListFromRegisteredName(sname) == null) {
+					// Her voice pack names this sound but has no file for it.
+					sname = null;
+				}
 				LittleMaidReengaged.Debug("STC %s,%d/FRS %s", textureNameMain, getColor(), sname);
 
 				if (sname == null || sname.isEmpty()) {
@@ -4003,27 +4007,25 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		refreshModels();
 	}
 
-	protected void refreshModels() {
+	/**
+	 * Finds her look again. A pack that is missing changes nothing about what is saved: she has the default look until it is back.
+	 */
+	public void refreshModels() {
 		lookChanged = true;
-		String defName = ModelManager.instance.getRandomTextureString(rand);
-		TextureBoxBase mainModel  = modelBoxAutoSelect(textureNameMain);
-		if (mainModel == null) {
-			mainModel = modelBoxAutoSelect(defName);
-		}
-
-		TextureBoxBase armorModel = modelBoxAutoSelect(textureNameArmor);
-		if (armorModel == null) {
-			armorModel = modelBoxAutoSelect(defName);
-		}
-
-		setTextureBox(new TextureBoxBase[]{mainModel, armorModel});
+		setTextureBox(new TextureBoxBase[]{findLook(textureNameMain), findLook(textureNameArmor)});
 		setTextureNames();
 
 		getModelConfigCompound().setSize();
 	}
 
-	private TextureBoxBase modelBoxAutoSelect(String pName) {
-		return world.isRemote ? ModelManager.instance.getTextureBox(pName) : ModelManager.instance.getTextureBoxServer(pName);
+	private TextureBoxBase findLook(String pName) {
+		ModelManager looks = ModelManager.instance;
+		TextureBoxBase box = world.isRemote ? looks.getTextureBox(pName) : looks.getTextureBoxServer(pName);
+		if (box == null) {
+			String usual = "default_" + ModelManager.defaultModelName;
+			box = world.isRemote ? looks.getTextureBox(usual) : looks.getTextureBoxServer(usual);
+		}
+		return box;
 	}
 
 	@Override

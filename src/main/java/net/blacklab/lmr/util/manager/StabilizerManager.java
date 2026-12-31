@@ -7,7 +7,6 @@ import java.util.TreeMap;
 import net.blacklab.lmr.entity.maidmodel.EquippedStabilizer;
 import net.blacklab.lmr.entity.maidmodel.ModelBase;
 import net.blacklab.lmr.entity.maidmodel.ModelStabilizerBase;
-import net.blacklab.lmr.util.FileList;
 
 /**
  * 追加パーツたるスタビライザーを管理する
@@ -18,10 +17,6 @@ public class StabilizerManager extends ManagerBase {
 	public static Map<String, ModelStabilizerBase> stabilizerList = new TreeMap<String, ModelStabilizerBase>();
 	
 	
-	public static void init() {
-		// 特定名称をプリフィックスに持つmodファイをを獲得
-		FileList.getModFile("Stabilizer", preFix);
-	}
 
 	public static void loadStabilizer() {
 		(new StabilizerManager()).load();

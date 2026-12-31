@@ -18,15 +18,23 @@ Pack files (read only)
   Catalogue      what the game, the screens and other mods ask
 ```
 
-| Package | Job | Side |
+| Class | Job | Side |
 |---|---|---|
-| `...lmr.pack.scan` | Files, hashes, entries, limits | Both |
-| `...lmr.pack.index` | Names, letter case, duplicates | Both |
-| `...lmr.pack.trust` | Decisions and their file | Client |
-| `...lmr.pack.legacy` | Rename list, class loader, adapters | Client |
-| `...lmr.pack.sound` | Voice packs | Client; names on both |
-| `...lmr.pack.api` | What pack and mod authors may use | Both |
+| `...lmr.pack.PackLibrary` | Finds packs, says which file gives which picture | Both |
+| `...lmr.pack.PackFile` | One archive or folder: names, limits, hash, problems | Both |
+| `...lmr.pack.PackTrust` | Decisions and their file | Both, asked on the client |
+| `...lmr.pack.PackClassLoader` | One per pack, renames old names from `assets/lmreengaged/packs/old-names.txt` | Client |
+| `...client.renderer.ModelGuard` | A fault in a model costs one look | Client |
+| `...client.resource.PackResources` | Gives pictures and sounds to the game | Client |
+| `...client.sound.SoundLoader` | Voice packs | Client |
+| `...client.gui.GuiPackList` | The question, and the list of packs with their problems | Client |
 | `net.blacklab.lmr.entity.maidmodel` | Historical model classes, names unchanged | Client |
+
+The packages planned before were not needed: eight small classes do the work.
+
+## Where packs lie
+
+`mods`, `mods/1.12.2`, `LittleMaidPacks`, `LittleMaidResource`, `LMMLResources`, and folders inside them up to three deep. Zip, jar or unpacked. **`LittleMaidPacks` is recommended:** Forge looks into everything in `mods` and logs errors for damaged packs. The order is this mod, other mods, then packs by name. The first picture with a name wins.
 
 ## Rules
 
@@ -48,4 +56,4 @@ Pack files (read only)
 | MF-5 | On-demand creation, kept index, measurements |
 | Later | Pack manager screen, native format |
 
-MF-1 to MF-3 are P2A-3. MF-4 and MF-5 follow before the release candidate. ModchuLib packs are studied in MF-4; they may stay unsupported.
+MF-1 to MF-3 are done (P2A-3), companion packs too. The rest of MF-4 and MF-5 follow before the release candidate. ModchuLib packs are studied in MF-4; they may stay unsupported.

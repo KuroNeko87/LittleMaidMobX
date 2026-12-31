@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
+import net.blacklab.lmr.pack.PackFile;
 import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
@@ -30,7 +31,7 @@ public class TextureBox extends TextureBoxBase {
 	/**
 	 * マルチモデルクラス
 	 */
-	public ModelMultiBase[] models;
+	public volatile ModelMultiBase[] models;
 	/**
 	 * pName, pTextureDir, pClassPrefix
 	 */
@@ -39,7 +40,9 @@ public class TextureBox extends TextureBoxBase {
 	 * テクスチャの格納されているパックの名前（モデルに関係なし）
 	 */
 	public String fileName;
-
+	/** The pack with the first picture. Null for the look made from the game's own pictures. */
+	public PackFile pack;
+	private volatile boolean broken;
 
 
 	public TextureBox() {
@@ -170,28 +173,42 @@ public class TextureBox extends TextureBoxBase {
 		return textures.containsKey(pIndex + (pContract ? 0 : ModelManager.tx_wild));
 	}
 
+	/** Its model has failed. */
+	@Override
+	public boolean isBroken() {
+		return broken;
+	}
+
+	public void setBroken() {
+		broken = true;
+	}
+
+	public boolean uses(ModelMultiBase model) {
+		return models != null && (models[0] == model || models[1] == model || models[2] == model);
+	}
+
 	public boolean hasArmor() {
 		return !armors.isEmpty();
 	}
 
 	@Override
 	public float getHeight(IModelCaps pEntityCaps) {
-		return models != null ? models[0].getHeight(pEntityCaps) : modelHeight;
+		return models != null ? ModelManager.measure(models[0], pEntityCaps, ModelMultiBase::getHeight) : modelHeight;
 	}
 
 	@Override
 	public float getWidth(IModelCaps pEntityCaps) {
-		return models != null ? models[0].getWidth(pEntityCaps) : modelWidth;
+		return models != null ? ModelManager.measure(models[0], pEntityCaps, ModelMultiBase::getWidth) : modelWidth;
 	}
 
 	@Override
 	public float getYOffset(IModelCaps pEntityCaps) {
-		return models != null ? models[0].getyOffset(pEntityCaps) : modelYOffset;
+		return models != null ? ModelManager.measure(models[0], pEntityCaps, ModelMultiBase::getyOffset) : modelYOffset;
 	}
 
 	@Override
 	public float getMountedYOffset(IModelCaps pEntityCaps) {
-		return models != null ? models[0].getMountedYOffset(pEntityCaps) : modelMountedYOffset;
+		return models != null ? ModelManager.measure(models[0], pEntityCaps, ModelMultiBase::getMountedYOffset) : modelMountedYOffset;
 	}
 
 	public TextureBox duplicate() {
@@ -204,16 +221,14 @@ public class TextureBox extends TextureBoxBase {
 		lbox.textures = textures;
 		lbox.armors = armors;
 		lbox.models = models;
-		lbox.isUpdateSize = lbox.isUpdateSize;
+		lbox.isUpdateSize = isUpdateSize;
+		lbox.pack = pack;
 
 		return lbox;
 	}
 	
 	public boolean addTexture(int pIndex, String pLocation) {
-		String ls = "/assets/minecraft/";
-		if (pLocation.startsWith(ls)) {
-			pLocation = pLocation.substring(ls.length());
-		}
+		String ls;
 		boolean lflag = false;
 		switch ((pIndex & 0xfff0)) {
 		case ModelManager.tx_armor1:
@@ -230,11 +245,11 @@ public class TextureBox extends TextureBoxBase {
 				lmap = new HashMap<Integer, ResourceLocation>();
 				armors.put(ls, lmap);
 			}
-			lmap.put(pIndex, new ResourceLocation(pLocation));
+			lmap.putIfAbsent(pIndex, new ResourceLocation(pLocation));
 			break;
 
 		default:
-			textures.put(pIndex, new ResourceLocation(pLocation));
+			textures.putIfAbsent(pIndex, new ResourceLocation(pLocation));
 			return true;
 		}
 		return lflag;

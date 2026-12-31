@@ -26,6 +26,7 @@ Every intentional difference from LittleMaidReengaged 8.0.1.66 is listed here, b
 | Leads | A hired maid can only be led by her owner | LMMX-057 |
 | Friend/foe lists, registered items | Shown and saved correctly, one list per player | LMMX-048 to 050 |
 | Her inventory | New arrangement, item names, armour by shift and click. Setting `ModelPackInventory` for the pictures of model packs | GUI-1, LMMX-055, 056 |
+| Packs | Old texture, model and voice packs load. Models ask for permission once. Folders `LittleMaidPacks`, `LittleMaidResource` and `LMMLResources` work too | LMMX-023, 030, 031, 058 to 062 |
 | Removed setting | `antiDoppelganger`. The game itself refuses a second maid with the same ID | ADR-0010 |
 | Removed for addons | See "For addon authors" in docs/CHANGES.md. `EventHookLMRE.deleteDoppelganger`, `CommonHelper.mc`, `CommonHelper.isLocalPlay` | - |
 

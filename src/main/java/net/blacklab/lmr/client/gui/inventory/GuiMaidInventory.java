@@ -21,6 +21,7 @@ import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.experience.ExperienceUtil;
 import net.blacklab.lmr.inventory.ContainerInventoryLittleMaid;
 import net.minecraft.block.material.Material;
+import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -38,6 +39,7 @@ import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.text.TextFormatting;
 
 /**
  * Her inventory and everything the owner can set.
@@ -150,6 +152,12 @@ public class GuiMaidInventory extends GuiContainer {
 
 	// ------------------------------------------------------------------ what she does
 
+	/** A look whose pack is missing, not allowed or faulty is named, so that the player knows what to look for. */
+	private static String modelText(String key, String name) {
+		String text = I18n.format(key, name);
+		return ModelManager.instance.getTextureBox(name) != null ? text : text + TextFormatting.RED + " " + I18n.format("littleMaidMob.gui.text.missing");
+	}
+
 	private ItemStack movementIcon() {
 		if (!entitylittlemaid.isFreedom()) {
 			return new ItemStack(Items.LEAD);
@@ -201,8 +209,8 @@ public class GuiMaidInventory extends GuiContainer {
 		}
 		if (isPointInRegion(PICTURE_X, PICTURE_Y, PICTURE_WIDTH, PICTURE_HEIGHT, mouseX, mouseY)) {
 			return Arrays.asList(
-					I18n.format("littleMaidMob.gui.text.model", entitylittlemaid.getModelNameMain()),
-					I18n.format("littleMaidMob.gui.text.armormodel", entitylittlemaid.getModelNameArmor()));
+					modelText("littleMaidMob.gui.text.model", entitylittlemaid.getModelNameMain()),
+					modelText("littleMaidMob.gui.text.armormodel", entitylittlemaid.getModelNameArmor()));
 		}
 		if (isPointInRegion(INFO_X, HEALTH_Y, INFO_WIDTH, 17, mouseX, mouseY)) {
 			return Arrays.asList(

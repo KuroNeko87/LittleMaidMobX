@@ -65,9 +65,14 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-017 | Only one listener receives the mod's events | Loop returns after the first | Read | REG-017 | P2A-1 | **Fixed in P2.** Own test since P2A-1 |
 | LMMX-021 | Shown as `entity.LittleMaid.name` | Name in code and language file differ | Run | REG-021 | P2 | **Fixed in P2** |
 | LMMX-022 | Spawn egg appears in every creative tab | Tab not checked | Read, two reports | REG-022 | P2 | **Fixed in P2** |
-| LMMX-023 | Old model packs do not load | Converter missing from the released JAR | Read, run | PACK-001 | P2A-3 | Open |
-| LMMX-030 | **Old texture packs are listed but drawn purple and black** | Pictures of the old folder `mob/littleMaid` are never opened | Run, both: 71 looks from 14 packs | PACK-001 | P2A-3 | Open |
-| LMMX-031 | One faulty model stops the whole client | Errors while drawing are not caught | Run, both. Firis too | PACK-006 | P2A-3 | Open |
+| LMMX-023 | Old model packs do not load | Converter missing from the released JAR | Read, run | PACK-001 | P2A-3 | **Fixed in P2A-3.** Packs that call the game by its short names of 1.6: MF-4 |
+| LMMX-030 | **Old texture packs are listed but drawn purple and black** | Pictures of the old folder `mob/littleMaid` are never opened | Run, both: 71 looks from 14 packs | PACK-001 | P2A-3 | **Fixed in P2A-3** |
+| LMMX-031 | One faulty model stops the whole client | Errors while drawing are not caught | Run, both. Firis too | PACK-006 | P2A-3 | **Fixed in P2A-3** |
+| LMMX-058 | A maid whose pack is missing gets a random look, another one each time, or cannot be seen | The replacement is chosen by chance, and may not have her colour | Read | PACK-002 | P2A-3 | **Fixed in P2A-3** |
+| LMMX-059 | Voice packs are silent | Names with capitals cannot be opened since 1.11 | Run: the file comes back empty | PACK-005 | P2A-3 | **Fixed in P2A-3.** To be heard by a person |
+| LMMX-060 | Pack voices are gone after F3+T or another language | Registered once, forgotten when the game reloads | Run | PACK-007 | P2A-3 | **Fixed in P2A-3** |
+| LMMX-061 | `LivingVoiceRate` of a pack has no effect | Stored with capitals, looked up without | Read | PACK-005 | P2A-3 | **Fixed in P2A-3** |
+| LMMX-062 | An unknown line in a voice pack stops the game at the start | The error is not caught | Read | PACK-005 | P2A-3 | **Fixed in P2A-3** |
 | LMMX-032 | The JAR contains 12 armour pictures of the game, which hide those of resource packs | Copied with older versions, identical to the game's | Compared with Minecraft 1.12.2 | REG-013 | P2 | **Fixed in P2.** Removed |
 | LMMX-033 | An error in the log on every tick for dying maids | A maid without a job was not expected | Run: same number of errors in the original | REG-037 | P2 | **Fixed in P2** |
 | LMMX-034 | "Your outOfWorld was killed by" | Her name was missing from the message | Run | REG-021 | P2 | **Fixed in P2** |

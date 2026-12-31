@@ -6,19 +6,12 @@ import java.util.List;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.mode.EntityModeBase;
-import net.blacklab.lmr.util.FileList;
 
 public class EntityModeManager extends ManagerBase {
 
 	public static final String prefix = "EntityMode";
 	public static List<EntityModeBase> maidModeList = new ArrayList<EntityModeBase>();
 
-
-	public static void init() {
-		// 特定名称をプリフィックスに持つmodファイをを獲得
-		FileList.getModFile("EntityMode", prefix);
-	}
-	
 	public static void loadEntityMode() {
 		(new EntityModeManager()).load();
 	}
