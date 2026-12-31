@@ -12,6 +12,7 @@ import net.blacklab.lmr.entity.ai.EntityAILMWildWatchClosest;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.helper.CommonHelper;
+import net.blacklab.lmr.util.helper.ItemHelper;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockChest;
 import net.minecraft.entity.Entity;
@@ -367,35 +368,11 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 				EventLMRE.ItemPutChestEvent event = new EventLMRE.ItemPutChestEvent(owner,myChest,is,maidSearchCount);
 				if(!MinecraftForge.EVENT_BUS.post(event)){
 //					mod_littleMaidMob.Debug("getchest2.");
-					boolean f = false;
-					for (int j = 0; j < myChest.getSizeInventory() && is.getCount() > 0; j++)
-					{
-						ItemStack isc = myChest.getStackInSlot(j);
-						if (isc.isEmpty())
-						{
-//							mod_littleMaidMob.Debug(String.format("%s -> NULL", is.getItemName()));
-							myChest.setInventorySlotContents(j, is.copy());
-							is.setCount(0);
-							f = true;
-							break;
-						}
-						else if (isc.isStackable() && isc.isItemEqual(is))
-						{
-//							mod_littleMaidMob.Debug(String.format("%s -> %s", is.getItemName(), isc.getItemName()));
-							f = true;
-							isc.grow(is.getCount());
-							if (isc.getCount() > isc.getMaxStackSize())
-							{
-								is.setCount(isc.getCount() - isc.getMaxStackSize());
-								isc.setCount(isc.getMaxStackSize());
-							} else {
-								is.setCount(0);
-								break;
-							}
-						}
-					}
-					if (is.getCount() <= 0) {
-						owner.maidInventory.setInventorySlotContents(maidSearchCount, null);
+					boolean f = ItemHelper.store(myChest, is);
+					if (is.isEmpty()) {
+						owner.maidInventory.setInventorySlotContents(maidSearchCount, ItemStack.EMPTY);
+					} else if (f) {
+						owner.maidInventory.markDirty();
 					}
 					if (f) {
 						owner.playSound("entity.item.pickup");
@@ -503,7 +480,7 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 							if(!owner.world.isRemote) {
 								owner.clearActivePotions();
 							}
-							CommonHelper.decPlayerInventory(pentityplayer, -1, 1);
+							CommonHelper.useUp(pentityplayer, pitemstack, 1);
 							return true;
 						}
 					}

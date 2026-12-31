@@ -6,23 +6,32 @@ A test counts only after it has failed once on the old behaviour. The column "Or
 
 | ID | Test | Issue | Original |
 |---|---|---|---|
-| REG-001 | Maid within the spawn area, restart | LMMX-001 | Freezes or loses her |
-| REG-002 | World with one maid per job, 23 maids, opened after an upgrade | LMMX-002 | Firis loses 5 |
-| REG-003 | Hired maid with the job `Escorter` | LMMX-003 | Firis loses her |
-| REG-004 | Armour with texture number -1, and armour read early | LMMX-004 | To do |
-| REG-005 | Another mod asks for potion effects while she loads | LMMX-005 | To do |
-| REG-006 | Broken data in one field: maid stays, field is reported | LMMX-006 | Loses her |
-| REG-012 | Store named, enchanted and damaged items beside plain ones | LMMX-012 | Papers take on a name |
-| REG-014 | Full inventory, full chest, every storing job | LMMX-014 | An error per stack |
+| REG-001 | Maid within the spawn area, restart | LMMX-001 | Loses both maids near the spawn. **Now passes**, game: three restarts |
+| REG-002 | World with one maid per job, 23 maids, opened after an upgrade | LMMX-002 | Firis loses 5. **Now passes**, game: 16 of 16 from 8.0.1.66 and all 11 that survived in Firis |
+| REG-003 | Hired maid with the job `Escorter` | LMMX-003 | Firis loses her. **Now passes**, game |
+| REG-004 | Armour with texture number -1, and armour read early | LMMX-004 | Loses her. **Now passes**, game, client and server |
+| REG-005 | Another mod asks for potion effects while she loads | LMMX-005 | Loses every maid. **Now passes**, game |
+| REG-006 | Broken data in one field: maid stays, field is reported | LMMX-006 | Loses her. **Now passes**, game |
+| REG-012 | Store named, enchanted and damaged items beside plain ones | LMMX-012 | Papers take on a name. **Now passes**, unit and game |
+| REG-014 | Full inventory, full chest, every storing job | LMMX-014 | An error per stack. **Now passes**, game, one job |
 | REG-015 | Every tool worn out in her hand, every job | LMMX-015 | Sword, shears, axe, bow: fine |
-| REG-017 | Two listeners for the same event | LMMX-017 | Second is never called |
-| REG-030 | 100 restarts, 23 maids with modded items and effects | All | To do |
-| REG-031 | Unload and reload the chunk 100 times | All | To do |
-| REG-032 | Nether and End, there and back, with and without her | All | To do |
-| REG-033 | Owner leaves and returns; owner never returns | All | Server: maids stay |
-| REG-034 | Pick up with Carry On, place, restart in between | All | To do |
-| REG-035 | Stop the game while she is cooking, storing, dying, reviving | All | To do |
-| REG-036 | Same maid loaded twice: one copy is kept aside, reported, never deleted silently | All | To do |
+| REG-017 | Two listeners for the same event | LMMX-017 | Second is never called. **Now passes**, game |
+| REG-030 | 100 restarts, 23 maids with modded items and effects | All | Fails at REG-001. **Now passes**, game: 23 of 23 each time. The only change in 100 restarts: two pieces of sugar eaten |
+| REG-031 | Unload and reload the chunk 100 times | All | Not run. **Now passes**, game: nothing changed |
+| REG-032 | Nether and End, there and back, with and without her | All | Same. **Now passes**, game: five trips to the Nether and one to the End, 23 of 23 |
+| REG-033 | Owner leaves and returns; owner never returns | All | Server: maids stay. **Now passes**, game: owner never there |
+| REG-034 | Pick up with Carry On, place, restart in between | All | Not run. **Now passes**, with a simulation that saves and removes her as such mods do. **Carry On itself is still to do, P3A** |
+| REG-035 | Stop the game while she is cooking, storing, dying, reviving | All | Not run. **Now passes**, game: server killed five times while running, once while a maid waited for revival. Cooking and storing: P2A-4 |
+| REG-036 | Same maid loaded twice: one copy is kept aside, reported, never deleted silently | All | Second copy removed without a word. **Now passes**, game: the game itself refuses it while the first is loaded. After a recovery, the old copy goes into a file |
+| REG-038 | Items of a missing mod, items with wrong or taken slots | LMMX-035 | Deleted. **Now passes**, unit and game |
+| REG-039 | Quit while she rides on the player, enter again | LMMX-036 | Loses her. **Now passes**, game |
+| REG-040 | Fill and empty each of her 24 slots | LMMX-037 | Error for both hands. **Now passes**, unit and game |
+| REG-041 | Release a maid from a Maid Porter, save | LMMX-038 | Not saved. **Now passes**, game |
+| REG-042 | Hire, pay and give potions with either hand | LMMX-040, 041 | Wrong item used up, bottle lost. **Now passes**, game |
+| REG-043 | Cook with a full inventory empties a furnace | LMMX-042 | 16 of 80 steaks destroyed. **Now passes**, game |
+| REG-044 | Use the stand-in like a player | LMMX-043 | Five errors. **Now passes**, game |
+| REG-045 | Delete the region file with 23 maids, then recover all | Registry | No registry. **Now passes**, game: every item and setting as before |
+| REG-046 | Damaged entry in the registry file | Registry | No registry. **Now passes**, unit |
 
 After each: number of maids by ID, every slot with full item data, job, owner, contract, model, level.
 
@@ -57,6 +66,7 @@ After each: number of maids by ID, every slot with full item data, job, owner, c
 | REG-016 | Archer and farmer at x and z below zero | LMMX-016 |
 | AI-001 | Teleport: safe spot, not while working, not across dimensions | LMMX-024 |
 | AI-002 | Open doors, village doors at night, rails | LMMX-025 |
+| AI-003 | Set a home, move, save, load: the home is the same | LMMX-044 |
 | AI-010 | One test per job, from tool to result to storing | - |
 | AI-011 | Protected slots are never stored, burned or given away | - |
 

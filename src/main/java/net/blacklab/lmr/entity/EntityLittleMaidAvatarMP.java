@@ -1,6 +1,8 @@
 package net.blacklab.lmr.entity;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.util.EnumSound;
@@ -26,6 +28,9 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.World;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.EnumHandSide;
+import net.minecraft.item.crafting.IRecipe;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 
@@ -97,7 +102,7 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 	@Override
 	public ItemStack getHeldItem(EnumHand pHand)
 	{
-		return avatar.getHeldItem(pHand);
+		return avatar == null ? super.getHeldItem(pHand) : avatar.getHeldItem(pHand);
 	}
 
 	public World getEntityWorld(){ return super.getEntityWorld(); }
@@ -121,7 +126,7 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 
 	@Override
 	public float getEyeHeight() {
-		return avatar.getEyeHeight();
+		return avatar == null ? super.getEyeHeight() : avatar.getEyeHeight();
 	}
 
 	@Override
@@ -210,23 +215,23 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 
 	@Override
 	public Iterable<ItemStack> getArmorInventoryList() {
-		return avatar.getArmorInventoryList();
+		return avatar == null ? super.getArmorInventoryList() : avatar.getArmorInventoryList();
 	}
 
 	@Override
 	public Iterable<ItemStack> getHeldEquipment() {
-		return avatar.getHeldEquipment();
+		return avatar == null ? super.getHeldEquipment() : avatar.getHeldEquipment();
 	}
 
 	@Override
 	public ItemStack getItemStackFromSlot(EntityEquipmentSlot slotIn) {
-		return avatar.getItemStackFromSlot(slotIn);
+		return avatar == null ? super.getItemStackFromSlot(slotIn) : avatar.getItemStackFromSlot(slotIn);
 	}
 
 	/*
 	@Override
 	public ItemStack[] getLastActiveItems() {
-		return avatar.getLastActiveItems();
+		return avatar == null ? super.getLastActiveItems() : avatar.getLastActiveItems();
 	}
 	*/
 /*
@@ -275,7 +280,7 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 //	@Deprecated
 	@Override
 	public int getItemInUseCount() {
-		return getItemInUseCount(avatar.getDominantArm());
+		return avatar == null ? 0 : getItemInUseCount(avatar.getDominantArm());
 	}
 
 	public boolean isUsingItem(int pIndex) {
@@ -284,7 +289,7 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 
 	@Override
 	public boolean isHandActive() {
-		return isUsingItem(avatar.getDominantArm());
+		return avatar != null && isUsingItem(avatar.getDominantArm());
 	}
 
 	@Override
@@ -314,6 +319,10 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 
 	@Override
 	public void stopActiveHand() {
+		if (avatar == null) {
+			super.stopActiveHand();
+			return;
+		}
 		stopUsingItem(avatar.getDominantArm());
 		avatar.stopActiveHand();
 		super.stopActiveHand();
@@ -321,6 +330,10 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 	
 	@Override
 	public void resetActiveHand() {
+		if (avatar == null) {
+			super.resetActiveHand();
+			return;
+		}
 		stopUsingItem(avatar.getDominantArm());
 		avatar.resetActiveHand();
 		super.resetActiveHand();
@@ -334,6 +347,10 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 
 	@Override
 	public void setActiveHand(EnumHand p_184598_1_) {
+		if (avatar == null) {
+			super.setActiveHand(p_184598_1_);
+			return;
+		}
 		isItemTrigger = true;
 		avatar.setActiveHand(p_184598_1_);
 		super.setActiveHand(p_184598_1_);
@@ -349,32 +366,48 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 
 	@Override
 	public void setAir(int par1) {
-		avatar.setAir(par1);
+		if (avatar == null) {
+			super.setAir(par1);
+		} else {
+			avatar.setAir(par1);
+		}
 	}
 
 	@Override
 	public int getAir() {
-		return avatar.getAir();
+		return avatar == null ? super.getAir() : avatar.getAir();
 	}
 
 	@Override
 	public void setFire(int par1) {
-		avatar.setFire(par1);
+		if (avatar == null) {
+			super.setFire(par1);
+		} else {
+			avatar.setFire(par1);
+		}
 	}
 
 	@Override
 	public boolean isBurning() {
-		return avatar.isBurning();
+		return avatar == null ? super.isBurning() : avatar.isBurning();
 	}
 
 	@Override
 	protected void setFlag(int par1, boolean par2) {
-		avatar.setFlag(par1, par2);
+		if (avatar == null) {
+			super.setFlag(par1, par2);
+		} else {
+			avatar.setFlag(par1, par2);
+		}
 	}
 
 	@Override
 	public void playSound(SoundEvent par1Str, float par2, float par3) {
-		avatar.playSound(par1Str, par2, par3);
+		if (avatar == null) {
+			super.playSound(par1Str, par2, par3);
+		} else {
+			avatar.playSound(par1Str, par2, par3);
+		}
 	}
 	/*
 	@Override
@@ -414,11 +447,15 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 	}
 
 	public void setAbsorptionAmount(float par1) {
-		avatar.setAbsorptionAmount(par1);
+		if (avatar == null) {
+			super.setAbsorptionAmount(par1);
+		} else {
+			avatar.setAbsorptionAmount(par1);
+		}
 	}
 
 	public float getAbsorptionAmount() {
-		return avatar.getAbsorptionAmount();
+		return avatar == null ? super.getAbsorptionAmount() : avatar.getAbsorptionAmount();
 	}
 
 	/**
@@ -431,27 +468,88 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 
 	@Override
 	public void addPotionEffect(PotionEffect par1PotionEffect) {
-		avatar.addPotionEffect(par1PotionEffect);
+		if (avatar == null) {
+			super.addPotionEffect(par1PotionEffect);
+		} else {
+			avatar.addPotionEffect(par1PotionEffect);
+		}
 	}
 
 	@Override
 	public PotionEffect getActivePotionEffect(Potion par1Potion) {
-		return avatar.getActivePotionEffect(par1Potion);
+		return avatar == null ? null : avatar.getActivePotionEffect(par1Potion);
 	}
 
 	@Override
 	public Collection getActivePotionEffects() {
-		return avatar.getActivePotionEffects();
+		// Other mods may ask while the stand-in is being made. The inherited list does not exist yet then.
+		return avatar == null ? Collections.emptyList() : avatar.getActivePotionEffects();
 	}
 
 	@Override
 	public void clearActivePotions() {
-		avatar.clearActivePotions();
+		if (avatar == null) {
+			super.clearActivePotions();
+		} else {
+			avatar.clearActivePotions();
+		}
 	}
 
 	@Override
 	protected void onChangedPotionEffect(PotionEffect par1PotionEffect, boolean par2) {
-		avatar.onChangedPotionEffect(par1PotionEffect, par2);
+		if (avatar == null) {
+			super.onChangedPotionEffect(par1PotionEffect, par2);
+		} else {
+			avatar.onChangedPotionEffect(par1PotionEffect, par2);
+		}
+	}
+
+	// She shares her data manager with the stand-in, so the entries only a player has are missing. Found by Firis (b52e222).
+
+	@Override
+	public NBTTagCompound getLeftShoulderEntity() {
+		return new NBTTagCompound();
+	}
+
+	@Override
+	protected void setLeftShoulderEntity(NBTTagCompound tag) {
+	}
+
+	@Override
+	public NBTTagCompound getRightShoulderEntity() {
+		return new NBTTagCompound();
+	}
+
+	@Override
+	protected void setRightShoulderEntity(NBTTagCompound tag) {
+	}
+
+	@Override
+	public EnumHandSide getPrimaryHand() {
+		return avatar == null ? EnumHandSide.RIGHT : avatar.getPrimaryHand();
+	}
+
+	@Override
+	public void setPrimaryHand(EnumHandSide hand) {
+	}
+
+	// No connection to a client. Found by Firis (ab5066a, 91098a0).
+
+	@Override
+	public void setPositionAndUpdate(double x, double y, double z) {
+		setPosition(x, y, z);
+	}
+
+	@Override
+	public void unlockRecipes(List<IRecipe> recipes) {
+	}
+
+	@Override
+	public void unlockRecipes(ResourceLocation[] recipes) {
+	}
+
+	@Override
+	public void resetRecipes(List<IRecipe> recipes) {
 	}
 
 	public void getValue() {

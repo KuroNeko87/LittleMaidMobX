@@ -61,6 +61,7 @@ import net.blacklab.lmr.entity.mode.EntityMode_Playing;
 import net.blacklab.lmr.entity.pathnavigate.PathNavigatorLittleMaid;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
 import net.blacklab.lmr.item.ItemTriggerRegisterKey;
+import net.blacklab.lmr.registry.MaidRegistry;
 import net.blacklab.lmr.network.EnumPacketMode;
 import net.blacklab.lmr.network.GuiHandler;
 import net.blacklab.lmr.network.LMRNetwork;
@@ -212,7 +213,20 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 	public InventoryLittleMaid maidInventory;
 	private int timesInventoryChanged;
+	/** Null until she is in the world, see {@link #prepareAvatar}. */
 	public EntityPlayer maidAvatar;
+	private int nextAvatarTry;
+	private int savedAvatarExperience;
+
+	/** Firis's Patch renamed four jobs. Its worlds must open here. */
+	private static final Map<String, String> OTHER_JOB_NAMES = Map.of(
+			"Escort", "Escorter", "FarmPort", "FarmPorter", "TorchLayer", "Torcher", "Shearer", "Ripper");
+	/** A job this version does not know. It is written back until she gets another job. */
+	private String unknownJob;
+	/** Rises when an operator recovers her, so that an older copy can be told apart. */
+	private int generation;
+	/** Her complete data from the last load in which something could not be read. */
+	private NBTTagCompound unreadData;
 	public EntityCaps maidCaps;	// Client側のみ
 
 	public List<EntityModeBase> maidEntityModeList;
@@ -339,23 +353,6 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		super(par1World);
 		// 初期設定
 		maidInventory = new InventoryLittleMaid(this);
-		if (par1World != null ) {
-			if(par1World.isRemote)
-			{
-				maidAvatar = new EntityLittleMaidAvatarSP(par1World, this);
-			}
-			else
-			{
-				try{
-					maidAvatar = new EntityLittleMaidAvatarMP(par1World, this);
-				}catch(Throwable throwable){
-					throwable.printStackTrace();
-					maidAvatar = null;
-					setDead();
-					return;
-				}
-			}
-		}
 		mstatOpenInventory = false;
 //		isMaidChaseWait = false;
 		mstatTime = 6000;
@@ -423,6 +420,49 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		*/
 	}
 
+	/**
+	 * Creates her stand-in player if it is missing. Creating a player loads the spawn area of the world, so this must
+	 * never happen while she herself is being loaded: a maid living there would be loaded again, and again.
+	 *
+	 * @return false if there is none yet. Then she only waits; she is never removed for it.
+	 */
+	public boolean prepareAvatar() {
+		if (maidAvatar != null) {
+			return true;
+		}
+		if (world == null || isDead || (!world.isRemote && !isAddedToWorld()) || ticksExisted < nextAvatarTry) {
+			return false;
+		}
+		try {
+			EntityPlayer avatar = world.isRemote ? new EntityLittleMaidAvatarSP(world, this) : new EntityLittleMaidAvatarMP(world, this);
+			avatar.experienceTotal = savedAvatarExperience;
+			maidAvatar = avatar;
+			getAvatarIF().getValue();
+			return true;
+		} catch (RuntimeException | LinkageError e) {
+			maidInventory.player = null;
+			nextAvatarTry = ticksExisted + 100;
+			LittleMaidReengaged.LOGGER.error("{} has no stand-in player and waits. Next try in five seconds", this, e);
+			return false;
+		}
+	}
+
+	@Override
+	public void onAddedToWorld() {
+		super.onAddedToWorld();
+		if (!world.isRemote) {
+			MaidRegistry.of(world).seen(this, false);
+		}
+	}
+
+	@Override
+	public void onRemovedFromWorld() {
+		super.onRemovedFromWorld();
+		if (!world.isRemote) {
+			MaidRegistry.of(world).left(this);
+		}
+	}
+
 	public IEntityLittleMaidAvatar getAvatarIF()
 	{
 		return (IEntityLittleMaidAvatar)maidAvatar;
@@ -458,7 +498,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				avaliableColor[nsize++] = i;
 			}
 		}
-		setColor(avaliableColor[rand.nextInt(nsize)]);
+		setColor(nsize == 0 ? 12 : avaliableColor[rand.nextInt(nsize)]);
 	}
 
 	protected void applyEntityAttributes() {
@@ -748,6 +788,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		if (maidMode == pindex) return true;
 
 		if (!pplaying) {
+			if (mstatWorkingInt != pindex) {
+				unknownJob = null;
+			}
 			mstatWorkingInt = pindex;
 		}
 		mstatModeName = getMaidModeString(pindex);
@@ -768,7 +811,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		}
 
 		// モード切替に応じた処理系を確保
-		maidAvatar.stopActiveHand();
+		if (maidAvatar != null) {
+			maidAvatar.stopActiveHand();
+		}
 		setSitting(false);
 		setSneaking(false);
 		setActiveModeClass(null);
@@ -1263,177 +1308,220 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	}
 
 
+	/** One part of her saved data. If it fails, the others are not affected. */
+	private boolean savePart(String name, Runnable part) {
+		try {
+			part.run();
+			return true;
+		} catch (RuntimeException e) {
+			LittleMaidReengaged.LOGGER.error("{} {}: \"{}\" cannot be read or saved. Everything else is kept", this, getUniqueID(), name, e);
+			return false;
+		}
+	}
+
+	/** The game does not save riders, their vehicle does. But riders of a player are never loaded again. */
 	@Override
-	public void writeEntityToNBT(NBTTagCompound par1nbtTagCompound) {
-		// データセーブ
-		super.writeEntityToNBT(par1nbtTagCompound);
-
-		par1nbtTagCompound.setTag("Inventory", maidInventory.writeToNBT(new NBTTagList()));
-		par1nbtTagCompound.setString("Mode", getMaidModeString(mstatWorkingInt));
-		par1nbtTagCompound.setBoolean("Wait", isMaidWait());
-		par1nbtTagCompound.setBoolean("Freedom", isFreedom());
-		par1nbtTagCompound.setBoolean("Tracer", isTracer());
-		par1nbtTagCompound.setBoolean("isWildSaved", isWildSaved);
-		par1nbtTagCompound.setInteger("LimitCount", maidContractLimit);
-		par1nbtTagCompound.setLong("Anniversary", maidAnniversary);
-//		par1nbtTagCompound.setInteger("EXP", experienceValue);
-		par1nbtTagCompound.setInteger("DominantArm", getDominantArm());
-		par1nbtTagCompound.setInteger("Color", getColor());
-		par1nbtTagCompound.setString("texName", textureData.getTextureName(0));
-		par1nbtTagCompound.setString("texArmor", textureData.getTextureName(1));
-		par1nbtTagCompound.setInteger("maidArmorVisible", maidArmorVisible);
-		if(textureNameMain==null) textureNameMain = "default_Orign";
-		par1nbtTagCompound.setString("textureModelNameForClient", textureNameMain);
-		if(textureNameArmor==null) textureNameArmor = "default_Orign";
-		par1nbtTagCompound.setString("textureArmorNameForClient", textureNameArmor);
-		par1nbtTagCompound.setBoolean("isMadeTextureNameFlag", isMadeTextureNameFlag);
-
-		NBTTagCompound prevtargettag = new NBTTagCompound();
-		par1nbtTagCompound.setTag("prevtarget", prevtargettag);
-		// HomePosition
-		par1nbtTagCompound.setInteger("homeX", getPosition().getX());
-		par1nbtTagCompound.setInteger("homeY", getPosition().getY());
-		par1nbtTagCompound.setInteger("homeZ", getPosition().getZ());
-		par1nbtTagCompound.setInteger("homeWorld", homeWorld);
-
-		par1nbtTagCompound.setFloat(LittleMaidReengaged.DOMAIN + ":MAID_EXP", maidExperience);
-		par1nbtTagCompound.setInteger(LittleMaidReengaged.DOMAIN + ":EXP_BOOST", gainExpBoost);
-
-		// 肩車
-		boolean isRide = isRiding();
-		par1nbtTagCompound.setBoolean(LittleMaidReengaged.DOMAIN + ":riding", isRide);
-		if (isRide) {
-			if (getRidingEntity() instanceof EntityPlayer) {
-				par1nbtTagCompound.setString(LittleMaidReengaged.DOMAIN + ":ridingPlayer", getRidingEntity().getUniqueID().toString());
-			}
-			par1nbtTagCompound.setIntArray(LittleMaidReengaged.DOMAIN + ":lastPosition", new int[]{(int) posX, (int) posY, (int) posZ});
-		}
-
-		// Tiles
-		NBTTagCompound lnbt = new NBTTagCompound();
-		par1nbtTagCompound.setTag("Tiles", lnbt);
-		for (int li = 0; li < maidTiles.length; li++) {
-			if (maidTiles[li] != null) {
-				lnbt.setIntArray(String.valueOf(li), maidTiles[li]);
-			}
-		}
-		// 追加分
-		for (int li = 0; li < maidEntityModeList.size(); li++) {
-			maidEntityModeList.get(li).writeEntityToNBT(par1nbtTagCompound);
-		}
-
-		getExperienceHandler().writeEntityToNBT(par1nbtTagCompound);
+	public boolean writeToNBTOptional(NBTTagCompound tag) {
+		return getRidingEntity() instanceof EntityPlayer ? writeToNBTAtomically(tag) : super.writeToNBTOptional(tag);
 	}
 
 	@Override
-	public void readEntityFromNBT(NBTTagCompound par1nbtTagCompound) {
-		// データロード
-		super.readEntityFromNBT(par1nbtTagCompound);
-
-		LittleMaidReengaged.Debug("read." + world.isRemote);
-
-		maidInventory.readFromNBT(par1nbtTagCompound.getTagList("Inventory", 10));
-		setMaidWait(par1nbtTagCompound.getBoolean("Wait"));
-		setFreedom(par1nbtTagCompound.getBoolean("Freedom"));
-		setTracer(par1nbtTagCompound.getBoolean("Tracer"));
-		setMaidMode(par1nbtTagCompound.getString("Mode"));
-		if (par1nbtTagCompound.hasKey("LimitCount")) {
-			maidContractLimit = par1nbtTagCompound.getInteger("LimitCount");
-		} else {
-			long lcl = par1nbtTagCompound.getLong("Limit");
-			if (isContract() && lcl == 0) {
-				maidContractLimit = 24000;
-			} else {
-				maidContractLimit = (int)((lcl - world.getWorldTime()));
+	public void writeEntityToNBT(NBTTagCompound tag) {
+		savePart("entity", () -> super.writeEntityToNBT(tag));
+		savePart("inventory", () -> tag.setTag("Inventory", maidInventory.writeToNBT(new NBTTagList())));
+		savePart("job", () -> {
+			tag.setString("Mode", unknownJob != null ? unknownJob : getMaidModeString(mstatWorkingInt));
+			tag.setBoolean("Wait", isMaidWait());
+			tag.setBoolean("Freedom", isFreedom());
+			tag.setBoolean("Tracer", isTracer());
+		});
+		savePart("contract", () -> {
+			tag.setBoolean("isWildSaved", isWildSaved);
+			tag.setInteger("LimitCount", maidContractLimit);
+			tag.setLong("Anniversary", maidAnniversary);
+			tag.setInteger("DominantArm", getDominantArm());
+		});
+		savePart("look", () -> {
+			tag.setInteger("Color", getColor());
+			tag.setString("texName", textureData.getTextureName(0));
+			tag.setString("texArmor", textureData.getTextureName(1));
+			tag.setInteger("maidArmorVisible", maidArmorVisible);
+			if (textureNameMain == null) textureNameMain = "default_Orign";
+			tag.setString("textureModelNameForClient", textureNameMain);
+			if (textureNameArmor == null) textureNameArmor = "default_Orign";
+			tag.setString("textureArmorNameForClient", textureNameArmor);
+			tag.setBoolean("isMadeTextureNameFlag", isMadeTextureNameFlag);
+		});
+		savePart("home", () -> {
+			tag.setTag("prevtarget", new NBTTagCompound());
+			tag.setInteger("homeX", getPosition().getX());
+			tag.setInteger("homeY", getPosition().getY());
+			tag.setInteger("homeZ", getPosition().getZ());
+			tag.setInteger("homeWorld", homeWorld);
+		});
+		savePart("experience", () -> {
+			tag.setFloat(LittleMaidReengaged.DOMAIN + ":MAID_EXP", maidExperience);
+			tag.setInteger(LittleMaidReengaged.DOMAIN + ":EXP_BOOST", gainExpBoost);
+			getExperienceHandler().writeEntityToNBT(tag);
+		});
+		savePart("riding", () -> {
+			// 肩車
+			tag.setBoolean(LittleMaidReengaged.DOMAIN + ":riding", isRiding());
+			if (isRiding()) {
+				if (getRidingEntity() instanceof EntityPlayer) {
+					tag.setString(LittleMaidReengaged.DOMAIN + ":ridingPlayer", getRidingEntity().getUniqueID().toString());
+				}
+				tag.setIntArray(LittleMaidReengaged.DOMAIN + ":lastPosition", new int[]{(int) posX, (int) posY, (int) posZ});
 			}
+		});
+		savePart("work", () -> {
+			NBTTagCompound tiles = new NBTTagCompound();
+			tag.setTag("Tiles", tiles);
+			for (int li = 0; li < maidTiles.length; li++) {
+				if (maidTiles[li] != null) {
+					tiles.setIntArray(String.valueOf(li), maidTiles[li]);
+				}
+			}
+			for (EntityModeBase mode : maidEntityModeList) {
+				mode.writeEntityToNBT(tag);
+			}
+		});
+		// Everything new is in this group. 8.0.1.66 ignores it.
+		NBTTagCompound own = new NBTTagCompound();
+		own.setInteger("generation", generation);
+		if (unreadData != null) {
+			own.setTag("unread", unreadData);
+		}
+		tag.setTag("lmmx", own);
+	}
+
+	@Override
+	public void readEntityFromNBT(NBTTagCompound tag) {
+		NBTTagCompound own = tag.getCompoundTag("lmmx");
+		generation = own.getInteger("generation");
+		unreadData = own.hasKey("unread", 10) ? own.getCompoundTag("unread") : null;
+
+		boolean complete = savePart("entity", () -> super.readEntityFromNBT(tag));
+		complete &= savePart("inventory", () -> maidInventory.readFromNBT(tag.getTagList("Inventory", 10)));
+		complete &= savePart("job", () -> {
+			setMaidWait(tag.getBoolean("Wait"));
+			setFreedom(tag.getBoolean("Freedom"));
+			setTracer(tag.getBoolean("Tracer"));
+			readJob(tag.getString("Mode"));
+		});
+		complete &= savePart("contract", () -> readContract(tag));
+		complete &= savePart("home", () -> {
+			setHomePosAndDistance(new BlockPos(tag.getInteger("homeX"), tag.getInteger("homeY"), tag.getInteger("homeZ")), (int) getMaximumHomeDistance());
+			homeWorld = tag.getInteger("homeWorld");
+		});
+		complete &= savePart("work", () -> {
+			NBTTagCompound tiles = tag.getCompoundTag("Tiles");
+			for (int li = 0; li < maidTiles.length; li++) {
+				int[] tile = tiles.getIntArray(String.valueOf(li));
+				maidTiles[li] = tile.length > 0 ? tile : null;
+			}
+			for (EntityModeBase mode : maidEntityModeList) {
+				mode.readEntityFromNBT(tag);
+			}
+		});
+		complete &= savePart("look", () -> {
+			textureNameMain = tag.getString("textureModelNameForClient");
+			if (textureNameMain.isEmpty()) {
+				textureNameMain = "default_" + ModelManager.defaultModelName;
+			}
+			textureNameArmor = tag.getString("textureArmorNameForClient");
+			if (textureNameArmor.isEmpty()) {
+				textureNameArmor = "default_" + ModelManager.defaultModelName;
+			}
+			// "ColorB" is the name in Firis's Patch.
+			setColor(tag.getInteger(!tag.hasKey("Color") && tag.hasKey("ColorB") ? "ColorB" : "Color"));
+			refreshModels();
+			isMadeTextureNameFlag = tag.getBoolean("isMadeTextureNameFlag");
+			setMaidArmorVisible(tag.hasKey("maidArmorVisible") ? tag.getInteger("maidArmorVisible") : 15);
+		});
+		complete &= savePart("experience", () -> {
+			savedAvatarExperience = tag.getInteger("EXP");
+			setInitialExperience(tag.getFloat(LittleMaidReengaged.DOMAIN + ":MAID_EXP"));
+			setExpBooster(tag.getInteger(LittleMaidReengaged.DOMAIN + ":EXP_BOOST"));
+			getExperienceHandler().readEntityFromNBT(tag);
+		});
+		complete &= savePart("riding", () -> readRiding(tag));
+		complete &= savePart("equipment", () -> {
+			onInventoryChanged();
+			isWildSaved = tag.getBoolean("isWildSaved");
+		});
+
+		if (!complete && unreadData == null) {
+			unreadData = tag.copy();
+			unreadData.removeTag("lmmx");
+		}
+		LittleMaidReengaged.Debug("READ %s %s", textureNameMain, textureNameArmor);
+	}
+
+	private void readJob(String name) {
+		unknownJob = null;
+		String known = OTHER_JOB_NAMES.getOrDefault(name, name);
+		if (maidModeIndexList.containsKey(known)) {
+			setMaidMode(known);
+		} else if (isContract()) {
+			setMaidMode("Escorter");
+			if (!name.isEmpty()) {
+				unknownJob = name;
+				LittleMaidReengaged.LOGGER.warn("{} {}: unknown job \"{}\". She follows you until she gets another one", this, getUniqueID(), name);
+			}
+		}
+	}
+
+	private void readContract(NBTTagCompound tag) {
+		if (tag.hasKey("LimitCount")) {
+			maidContractLimit = tag.getInteger("LimitCount");
+		} else {
+			long limit = tag.getLong("Limit");
+			maidContractLimit = isContract() && limit == 0 ? 24000 : (int) (limit - world.getWorldTime());
 		}
 		if (isContract() && maidContractLimit == 0) {
 			// 値がおかしい時は１日分
-//				maidContractLimit = world.getWorldTime() + 24000L;
 			maidContractLimit = 24000;
 		}
-		maidAnniversary = par1nbtTagCompound.getLong("Anniversary");
+		maidAnniversary = tag.getLong("Anniversary");
 		if (maidAnniversary == 0L && isContract()) {
 			// ダミーの数値を入れる
 			maidAnniversary = world.getWorldTime() - getEntityId();
 		}
-		if (maidAvatar != null) {
-			maidAvatar.experienceTotal = par1nbtTagCompound.getInteger("EXP");
-		}
-		setDominantArm(par1nbtTagCompound.getInteger("DominantArm"));
-		if (mstatSwingStatus.length <= getDominantArm()) {
-			setDominantArm(0);
-		}
-//		textureData.textureIndex[0] = ModelManager.instance.getIndexTextureBoxServer(this, par1nbtTagCompound.getString("texName"));
-//		textureData.textureIndex[1] = ModelManager.instance.getIndexTextureBoxServer(this, par1nbtTagCompound.getString("texArmor"));
-//		textureData.textureBox[0] = ModelManager.instance.getTextureBoxServer("default_"+ModelManager.defaultModelName);
-//		textureData.textureBox[1] = ModelManager.instance.getTextureBoxServer("default_"+ModelManager.defaultModelName);
+		int arm = tag.getInteger("DominantArm");
+		setDominantArm(arm >= 0 && arm < mstatSwingStatus.length ? arm : 0);
+	}
 
-		// HomePosition
-		int lhx = par1nbtTagCompound.getInteger("homeX");
-		int lhy = par1nbtTagCompound.getInteger("homeY");
-		int lhz = par1nbtTagCompound.getInteger("homeZ");
-//			func_110172_bL().set(lhx, lhy, lhz);
-		setHomePosAndDistance(new BlockPos(lhx, lhy, lhz),(int)getMaximumHomeDistance());
-		homeWorld = par1nbtTagCompound.getInteger("homeWorld");
-
-		// Tiles
-		NBTTagCompound lnbt = par1nbtTagCompound.getCompoundTag("Tiles");
-		for (int li = 0; li < maidTiles.length; li++) {
-			int ltile[] = lnbt.getIntArray(String.valueOf(li));
-			maidTiles[li] = ltile.length > 0 ? ltile : null;
-		}
-
-		for (int li = 0; li < maidEntityModeList.size(); li++) {
-			maidEntityModeList.get(li).readEntityFromNBT(par1nbtTagCompound);
-		}
-
-		textureNameMain = par1nbtTagCompound.getString("textureModelNameForClient");
-		if(textureNameMain.isEmpty()){
-			textureNameMain = "default_"+ModelManager.defaultModelName;
-		}
-
-		textureNameArmor = par1nbtTagCompound.getString("textureArmorNameForClient");
-		if(textureNameArmor.isEmpty()){
-			textureNameArmor = "default_"+ModelManager.defaultModelName;
-		}
-		setColor(par1nbtTagCompound.getInteger("Color"));
-		refreshModels();
-//		if (FMLCommonHandler.instance().getMinecraftServerInstance().isSinglePlayer()) {
-//			syncModelNames();
-//		}
-
-		isMadeTextureNameFlag = par1nbtTagCompound.getBoolean("isMadeTextureNameFlag");
-
-		maidExperience = par1nbtTagCompound.getFloat(LittleMaidReengaged.DOMAIN + ":MAID_EXP");
-		setExpBooster(par1nbtTagCompound.getInteger(LittleMaidReengaged.DOMAIN + ":EXP_BOOST"));
-		dataManager.set(EntityLittleMaid.dataWatch_MaidExpValue, maidExperience);
-
+	private void readRiding(NBTTagCompound tag) {
 		// 肩車
-		boolean isRide = par1nbtTagCompound.getBoolean(LittleMaidReengaged.DOMAIN + ":riding");
-		if (isRide) {
-			int[] lastPosition = par1nbtTagCompound.getIntArray(LittleMaidReengaged.DOMAIN + ":lastPosition");
-			setLocationAndAngles(lastPosition[0], lastPosition[1], lastPosition[2], 0, 0);
-
-			String playerUid = par1nbtTagCompound.getString(LittleMaidReengaged.DOMAIN + ":ridingPlayer");
-			if (!playerUid.isEmpty()) {
-				try {
-					EntityPlayer ridingPlayer = world.getPlayerEntityByUUID(UUID.fromString(playerUid));
-					if (ridingPlayer != null) {
-						startRiding(ridingPlayer);
-					}
-				} catch(IllegalArgumentException exception) {}
+		if (!tag.getBoolean(LittleMaidReengaged.DOMAIN + ":riding")) {
+			return;
+		}
+		int[] position = tag.getIntArray(LittleMaidReengaged.DOMAIN + ":lastPosition");
+		if (position.length == 3) {
+			setLocationAndAngles(position[0], position[1], position[2], 0, 0);
+		}
+		String uuid = tag.getString(LittleMaidReengaged.DOMAIN + ":ridingPlayer");
+		if (!uuid.isEmpty()) {
+			EntityPlayer player = world.getPlayerEntityByUUID(UUID.fromString(uuid));
+			if (player != null) {
+				startRiding(player);
 			}
 		}
+	}
 
-		LittleMaidReengaged.Debug("READ %s %s", textureNameMain, textureNameArmor);
+	/** Without a level-up. For loading and for maids that already had experience. */
+	public void setInitialExperience(float experience) {
+		maidExperience = experience;
+		dataManager.set(EntityLittleMaid.dataWatch_MaidExpValue, maidExperience);
+	}
 
-		onInventoryChanged();
-		isWildSaved = par1nbtTagCompound.getBoolean("isWildSaved");
-		setMaidArmorVisible(par1nbtTagCompound.hasKey("maidArmorVisible")?par1nbtTagCompound.getInteger("maidArmorVisible"):15);
-//		syncMaidArmorVisible();
+	public int getGeneration() {
+		return generation;
+	}
 
-		getExperienceHandler().readEntityFromNBT(par1nbtTagCompound);
+	public void setGeneration(int generation) {
+		this.generation = generation;
 	}
 
 	public boolean canBePushed()
@@ -1611,7 +1699,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 	@Override
 	public int getTotalArmorValue() {
-		return maidAvatar.getTotalArmorValue();
+		return maidAvatar == null ? super.getTotalArmorValue() : maidAvatar.getTotalArmorValue();
 	}
 
 	@Override
@@ -1665,7 +1753,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 	@Override
 	public boolean attackEntityFrom(DamageSource par1DamageSource, float par2) {
-		if (world.isRemote) {
+		if (world.isRemote || !prepareAvatar()) {
 			return false;
 		}
 
@@ -2151,13 +2239,17 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 	@Override
 	public void onUpdate() {
+		if (!prepareAvatar()) {
+			return;
+		}
+
 		int litemuse = 0;
 //		resetNavigator();
 
 		if (registerTick.isDelay()){
 			registerTick.onUpdate();
 
-			if (!registerTick.isEnable() && registerTick.getValue() == 0 && !world.isRemote) {
+			if (!registerTick.isEnable() && registerTick.getValue() == 0 && !world.isRemote && getOwner() != null) {
 				getOwner().sendMessage(new TextComponentTranslation("littleMaidMob.chat.text.cancelregistration").setStyle(new Style().setColor(TextFormatting.DARK_RED)));
 			}
 		}
@@ -2221,6 +2313,11 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			boolean lf;
 			// サーバー側
 			updateRemainsContract();
+			// Five seconds for the place, a minute for the complete copy. Not all maids in the same tick.
+			int registryTick = ticksExisted + getEntityId();
+			if (registryTick % 100 == 0) {
+				MaidRegistry.of(world).seen(this, registryTick % 1200 == 0);
+			}
 			// Overdrive
 			lf = maidOverDriveTime.isEnable();
 			if (getMaidFlags(dataWatch_Flags_OverDrive) != lf) {
@@ -2446,6 +2543,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		}
 
 		super.onDeath(par1DamageSource);
+		if (dead) {
+			MaidRegistry.of(world).died(this);
+		}
 
 		// 死因を表示
 //		if (!world.isRemote) {
@@ -2778,6 +2878,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	@Override
 	public boolean processInteract(EntityPlayer par1EntityPlayer, EnumHand par2Hand) {
 		LittleMaidReengaged.Debug(world.isRemote, "LMM_EntityLittleMaid.interact:"+par1EntityPlayer.getGameProfile().getName());
+		if (!prepareAvatar()) {
+			return false;
+		}
 		ItemStack par3ItemStack = par1EntityPlayer.getHeldItem(par2Hand);
 		float lhealth = getHealth();
 
@@ -2803,7 +2906,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				// 紐で繋ぐ
 				setGotcha(par1EntityPlayer.getEntityId());
 				mstatgotcha = par1EntityPlayer;
-				CommonHelper.decPlayerInventory(par1EntityPlayer, -1, 1);
+				CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
 				playSound("entity.item.pickup");
 				return true;
 			}
@@ -2818,7 +2921,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 						return true;
 					} else if (par3ItemStack.getItem() == Items.CAKE) {
 						// 再契約
-						CommonHelper.decPlayerInventory(par1EntityPlayer, -1, 1);
+						CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
 						maidContractLimit = (24000 * 7);
 						setFreedom(false);
 						setTracer(false);
@@ -2859,7 +2962,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 								if(par3ItemStack.getItem() instanceof IItemSpecialSugar){
 									cmode = ((IItemSpecialSugar)par3ItemStack.getItem()).onSugarInteract(world, par1EntityPlayer, par3ItemStack, this);
 								}
-								CommonHelper.decPlayerInventory(par1EntityPlayer, -1, 1);
+								CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
 								eatSugar(false, true, false);
 								if(!cmode) return true;
 								world.setEntityState(this, (byte)11);
@@ -2937,7 +3040,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 									if (!world.isRemote) {
 										setColor(15 - par3ItemStack.getItemDamage());
 									}
-									CommonHelper.decPlayerInventory(par1EntityPlayer, -1, 1);
+									CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
 									return true;
 								} else {
 									// TODO print block-message
@@ -2968,7 +3071,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 								if (par3ItemStack.getCount() == 64) {
 									AchievementsLMRE.grantAdvancement(getMaidMasterEntity(), "boost");
 								}
-								CommonHelper.decPlayerInventory(par1EntityPlayer, -1, par3ItemStack.getCount());
+								CommonHelper.useUp(par1EntityPlayer, par3ItemStack, par3ItemStack.getCount());
 								return true;
 							}
 							else if (par3ItemStack.getItem() == Items.BOOK) {
@@ -3007,12 +3110,12 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 										}
 									}
 								}
-								CommonHelper.decPlayerInventory(par1EntityPlayer, -1, 1);
+								CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
 								return true;
 							}
 							else if (isFreedom() && par3ItemStack.getItem() == Items.REDSTONE) {
 								// Tracer
-								CommonHelper.decPlayerInventory(par1EntityPlayer, -1, 1);
+								CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
 								setMaidWait(false);
 								setTracer(!isTracer());
 								if (isTracer()) {
@@ -3047,7 +3150,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				if (!par3ItemStack.isEmpty()) {
 					if (par3ItemStack.getItem() == Items.CAKE) {
 						// 契約
-						CommonHelper.decPlayerInventory(par1EntityPlayer, -1, 1);
+						CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
 
 						deathTime = 0;
 						if (!world.isRemote) {

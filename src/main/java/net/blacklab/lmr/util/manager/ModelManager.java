@@ -58,7 +58,7 @@ public class ModelManager {
 	public static final int tx_eyewild		= 0x70; //112;
 	public static final int tx_armor1light	= 0x80; //128;
 	public static final int tx_armor2light	= 0x90; //144;
-	public static String[] armorFilenamePrefix;
+	public static String[] armorFilenamePrefix = {"leather","chainmail","iron","diamond","gold"};
 	/**
 	 * 旧タイプのファイル名
 	 */

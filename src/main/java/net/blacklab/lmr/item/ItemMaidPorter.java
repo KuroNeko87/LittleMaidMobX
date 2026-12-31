@@ -58,13 +58,9 @@ public class ItemMaidPorter extends Item {
 				String customName = tagCompound.getString(LittleMaidReengaged.DOMAIN + ":MAID_NAME");
 				float experience = tagCompound.getFloat(LittleMaidReengaged.DOMAIN + ":EXPERIENCE");
 
-				EntityLittleMaid lMaid = new EntityLittleMaid(worldIn) {
-					@Deprecated
-					public EntityLittleMaid addMaidExperienceWithoutEvent(float value) {
-						maidExperience += value;
-						return this;
-					}
-				}.addMaidExperienceWithoutEvent(experience);
+				// Not a subclass: the game cannot save entities of a class it does not know.
+				EntityLittleMaid lMaid = new EntityLittleMaid(worldIn);
+				lMaid.setInitialExperience(experience);
 				lMaid.setLocationAndAngles(pos.getX(), pos.getY()+1, pos.getZ(), 0, 0);
 				worldIn.spawnEntity(lMaid);
 				lMaid.processInteract(playerIn, EnumHand.MAIN_HAND);
@@ -82,7 +78,7 @@ public class ItemMaidPorter extends Item {
 				return EnumActionResult.PASS;
 			}
 		}
-		playerIn.setItemStackToSlot(hand==EnumHand.OFF_HAND ? EntityEquipmentSlot.OFFHAND : EntityEquipmentSlot.MAINHAND, null);
+		playerIn.setItemStackToSlot(hand==EnumHand.OFF_HAND ? EntityEquipmentSlot.OFFHAND : EntityEquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		return EnumActionResult.SUCCESS;
 	}
 }

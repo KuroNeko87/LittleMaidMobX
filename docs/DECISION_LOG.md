@@ -23,6 +23,8 @@
 | D-P1-04 | 2026-12-31 | EBLib is replaced, not included | Done in P2 |
 | D-P2-01 | 2026-12-31 | P2 starts. Local commits only | Approved, done |
 | D-P2-02 | 2026-12-31 | Public repository: `KuroNeko87/LittleMaidMobX`. Each push needs approval | Recorded |
+| D-P2-03 | 2026-12-31 | Commits may be pushed to `main` after the privacy audit. Tags, releases and rewriting history still need approval each time | Approved |
+| D-P2-04 | 2026-12-31 | P2A-1 starts | Approved, done |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
 
 ## Open
@@ -35,5 +37,6 @@
 | D-GUI-04 | Commands from the Maid Manager to far maids | Both presets: loaded maids in the same dimension. Unloaded maids: Enhanced only, done when she loads |
 | D-GUI-05 | Key for the Maid Manager | None set at first, because M is used by map mods |
 | D-P1-06 | Include the ReBirth change list (`LMRB_COMMIT_LEDGER.csv`) with its original titles? | Kept out of the first commit until decided |
+| D-AI-03 | Should a cook earn the furnace experience she misses today (LMMX-045)? | Yes, in both presets: it was intended |
 | D-AI-01 | Fighting: protect herself, then you, then others; share targets | Enhanced only |
 | D-AI-02 | Swords, shears and bows of maids whose owner is in creative mode never wear out | Keep |

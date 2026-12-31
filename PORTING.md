@@ -6,7 +6,6 @@ Every intentional difference from LittleMaidReengaged 8.0.1.66 is listed here, b
 |---|---|---|
 | Platform | Cleanroom with Java 25 only | D-P0-03 |
 | Name | Shown as LittleMaidMobX. The mod ID stays `lmreengaged` | D-P0-01 |
-
 | Libraries | EBLib is no longer needed | LMMX-008 |
 | Settings | Same file, same names. A wrong number becomes the default instead of stopping the game | - |
 | Events | `EventLMRE` events are sent on Forge's event bus. Every listener receives them, not only the first | LMMX-017 |
@@ -15,6 +14,14 @@ Every intentional difference from LittleMaidReengaged 8.0.1.66 is listed here, b
 | Spawn egg | Only under Miscellaneous and in the search | LMMX-022 |
 | Names | She is called LittleMaid, not `entity.LittleMaid.name`. Death messages contain her name | LMMX-021, 034 |
 | Sight | Right block at negative coordinates, for archers and farmers | LMMX-016 |
-| Removed for addons | `CommonHelper.mc`, `CommonHelper.isLocalPlay` | - |
+| Loading | One unreadable detail no longer costs the maid, unknown jobs and items are kept | LMMX-002 to 006, 035 |
+| Stand-in player | Made when she is in the world, not while she is loaded. `maidAvatar` is null until then | LMMX-001 |
+| Shoulders | She is saved while she rides on you | LMMX-036 |
+| Chests | Only exactly equal items are put together | LMMX-012 |
+| Furnace | Food she cannot carry stays in it | LMMX-042 |
+| Off hand | What you give her is taken from the hand that holds it. You get the bottle of a potion back | LMMX-040, 041 |
+| New: maid registry | The world remembers every hired maid. Operators: `/lmmx list`, `missing`, `info`, `recover` | ADR-0010 |
+| Removed setting | `antiDoppelganger`. The game itself refuses a second maid with the same ID | ADR-0010 |
+| Removed for addons | `EventHookLMRE.deleteDoppelganger`, `CommonHelper.mc`, `CommonHelper.isLocalPlay` | - |
 
 The rules of the game, the amounts and the looks are unchanged.

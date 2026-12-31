@@ -103,10 +103,8 @@ public class TextureBox extends TextureBoxBase {
 		// 不具合修正
 		// 他MODの影響と思われるが、インデックスがarmorFilenamePrefixのサイズをオーバーしクラッシュすることがあるので丸める
 		// http://forum.minecraftuser.jp/viewtopic.php?f=13&t=23347&start=160#p211172
-		if(renderIndex >= ModelManager.armorFilenamePrefix.length && ModelManager.armorFilenamePrefix.length > 0)
-		{
-			renderIndex = renderIndex % ModelManager.armorFilenamePrefix.length;
-		}
+		// -1 is common too: such armor brings its own picture and has no number.
+		renderIndex = Math.floorMod(Math.max(renderIndex, 0), ModelManager.armorFilenamePrefix.length);
 		return getArmorTextureName(pIndex, ModelManager.armorFilenamePrefix[renderIndex], l);
 	}
 	@SuppressWarnings({ "unchecked", "rawtypes" })

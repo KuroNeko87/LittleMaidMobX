@@ -9,6 +9,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import net.blacklab.lmr.achievements.AchievementsLMRE;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.event.EventHookLMRE;
@@ -21,6 +24,8 @@ import net.blacklab.lmr.network.ProxyCommon;
 import net.blacklab.lmr.util.DevMode;
 import net.blacklab.lmr.util.FileList;
 import net.blacklab.lmr.util.FileList.CommonClassLoaderWrapper;
+import net.blacklab.lmr.registry.CommandMaids;
+import net.blacklab.lmr.registry.RegistryEvents;
 import net.blacklab.lmr.util.IFF;
 import net.blacklab.lmr.util.SettingsFile;
 import net.blacklab.lmr.util.helper.CommonHelper;
@@ -45,6 +50,7 @@ import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
+import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.registry.EntityRegistry;
@@ -75,7 +81,6 @@ public class LittleMaidReengaged {
 	 * "maxGroupSize = Maximum spawn group count.",
 	 * "canDespawn = It will despawn, if it lets things go. ",
 	 * "checkOwnerName = At local, make sure the name of the owner. ",
-	 * "antiDoppelganger = Not to survive the doppelganger. ",
 	 * "enableSpawnEgg = Enable LMM SpawnEgg Recipe. ",
 	 * "VoiceDistortion = LittleMaid Voice distortion.",
 	 * "defaultTexture = Default selected Texture Packege. Null is Random",
@@ -99,8 +104,6 @@ public class LittleMaidReengaged {
 	public static boolean cfg_canDespawn = false;
 	// @MLProp(info="At local, make sure the name of the owner. ")
 	public static boolean cfg_checkOwnerName = false;
-	// @MLProp(info="Not to survive the doppelganger. ")
-	public static boolean cfg_antiDoppelganger = true;
 	// @MLProp(info="Enable LMM SpawnEgg Recipe. ")
 	public static boolean cfg_enableSpawnEgg = true;
 
@@ -137,6 +140,9 @@ public class LittleMaidReengaged {
 	public static ItemMaidSpawnEgg spawnEgg;
 	public static ItemTriggerRegisterKey registerKey;
 	public static ItemMaidPorter maidPorter;
+
+	/** For problems a player or server owner should see. {@link #Debug} is for developers. */
+	public static final Logger LOGGER = LogManager.getLogger(NAME);
 
 	public static void Debug(String pText, Object... pVals) {
 		// デバッグメッセージ
@@ -211,7 +217,6 @@ public class LittleMaidReengaged {
 			e.printStackTrace();
 		}
 		cfg_Aggressive = cfg.getBoolean("Aggressive", true);
-		cfg_antiDoppelganger = cfg.getBoolean("antiDoppelganger", true);
 		cfg.setComment("canDespawn", "Whether a LittleMaid(no-contract) can despawn.");
 		cfg_canDespawn = cfg.getBoolean("canDespawn", false);
 		cfg.setComment("checkOwnerName", "Recommended to keep 'true'. If 'true', on SMP, each player can tame his/her own maids.");
@@ -306,6 +311,7 @@ public class LittleMaidReengaged {
 		proxy.registerResources();
 
 		MinecraftForge.EVENT_BUS.register(new EventHookLMRE());
+		MinecraftForge.EVENT_BUS.register(new RegistryEvents());
 	}
 
 	// public static ProxyClient.CountThread countThread;
@@ -363,4 +369,9 @@ public class LittleMaidReengaged {
 
 	}
 
+
+	@EventHandler
+	public void serverStarting(FMLServerStartingEvent event) {
+		event.registerServerCommand(new CommandMaids());
+	}
 }

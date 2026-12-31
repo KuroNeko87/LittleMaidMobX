@@ -6,10 +6,11 @@
 |---|---|
 | P0 | Done |
 | P0b | Done, except the blocked items below |
-| P1 | Done locally. Nothing published |
+| P1 | Done |
 | GUI-0 | Done |
-| P2 | Done locally. Runs on Cleanroom 0.7.21, client and dedicated server |
-| **P2A-1** | **Next: maids and items are safe** |
+| P2 | Done. Runs on Cleanroom 0.7.21, client and dedicated server |
+| P2A-1 | Done. No known fault loses a maid or an item. Maid registry running |
+| **P2A-2** | **Next: multiplayer is safe** |
 
 ## Blocked or left for later
 
@@ -27,6 +28,12 @@
 
 ## Known limits of 8.2.0-dev
 
-**For testing only, not for a world you care about.** The faults that lose maids or change items are still in it: LMMX-001 to 006, 012 and 014. They are the work of P2A-1. Old texture packs are still purple (LMMX-030, P2A-3).
+**For testing. Make a backup of the world first.**
+
+- Multiplayer is not protected yet: any player can change any maid (LMMX-018). P2A-2.
+- Old texture packs are still purple (LMMX-030). P2A-3.
+- A maid is known to the registry after her area has been loaded once with this version.
+- A recovered maid is as she was at her last copy, up to one minute before she was last seen.
+- `/lmmx` answers in English only until the Maid Manager exists.
 
 Tested on Cleanroom 0.7.21 only, on Linux.

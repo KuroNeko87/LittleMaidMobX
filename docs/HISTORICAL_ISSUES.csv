@@ -12,7 +12,7 @@ CurseForge comment,player comment,No teleport; maids stuck at doors (1.12),Defec
 CurseForge comment,player comments,EBLib needed but not stated,Defect,Present in 8.0.1.66,Reproduced,P2
 CurseForge comment,player comments,1.12.2 version crashes the game,Historical report,No details; missing EBLib is likely,Not confirmed,P2
 CurseForge comment,player comments,"Which model packs work, and where to put them",Documentation,,Read,"P2A-3, P7"
-Verclene GitHub,141,Unlimited hiring with one cake in the off hand,Defect,"Fixed by Verclene d1f2d8b, after 8.0.1.66",Read,P2A-1
+Verclene GitHub,141,Unlimited hiring with one cake in the off hand,Defect,"LMMX-040, fixed in P2A-1. Also Verclene d1f2d8b",Reproduced,P2A-1
 Verclene GitHub,"62, 139","Crash after putting items in a chest, or when the chest is full (Japanese)",Defect,62 closed before the split; 139 reported in 2018 on another build,Not reproduced,P2A-1
 Verclene GitHub,75,Crash when revived from death (Japanese),Defect,Fixed by Verclene 73ab66c; code changed since,Check,P2A-1
 Verclene GitHub,108,Friend/foe list not saved (Japanese),Defect,Fixed by Verclene 5c84b38,Read,P2A-2
@@ -67,7 +67,7 @@ CurseForge comment,player comments,Cushions (Zabuton) wanted,Request,BL-08,Read,
 CurseForge comment,pack author,The peko build must not be uploaded again,Licence,D-P1-05: never used,Read,-
 Japanese wiki,littleMaidMob pages,"Crash when a tool breaks, Ripper and Bloodsucker",Historical report,LMMX-015: not reproduced,See register,P2A-1
 Japanese wiki,littleMaidMob pages,Cook burns wooden tools as fuel,Limitation,Protected slots help,Not tried,P2A-4
-Japanese wiki,littleMaidMob pages,Fuel lost while cooking with a full inventory,Historical report,"Item loss, needs a test",Not tried,P2A-1
+Japanese wiki,littleMaidMob pages,Fuel lost while cooking with a full inventory,Historical report,"Likely LMMX-042, fixed in P2A-1",Reproduced with finished food,P2A-1
 Japanese wiki,littleMaidMob pages,Armour or colour shown only after an update,Historical report,,Not tried,P2A-2
 Japanese wiki,littleMaidMob pages,Healer and torch layer keep working while she waits,Intended,Keep,Read,P2A-4
 Japanese wiki,littleMaidMob pages,The ymntSet pack does not load,Compatibility,,See PACK_COMPATIBILITY if included,P2A-3

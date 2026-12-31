@@ -9,14 +9,23 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 
 | ID | Problem | Cause | Evidence | Test | Milestone | Status |
 |---|---|---|---|---|---|---|
-| LMMX-001 | World never finishes loading, or a maid is dropped, when she is near the world spawn | Creating her creates a player, which loads the spawn, which loads her again | Run | REG-001 | P2A-1 | Open |
-| LMMX-002 | Opening an 8.0.1.66 world in Firis deletes maids | Unknown job name | Run: 5 of 23 lost | REG-002 | P2A-1, P3A | Open |
-| LMMX-003 | `Escorter`, the normal state of a hired maid, is one of those names | Firis renamed it `Escort` | Run. Giving a loaded maid this job in Firis also **crashes the client**, also with `Ripper` | REG-003 | P2A-1 | Open |
-| LMMX-004 | Maid lost while loading with some modded armour | Armour without a vanilla texture number, or read too early | Read: Firis `502521a`, `1269f4f` | REG-004 | P2A-1 | Open |
-| LMMX-005 | Maid lost when another mod asks for her potion effects | Stand-in not created yet | Read: Firis `86f5bb1` | REG-005 | P2A-1 | Open |
-| LMMX-006 | Any other error while loading also costs the maid | One failure stops the whole load | Run | REG-006 | P2A-1 | Open |
-| LMMX-012 | Items stored in a chest take on the data of other items, for example names | Compares items without their data | Run: 30 plain papers became copies of a named one | REG-012 | P2A-1 | Open |
-| LMMX-014 | Error for every stack she puts in a chest. Players report crashes | Clears her slot with "nothing" instead of an empty stack. The error is caught and hidden | Run: 17 stacks, 17 errors, no crash, no item lost | REG-014 | P2A-1 | Open |
+| LMMX-001 | World never finishes loading, or a maid is dropped, when she is near the world spawn | Creating her creates a player, which loads the spawn, which loads her again | Run: both maids near the spawn gone after one restart, which took 104 seconds | REG-001 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-002 | Opening an 8.0.1.66 world in Firis deletes maids | Unknown job name | Run: 5 of 23 lost | REG-002 | P2A-1, P3A | **Fixed in P2A-1** |
+| LMMX-003 | `Escorter`, the normal state of a hired maid, is one of those names | Firis renamed it `Escort` | Run. Giving a loaded maid this job in Firis also **crashes the client**, also with `Ripper` | REG-003 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-004 | Maid lost while loading with some modded armour | Armour without a vanilla texture number, or read too early | Run: gone after leaving and entering the world. Also Firis `502521a`, `1269f4f` | REG-004 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-005 | Maid lost when another mod asks for her potion effects | Stand-in not created yet | Run: no maid can be created or loaded. Also Firis `86f5bb1` | REG-005 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-006 | Any other error while loading also costs the maid | One failure stops the whole load | Run | REG-006 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-012 | Items stored in a chest take on the data of other items, for example names | Compares items without their data | Run: 30 plain papers became copies of a named one | REG-012 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-014 | Error for every stack she puts in a chest. Players report crashes | Clears her slot with "nothing" instead of an empty stack. The error is caught and hidden | Run: 17 stacks, 17 errors, no crash, no item lost | REG-014 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-035 | Items of a missing mod are deleted when she is loaded. An item with a wrong slot number replaces another | Unreadable items are skipped, taken slots not checked | Run | REG-038 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-036 | Maid gone after quitting while she rides on the player's shoulders | The game does not save riders of a player | Run | REG-039 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-037 | Error when another mod takes an item from her hands or asks for slot -1 | Hand slots missing in one method, numbers not checked | Run | REG-040 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-038 | Maid released from a Maid Porter is lost at the next save | Created as a nameless subclass the game cannot save | Run | REG-041 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-039 | Her attacker is created again each time she is loaded | Whole attacker saved as the cause of death | Read | - | P2A-1 | **Fixed in P2A-1.** Only the kind of damage is kept |
+| LMMX-040 | With cake or sugar in the off hand, an item from the **main** hand is used up instead | Always takes from the selected slot | Run: a diamond paid for the contract | REG-042 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-041 | The empty bottle of a potion disappears | Asks what the item was after it is gone | Run | REG-042 | P2A-1 | **Fixed in P2A-1** |
+| LMMX-042 | **Cook destroys finished food that does not fit into her inventory** | Furnace emptied in any case | Run: 16 of 80 steaks | REG-043 | P2A-1 | **Fixed in P2A-1.** It stays in the furnace |
+| LMMX-043 | Errors when other mods use her stand-in like a player: shoulders, main hand, teleport, recipes | It has the maid's data and no connection | Run: five functions. Found by Firis `b52e222`, `ab5066a`, `91098a0` | REG-044 | P2A-1 | **Fixed in P2A-1** |
 
 ## Dedicated server
 
@@ -37,6 +46,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-018 | Any player can change any maid: look, colour, armour, freedom, experience boost | No owner or distance check | Read | NET-002 | P2A-2 | Open |
 | LMMX-019 | Colouring takes one dye from **every** matching stack, and works without any dye | Loop does not stop, result not checked | Read | NET-003 | P2A-2 | Open |
 | LMMX-020 | LAN guests are ignored | Owner compared by player object | Reported; Firis `4863f45` | NET-004 | P2A-2 | Open |
+| LMMX-046 | A mod that inspects her job classes on a server gets an error | Public methods name client classes | Run | REG-007 | P2A-2 | Open |
 
 ## Other
 
@@ -44,7 +54,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 |---|---|---|---|---|---|---|
 | LMMX-013 | **Every player's default skin changes** | The JAR contains its own `entity/steve.png` | Read, matches five reports | REG-013 | P2 | **Fixed in P2** |
 | LMMX-016 | Archer and farmer misjudge the way at negative coordinates | Rounds toward zero | Read | REG-016 | P2A-4 | **Fixed in P2.** Check in the game in P2A-4 |
-| LMMX-017 | Only one listener receives the mod's events | Loop returns after the first | Read | REG-017 | P2A-1 | **Fixed in P2.** Own test in P2A-1 |
+| LMMX-017 | Only one listener receives the mod's events | Loop returns after the first | Read | REG-017 | P2A-1 | **Fixed in P2.** Own test since P2A-1 |
 | LMMX-021 | Shown as `entity.LittleMaid.name` | Name in code and language file differ | Run | REG-021 | P2 | **Fixed in P2** |
 | LMMX-022 | Spawn egg appears in every creative tab | Tab not checked | Read, two reports | REG-022 | P2 | **Fixed in P2** |
 | LMMX-023 | Old model packs do not load | Converter missing from the released JAR | Read, run | PACK-001 | P2A-3 | Open |
@@ -55,6 +65,8 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-034 | "Your outOfWorld was killed by" | Her name was missing from the message | Run | REG-021 | P2 | **Fixed in P2** |
 | LMMX-024 | Maids stay behind instead of teleporting | Not in this version | Run: 40 blocks | AI-001 | P2A-4 | Open |
 | LMMX-025 | Maids stuck at doors and on rails | Path search | Reported; Verclene fixes exist | AI-002 | P2A-4 | Open |
+| LMMX-044 | Her home is wherever she was when the world was saved | Saves her position instead of her home | Read | AI-003 | P2A-4 | Open |
+| LMMX-045 | No experience from the furnace when she takes everything | Asks for the experience after the stack is empty | Read | AI-010 | P2A-4 | Open. Changes the balance, needs a decision |
 
 ## Not reproduced
 

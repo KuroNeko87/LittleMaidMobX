@@ -1,8 +1,10 @@
 package net.blacklab.lmr.inventory;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.util.helper.ItemHelper;
 import net.minecraft.block.Block;
@@ -68,7 +70,7 @@ public class InventoryLittleMaid extends InventoryPlayer {
 	private int changeCount;
 
 	public InventoryLittleMaid(EntityLittleMaid par1EntityLittleMaid) {
-		super(par1EntityLittleMaid.maidAvatar);
+		super(null); // her stand-in player sets itself here later
 
 		entityLittleMaid = par1EntityLittleMaid;
 //		player = entityLittleMaid.maidAvatar;
@@ -90,44 +92,82 @@ public class InventoryLittleMaid extends InventoryPlayer {
 		return changeCount;
 	}
 
+	/** Items that cannot be read, because their mod is missing or the slot is taken. They are kept and written back. */
+	private final List<NBTTagCompound> unreadItems = new ArrayList<>();
+
 	@Override
-	public void readFromNBT(NBTTagList par1nbtTagList) {
-		for (int i = 0; i < par1nbtTagList.tagCount(); i++) {
-			NBTTagCompound nbttagcompound = par1nbtTagList.getCompoundTagAt(i);
-			int j = nbttagcompound.getByte("Slot") & 0xff;
-			ItemStack itemstack = new ItemStack(nbttagcompound);
-
-			if (j >= 0 && j < InventoryLittleMaid.maxInventorySize) {
-				mainInventory.set(j, itemstack);
+	public void readFromNBT(NBTTagList list) {
+		clear();
+		unreadItems.clear();
+		for (int i = 0; i < list.tagCount(); i++) {
+			NBTTagCompound tag = list.getCompoundTagAt(i);
+			ItemStack stack;
+			try {
+				stack = new ItemStack(tag);
+			} catch (RuntimeException e) {
+				LittleMaidReengaged.LOGGER.error("{}: item cannot be read and is kept as it is: {}", entityLittleMaid, tag, e);
+				stack = ItemStack.EMPTY;
 			}
-
-			if (j >= 100 && j < armorInventory.size() + 100) {
-				armorInventory.set(j - 100, itemstack);
+			if (stack.isEmpty()) {
+				if (tag.getByte("Count") > 0 && !tag.getString("id").isEmpty() && !tag.getString("id").equals("minecraft:air")) {
+					unreadItems.add(tag.copy());
+				}
+				continue;
 			}
-
-			if (j >= 150 && j < armorInventory.size() + 150) {
-				offHandInventory.set(j - 150, itemstack);
+			int slot = slotFromSaved(tag.getByte("Slot") & 0xff);
+			if (slot < 0 || !getStackInSlot(slot).isEmpty()) {
+				slot = getFirstEmptyStack();
 			}
-
-			if (j >= 200 && j < mainHandInventory.length + 200) {
-				mainHandInventory[j - 200] = itemstack;
+			if (slot < 0) {
+				unreadItems.add(tag.copy());
+			} else {
+				setInventorySlotContents(slot, stack);
 			}
 		}
 	}
 
-	@Override
-	public NBTTagList writeToNBT(NBTTagList nbtTagListIn) {
-		NBTTagList result = super.writeToNBT(nbtTagListIn);
+	private static int slotFromSaved(int saved) {
+		if (saved < maxInventorySize) {
+			return saved;
+		} else if (saved >= 100 && saved < 104) {
+			return saved - 100 + maxInventorySize;
+		} else if (saved == 150) {
+			return handInventoryOffset + 1;
+		} else if (saved == 200) {
+			return handInventoryOffset;
+		}
+		return -1;
+	}
 
-		for (int k = 0; k < mainHandInventory.length; ++k) {
-			if (!this.mainHandInventory[k].isEmpty()) {
-				NBTTagCompound nbttagcompound2 = new NBTTagCompound();
-				nbttagcompound2.setByte("Slot", (byte)(k + 200));
-				mainHandInventory[k].writeToNBT(nbttagcompound2);
-				result.appendTag(nbttagcompound2);
+	private static int slotToSaved(int slot) {
+		if (slot < maxInventorySize) {
+			return slot;
+		} else if (slot < handInventoryOffset) {
+			return slot - maxInventorySize + 100;
+		}
+		return slot == handInventoryOffset ? 200 : 150;
+	}
+
+	@Override
+	public NBTTagList writeToNBT(NBTTagList list) {
+		for (int slot = 0; slot < getSizeInventory(); slot++) {
+			ItemStack stack = getStackInSlot(slot);
+			if (stack.isEmpty()) {
+				continue;
+			}
+			try {
+				NBTTagCompound tag = new NBTTagCompound();
+				tag.setByte("Slot", (byte) slotToSaved(slot));
+				stack.writeToNBT(tag);
+				list.appendTag(tag);
+			} catch (RuntimeException e) {
+				LittleMaidReengaged.LOGGER.error("{}: item in slot {} cannot be saved", entityLittleMaid, slot, e);
 			}
 		}
-		return result;
+		for (NBTTagCompound tag : unreadItems) {
+			list.appendTag(tag.copy());
+		}
+		return list;
 	}
 
 	@Override
@@ -155,10 +195,10 @@ public class InventoryLittleMaid extends InventoryPlayer {
 		for (int li = 0; li < getSizeInventory(); ++li) {
 			if (!getStackInSlot(li).isEmpty()) {
 				try {
-					getStackInSlot(li).updateAnimation(this.player.world,
+					getStackInSlot(li).updateAnimation(entityLittleMaid.world,
 							entityLittleMaid, li, this.currentItem == li);
 				} catch (ClassCastException e) {
-					getStackInSlot(li).updateAnimation(this.player.world,
+					getStackInSlot(li).updateAnimation(entityLittleMaid.world,
 							entityLittleMaid.maidAvatar, li, this.currentItem == li);
 				}
 			}
@@ -534,6 +574,10 @@ public class InventoryLittleMaid extends InventoryPlayer {
 
 	@Override
 	public ItemStack getStackInSlot(int index) {
+		if (index < 0 || index >= getSizeInventory()) {
+			// Other mods look for an item she does not have and get -1.
+			return ItemStack.EMPTY;
+		}
 		ItemStack pItemStack;
 		if (index >= handInventoryOffset + 1) {
 			pItemStack = offHandInventory.get(index - (handInventoryOffset + 1));
@@ -568,39 +612,24 @@ public class InventoryLittleMaid extends InventoryPlayer {
 
 	@Override
 	public ItemStack removeStackFromSlot(int index) {
-		markDirty();
-		ItemStack aStack;
-		if (index >= handInventoryOffset + 1) {
-			aStack = offHandInventory.get(index - (handInventoryOffset + 1)).copy();
-			offHandInventory.set(index - (handInventoryOffset + 1), ItemStack.EMPTY);
-		}
-		if (index >= handInventoryOffset) {
-			aStack = mainHandInventory[index - handInventoryOffset].copy();
-			mainHandInventory[index - handInventoryOffset] = ItemStack.EMPTY;
-		}
-		if (index >= maxInventorySize) {
-			aStack = armorInventory.get(index - maxInventorySize).copy();
-			armorInventory.set(index - maxInventorySize, ItemStack.EMPTY);
-		} else {
-			aStack = mainInventory.get(index).copy();
-			mainInventory.set(index, ItemStack.EMPTY);
-		}
-		return aStack;
+		ItemStack stack = getStackInSlot(index);
+		setInventorySlotContents(index, ItemStack.EMPTY);
+		return stack;
 	}
 
+	/** Always takes the stack. To refuse one, ask {@link #isItemValidForSlot} before; here it would be lost. */
 	@Override
 	public void setInventorySlotContents(int index, ItemStack stack) {
-		if (isItemValidForSlot(index, stack)) {
-			if (index >= handInventoryOffset + 1) {
-				offHandInventory.set(index - (handInventoryOffset + 1), stack);
-			} else if (index >= handInventoryOffset) {
-				mainHandInventory[index - handInventoryOffset] = stack;
-			} else if (index >= maxInventorySize) {
-				armorInventory.set(index - maxInventorySize, stack);
-			} else {
-				mainInventory.set(index, stack);
-			}
+		if (index >= handInventoryOffset + 1) {
+			offHandInventory.set(index - (handInventoryOffset + 1), stack);
+		} else if (index >= handInventoryOffset) {
+			mainHandInventory[index - handInventoryOffset] = stack;
+		} else if (index >= maxInventorySize) {
+			armorInventory.set(index - maxInventorySize, stack);
+		} else if (index >= 0) {
+			mainInventory.set(index, stack);
 		}
+		markDirty();
 	}
 
 	@Override

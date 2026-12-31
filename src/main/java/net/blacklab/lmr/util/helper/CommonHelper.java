@@ -22,6 +22,7 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemPotion;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumHand;
 import net.minecraft.pathfinding.PathNavigate;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.tileentity.TileEntity;
@@ -107,6 +108,24 @@ public class CommonHelper {
 	/**
 	 * プレーヤのインベントリからアイテムを減らす
 	 */
+	/**
+	 * Uses up items the player is holding, in whichever hand they are.
+	 *
+	 * @param held the stack from that hand
+	 */
+	public static void useUp(EntityPlayer player, ItemStack held, int count) {
+		EnumHand hand = player.getHeldItemOffhand() == held ? EnumHand.OFF_HAND : EnumHand.MAIN_HAND;
+		ItemStack rest = held.getItem() instanceof ItemPotion ? new ItemStack(Items.GLASS_BOTTLE, count) : ItemStack.EMPTY;
+		if (!player.capabilities.isCreativeMode) {
+			held.shrink(count);
+		}
+		if (held.isEmpty()) {
+			player.setHeldItem(hand, rest);
+		} else if (!rest.isEmpty() && !player.inventory.addItemStackToInventory(rest) && !player.world.isRemote) {
+			player.dropItem(rest, false);
+		}
+	}
+
 	public static ItemStack decPlayerInventory(EntityPlayer par1EntityPlayer, int par2Index, int par3DecCount) {
 		if (par1EntityPlayer == null) {
 			return ItemStack.EMPTY;

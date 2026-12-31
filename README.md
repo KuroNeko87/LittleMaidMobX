@@ -4,7 +4,7 @@ Little maids for Minecraft 1.12.2. Hire them with a cake, pay them in sugar, and
 
 This is an **unofficial continuation** of LittleMaidReengaged 8.0.1.66 for [CleanroomMC](https://github.com/CleanroomMC/Cleanroom) and Java 25. The original authors are not involved and do not endorse it.
 
-**Status: in development.** It starts on Cleanroom, in single-player and on servers, but known faults can still lose maids or change items. There is nothing to download here yet. The 2019 release and older versions are on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/littlemaidmobx).
+**Status: in development.** It runs on Cleanroom, in single-player and on servers, and the known faults that lost maids or items are fixed. Multiplayer protection and old texture packs are still being worked on. There is nothing to download here yet. The 2019 release and older versions are on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/littlemaidmobx).
 
 ## Credits
 

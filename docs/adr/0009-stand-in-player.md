@@ -1,6 +1,6 @@
 # ADR-0009: Stand-in player
 
-**Status:** Accepted, highest priority. 31 December 2026
+**Status:** Accepted, highest priority. 31 December 2026. Done in P2A-1
 
 ## Why
 
@@ -8,7 +8,7 @@ Creating a maid creates a player, which loads the world spawn, which may load th
 
 ## Decision
 
-Create the stand-in when she first needs it, only while her world is running. Never in her constructor, never while loading. Its position is hers, so no spawn search happens. If it cannot be created, that action fails, not the maid.
+Create the stand-in at her first tick, when she is in the world. Never in her constructor, never while loading. If it cannot be created, she waits, the log says why, and it is tried again every five seconds. She is never removed for it.
 
 ## Consequences
 

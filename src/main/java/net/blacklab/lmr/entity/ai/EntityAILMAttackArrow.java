@@ -29,7 +29,6 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 	protected boolean fEnable;
 
 	protected EntityLittleMaid fMaid;
-	protected EntityPlayer fAvatar;
 	protected InventoryLittleMaid fInventory;
 	protected SwingStatus swingState;
 	protected World world;
@@ -39,7 +38,6 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 
 	public EntityAILMAttackArrow(EntityLittleMaid pEntityLittleMaid) {
 		fMaid = pEntityLittleMaid;
-		fAvatar = pEntityLittleMaid.maidAvatar;
 		fInventory = pEntityLittleMaid.maidInventory;
 		swingState = pEntityLittleMaid.getSwingStatusDominant();
 		world = pEntityLittleMaid.world;
@@ -49,7 +47,7 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 
 	public IEntityLittleMaidAvatar getAvatarIF()
 	{
-		return (IEntityLittleMaidAvatar)fAvatar;
+		return (IEntityLittleMaidAvatar) fMaid.maidAvatar;
 	}
 
 	@Override
@@ -120,7 +118,7 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 	@Override
 	public void resetTask() {
 		fTarget = null;
-		fAvatar.resetActiveHand();
+		fMaid.maidAvatar.resetActiveHand();
 		fForget=0;
 	}
 
@@ -253,7 +251,7 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 						// シュート
 						// フルオート武器は射撃停止
 						LittleMaidReengaged.Debug("id:%d shoot.", fMaid.getEntityId());
-						fAvatar.stopActiveHand();
+						fMaid.maidAvatar.stopActiveHand();
 						fMaid.setSwing(30, EnumSound.shoot, !fMaid.isPlaying());
 						if (fMaid.isPlaying()) {
 							resetTask();
@@ -268,7 +266,7 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 								if (!fMaid.weaponFullAuto || lcanattack) {
 									int at = ((helmid == Items.IRON_HELMET) || (helmid == Items.DIAMOND_HELMET)) ? 26 : 16;
 									if (swingState.attackTime < at) {
-										ActionResult<ItemStack> result = litemstack.useItemRightClick(world, fAvatar, EnumHand.MAIN_HAND);
+										ActionResult<ItemStack> result = litemstack.useItemRightClick(world, fMaid.maidAvatar, EnumHand.MAIN_HAND);
 										if (result.getType() != EnumActionResult.SUCCESS) {
 											LittleMaidReengaged.Debug("id:%d bow trigger failed.", fMaid.getEntityId());
 											resetTask();
@@ -286,9 +284,9 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 						}
 						else if (litemstack.getMaxItemUseDuration() == 0) {
 							// 通常投擲兵装
-							if (swingState.canAttack() && !fAvatar.isHandActive()) {
+							if (swingState.canAttack() && !fMaid.maidAvatar.isHandActive()) {
 								if (lcanattack) {
-									litemstack = litemstack.useItemRightClick(world, fAvatar, EnumHand.MAIN_HAND).getResult();
+									litemstack = litemstack.useItemRightClick(world, fMaid.maidAvatar, EnumHand.MAIN_HAND).getResult();
 									// 意図的にショートスパンで音が鳴るようにしてある
 									fMaid.mstatAimeBow = false;
 									fMaid.setSwing(10, (litemstack.getCount() == itemcount) ? EnumSound.shoot_burst : EnumSound.Null, !fMaid.isPlaying());
@@ -306,7 +304,7 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 						} else {
 							// リロード有りの特殊兵装
 							if (!getAvatarIF().isUsingItemLittleMaid()) {
-								litemstack = litemstack.useItemRightClick(world, fAvatar, EnumHand.MAIN_HAND).getResult();
+								litemstack = litemstack.useItemRightClick(world, fMaid.maidAvatar, EnumHand.MAIN_HAND).getResult();
 								LittleMaidReengaged.Debug(String.format("%d reload.", fMaid.getEntityId()));
 							}
 							// リロード終了まで強制的に構える
@@ -343,7 +341,7 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 									// 変数を検索しAvatarと同じ物を自分と置き換える
 									ff.setAccessible(true);
 									Object eo = ff.get(te);
-									if (eo.equals(fAvatar)) {
+									if (eo.equals(fMaid.maidAvatar)) {
 										ff.set(te, this);
 										LMM_LittleMaidMobNX.Debug("Replace FO Owner.");
 									}
@@ -359,7 +357,7 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 							if (obj instanceof EntityCreature && !(obj instanceof LMM_EntityLittleMaid)) {
 								EntityCreature ecr = (EntityCreature)obj;
 								//1.8修正検討
-								if (ecr.getAttackTarget() == fAvatar) {
+								if (ecr.getAttackTarget() == fMaid.maidAvatar) {
 									ecr.setAttackTarget(fMaid);
 									ecr.setRevengeTarget(fMaid);
 									ecr.getNavigator().getPathToEntityLiving(fMaid);
@@ -377,9 +375,9 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 //				fMaid.setAttackTarget(null);
 			}
 //			if (fMaid.weaponFullAuto && getAvatarIF().getIsItemTrigger()) {
-//				fAvatar.stopActiveHand();
+//				fMaid.maidAvatar.stopActiveHand();
 //			} else {
-//				fAvatar.clearItemInUse();
+//				fMaid.maidAvatar.clearItemInUse();
 //			}
 			resetTask();
 		}

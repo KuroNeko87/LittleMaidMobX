@@ -173,7 +173,8 @@ public class EntityMode_Cooking extends EntityModeBlockBase {
 						lflag = true;
 					}
 				}
-				ltile.setInventorySlotContents(2, ItemStack.EMPTY);
+				// What she could not carry stays in the furnace.
+				ltile.setInventorySlotContents(2, litemstack.isEmpty() ? ItemStack.EMPTY : litemstack);
 			}
 
 			// 調理可能品を竈にぽーい

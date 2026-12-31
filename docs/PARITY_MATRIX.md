@@ -20,9 +20,9 @@ Everything 8.0.1.66 can do. "Checked" means seen in the running original. "Runs"
 | Snowball fights | `EntityMode_Playing` | No | P2A-4 | Ported, not tested |
 | Wait, follow, free, Tracer | `EntityLittleMaid`, `EntityAILMTracerMove` | Free and follow | P2A-4 | Ported, not tested |
 | Contract, sugar, strike | `EntityLittleMaid` | Eats sugar | P2A-1 | Eats sugar |
-| Revival | `EntityMode_DeathWait` | No | P2A-1 | Ported, not tested |
-| Levels and boost | `ExperienceUtil`, screen | Shown | P2A-1 | Ported, not tested |
-| Shoulder riding | `EntityLittleMaid` | No | P2A-4 | Ported, not tested |
+| Revival | `EntityMode_DeathWait` | No | P2A-1 | Runs |
+| Levels and boost | `ExperienceUtil`, screen | Shown | P2A-4 | Saved and loaded. Rewards not tested |
+| Shoulder riding | `EntityLittleMaid` | No | P2A-4 | Runs |
 | Friend/foe list | `IFF`, `GuiIFF` | No | GUI-3 | Ported, not tested |
 | Armour on/off | `GuiButtonArmorToggle` | Shown | GUI-1 | Ported, not tested |
 | Looks, dyes | `GuiTextureSelect` | No | GUI-2 | Ported, not tested |

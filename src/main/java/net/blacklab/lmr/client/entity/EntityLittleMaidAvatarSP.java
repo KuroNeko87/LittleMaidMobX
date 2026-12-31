@@ -1,6 +1,7 @@
 package net.blacklab.lmr.client.entity;
 
 import java.util.Collection;
+import java.util.Collections;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
@@ -79,7 +80,7 @@ public class EntityLittleMaidAvatarSP extends EntityPlayer implements IEntityLit
 
 	@Override
 	public float getEyeHeight() {
-		return avatar.getEyeHeight();
+		return avatar == null ? super.getEyeHeight() : avatar.getEyeHeight();
 	}
 
 	@Override
@@ -162,7 +163,7 @@ public class EntityLittleMaidAvatarSP extends EntityPlayer implements IEntityLit
 
 	@Override
 	public ItemStack getItemStackFromSlot(EntityEquipmentSlot slotIn) {
-		return avatar.getItemStackFromSlot(slotIn);
+		return avatar == null ? super.getItemStackFromSlot(slotIn) : avatar.getItemStackFromSlot(slotIn);
 	}
 
 /*
@@ -210,7 +211,7 @@ public class EntityLittleMaidAvatarSP extends EntityPlayer implements IEntityLit
 //	@Deprecated
 	@Override
 	public int getItemInUseCount() {
-		return getItemInUseCount(avatar.getDominantArm());
+		return avatar == null ? 0 : getItemInUseCount(avatar.getDominantArm());
 	}
 
 	public boolean isUsingItem(int pIndex) {
@@ -219,7 +220,7 @@ public class EntityLittleMaidAvatarSP extends EntityPlayer implements IEntityLit
 //	@Deprecated
 //	@Override
 	public boolean isUsingItem() {
-		return isUsingItem(avatar.getDominantArm());
+		return avatar != null && isUsingItem(avatar.getDominantArm());
 	}
 	public boolean isUsingItemLittleMaid() {
 		return isUsingItem() | isItemTrigger;
@@ -281,50 +282,70 @@ public class EntityLittleMaidAvatarSP extends EntityPlayer implements IEntityLit
 /*
 	@Override
 	public void setEating(boolean par1) {
-		avatar.setEating(par1);
+		if (avatar == null) {
+			super.setEating(par1);
+		} else {
+			avatar.setEating(par1);
+		}
 	}
 
 	@Override
 	public boolean isEating() {
-		return avatar.isEating();
+		return avatar == null ? super.isEating() : avatar.isEating();
 	}
 */
 
 	@Override
 	public void setAir(int par1) {
-		avatar.setAir(par1);
+		if (avatar == null) {
+			super.setAir(par1);
+		} else {
+			avatar.setAir(par1);
+		}
 	}
 
 	@Override
 	public int getAir() {
-		return avatar.getAir();
+		return avatar == null ? super.getAir() : avatar.getAir();
 	}
 
 	@Override
 	public void setFire(int par1) {
-		avatar.setFire(par1);
+		if (avatar == null) {
+			super.setFire(par1);
+		} else {
+			avatar.setFire(par1);
+		}
 	}
 
 	@Override
 	public boolean isBurning() {
-		return avatar.isBurning();
+		return avatar == null ? super.isBurning() : avatar.isBurning();
 	}
 
 	@Override
 	protected void setFlag(int par1, boolean par2) {
-		avatar.setFlag(par1, par2);
+		if (avatar == null) {
+			super.setFlag(par1, par2);
+		} else {
+			avatar.setFlag(par1, par2);
+		}
 	}
 
 /*
 	@Override
 	public boolean isBlocking() {
-		return avatar.isBlocking();
+		return avatar == null ? super.isBlocking() : avatar.isBlocking();
 	}
 */
 
 	@Override
 	public void playSound(SoundEvent par1Str, float par2, float par3) {
-		avatar.playSound(par1Str, par2, par3);
+		if (avatar == null) {
+			super.playSound(par1Str, par2, par3);
+		} else {
+			avatar.playSound(par1Str, par2, par3);
+		}
 	}
 
 	/*
@@ -360,11 +381,15 @@ public class EntityLittleMaidAvatarSP extends EntityPlayer implements IEntityLit
 	}
 
 	public void setAbsorptionAmount(float par1) {
-		avatar.setAbsorptionAmount(par1);
+		if (avatar == null) {
+			super.setAbsorptionAmount(par1);
+		} else {
+			avatar.setAbsorptionAmount(par1);
+		}
 	}
 
 	public float getAbsorptionAmount() {
-		return avatar.getAbsorptionAmount();
+		return avatar == null ? super.getAbsorptionAmount() : avatar.getAbsorptionAmount();
 	}
 
 	/**
@@ -377,28 +402,41 @@ public class EntityLittleMaidAvatarSP extends EntityPlayer implements IEntityLit
 
 	@Override
 	public void addPotionEffect(PotionEffect par1PotionEffect) {
-		avatar.addPotionEffect(par1PotionEffect);
+		if (avatar == null) {
+			super.addPotionEffect(par1PotionEffect);
+		} else {
+			avatar.addPotionEffect(par1PotionEffect);
+		}
 	}
 
 	@Override
 	public PotionEffect getActivePotionEffect(Potion par1Potion) {
-		return avatar.getActivePotionEffect(par1Potion);
+		return avatar == null ? null : avatar.getActivePotionEffect(par1Potion);
 	}
 
 	@Override
 	public Collection getActivePotionEffects() {
-		return avatar.getActivePotionEffects();
+		// Other mods may ask while the stand-in is being made. The inherited list does not exist yet then.
+		return avatar == null ? Collections.emptyList() : avatar.getActivePotionEffects();
 	}
 
 	@Override
 	public void clearActivePotions() {
-		avatar.clearActivePotions();
+		if (avatar == null) {
+			super.clearActivePotions();
+		} else {
+			avatar.clearActivePotions();
+		}
 	}
 
 	/*
 	@Override
 	protected void onChangedPotionEffect(PotionEffect par1PotionEffect, boolean par2) {
-		avatar.onChangedPotionEffect(par1PotionEffect, par2);
+		if (avatar == null) {
+			super.onChangedPotionEffect(par1PotionEffect, par2);
+		} else {
+			avatar.onChangedPotionEffect(par1PotionEffect, par2);
+		}
 	}
 	*/
 
