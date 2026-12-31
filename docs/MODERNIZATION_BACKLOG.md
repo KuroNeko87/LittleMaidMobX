@@ -1,6 +1,6 @@
 # Later ideas
 
-Nothing here is promised. Each needs a decision first.
+Nothing here is promised. Each needs a decision first, unless it says approved.
 
 | ID | Idea | Benefit | Effort | Needs |
 |---|---|---|---|---|
@@ -15,9 +15,10 @@ Nothing here is promised. Each needs a decision first.
 | BL-09 | ModchuLib packs | Two more packs | Large | Licence check |
 | BL-10 | Resource packs that change maid textures | Asked for by pack makers | Small | MF-1 |
 | BL-11 | Newer drawing method for models | Speed with many maids | Large | Measurements |
-| BL-12 | Quartermaster: refills the player's hotbar from her inventory | Less clicking | Medium | Enhanced, protected slots |
-| BL-13 | Sorter: puts items into chests that already hold them | Tidy storage | Medium | Enhanced, D-ADD-01 |
-| BL-14 | Breeding animals | Ranches | Medium | Enhanced, limit for the number of animals |
-| BL-15 | Guarding a place, walking a route | Bases | Medium | GUI-3 |
-| BL-16 | A Totem of Undying in her inventory saves her | Fewer lost maids | Small | D-ADD-01 |
-| BL-17 | Blocking with a shield | Fights | Medium | Enhanced |
+| BL-12 | Quartermaster: refills the player's hotbar from her inventory | Less clicking | Medium | Enhanced, protected slots. **Approved, D-ADD-01** |
+| BL-13 | Sorter: puts items into chests that already hold them | Tidy storage | Medium | Enhanced. **Approved, D-ADD-01** |
+| BL-14 | Breeding animals | Ranches | Medium | Enhanced, limit for the number of animals. **Approved, D-ADD-01** |
+| BL-15 | Guarding a place, walking a route | Bases | Medium | GUI-3. **Approved, D-ADD-01** |
+| BL-16 | A totem for maids: in her inventory it saves her life once and is used up, like the Totem of Undying | Fewer lost maids | Small | Enhanced. **Approved, D-ADD-01.** Own item with its own picture. Recipe with diamonds; exact recipe to be confirmed |
+| BL-17 | Blocking with a shield | Fights | Medium | Enhanced. **Approved, D-ADD-01** |
+| BL-18 | "Call all maids" in the Maid Manager, loaded maids only | Finding everyone | Small | GUI-4, Enhanced. **Approved, D-ADD-01** |

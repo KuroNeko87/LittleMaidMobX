@@ -2892,7 +2892,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		}
 
 		if (mstatgotcha == null && par1EntityPlayer.fishEntity == null) {
-			if(!par3ItemStack.isEmpty() && par3ItemStack.getItem() == Items.LEAD) {
+			if(!par3ItemStack.isEmpty() && par3ItemStack.getItem() == Items.LEAD && mayBeLedBy(par1EntityPlayer)) {
 				// 紐で繋ぐ
 				setGotcha(par1EntityPlayer.getEntityId());
 				mstatgotcha = par1EntityPlayer;
@@ -3165,7 +3165,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 //					world.setEntityState(this, (byte)6);
 				}
 			}
-		} else if (/*lhealth > 0F && */mstatgotcha != null) {
+		} else if (/*lhealth > 0F && */mstatgotcha != null && (mstatgotcha == par1EntityPlayer || mayBeLedBy(par1EntityPlayer))) {
 			if (!world.isRemote) {
 				EntityItem entityitem = new EntityItem(world, mstatgotcha.posX, mstatgotcha.posY, mstatgotcha.posZ, new ItemStack(Items.STRING));
 				world.spawnEntity(entityitem);
@@ -3314,6 +3314,16 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 	public boolean isMaidContractOwner(EntityPlayer pentity) {
 		return pentity != null && isMaidContractOwner(pentity.getUniqueID());
+	}
+
+	/** Anyone may lead a wild maid. A hired one goes only with her owner: with a lead she could be stolen. */
+	private boolean mayBeLedBy(EntityPlayer player) {
+		return !isContract() || isMaidContractOwner(player);
+	}
+
+	@Override
+	public boolean canBeLeashedTo(EntityPlayer player) {
+		return mayBeLedBy(player) && super.canBeLeashedTo(player);
 	}
 
 	/**

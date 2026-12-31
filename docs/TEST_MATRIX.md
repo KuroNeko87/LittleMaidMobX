@@ -65,6 +65,7 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | NET-009 | Item registered by one player | LMMX-050 | Counts for all. **Now passes**, unit |
 | NET-010 | Maid on strike taken over with a cake | LMMX-051 | Former owner gets her back. **Now passes**, game |
 | NET-011 | New look seen by others, at once and after coming back | LMMX-052 | Not seen. **Now passes**, game |
+| NET-012 | A lead from her owner, from a stranger, on a wild maid | LMMX-057 | Stranger succeeds. **Now passes**, game |
 
 ## Interface
 

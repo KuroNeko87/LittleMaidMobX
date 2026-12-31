@@ -54,6 +54,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-051 | A former owner takes his maid back with one click | She remembers him until he leaves | Run | NET-010 | P2A-2 | **Fixed in P2A-2** |
 | LMMX-052 | Others do not see her new look. A model is forgotten when it has not her colour | Not sent on; fallback stored as the choice | Run | NET-011 | P2A-2 | **Fixed in P2A-2** |
 | LMMX-053 | A damaged message disconnects its sender. Friend/foe files accept any text | Nothing is checked | Run | NET-005 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-057 | A stranger can lead a hired maid away | The game's own rule for leads knows no owner | Run | NET-012 | GUI-1 | **Fixed after GUI-1** |
 
 ## Other
 

@@ -31,6 +31,8 @@
 | D-P2-08 | 2026-12-31 | Every change is documented with its reason, in `CHANGES.md` | Approved |
 | D-P2-09 | 2026-12-31 | Project images come from the maintainer's pixel branding kit and are used unchanged, with the content credentials they contain | Approved |
 | D-P2-10 | 2026-12-31 | GUI-1 starts | Approved, done |
+| D-MP-01 | 2026-12-31 | Only her owner may put a lead on a hired maid | Approved, done |
+| D-ADD-01 | 2026-12-31 | From the two addons: refilling the hotbar, sorting chests, breeding, guarding, a totem, "call all maids", blocking with a shield. All only in Enhanced. The totem is modelled on the Totem of Undying, has its own recipe, rather expensive, with diamonds | Approved. Built after P3, which brings the presets. "Call all maids" comes with GUI-4 |
 | D-P1-06 | 2026-12-31 | The ReBirth change list is included with the original titles, unchanged | Approved, done |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
 
@@ -46,5 +48,3 @@
 | D-AI-03 | Should a cook earn the furnace experience she misses today (LMMX-045)? | Yes, in both presets: it was intended |
 | D-AI-01 | Fighting: protect herself, then you, then others; share targets | Enhanced only |
 | D-AI-02 | Swords, shears and bows of maids whose owner is in creative mode never wear out | Keep |
-| D-MP-01 | May strangers put a lead on somebody else's maid? They can today, as with a tamed wolf | No: a thief can walk away with her |
-| D-ADD-01 | Which ideas from the two addons are taken? | See `upstream/ADDON_COMPARISON.md`, last column |

@@ -8,6 +8,7 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 | Change | Why | Tested |
 |---|---|---|
+| Only her owner can put a lead on a hired maid. Wild maids can be led by anyone | D-MP-01. A stranger could walk away with her (LMMX-057) | Owner, stranger, wild maid on a server. The same check on the old string trick: read, not run |
 | Her inventory is arranged like the 17 reference screenshots: buttons on the left, health at the top right, one line that says what she does | D-P1-03. The old screen showed health, armour and job in turns, so one had to wait for the right one | Client screenshots in English and Japanese |
 | Level, experience boost, armour layers, model arrows and potion effects stay | The reference has none of them, but players of the original use them | Client |
 | Buttons for the friend/foe list, the model and her movement | They were a book in the hand, an invisible button on her picture and a small symbol. The items still work | Each button clicked |

@@ -34,7 +34,7 @@
 
 | Feature | We | Proposal |
 |---|---|---|
-| Item that saves her life once | Revival with sugar from level 20 | **New, good fit** for beginners' maids: the game's own Totem of Undying could work in her inventory. BL-16 |
+| Item that saves her life once | Revival with sugar from level 20 | **New, good fit** for beginners' maids: an own item modelled on the Totem of Undying, made with diamonds. BL-16 |
 | Wand that calls all maids | No | Take as a button of the Maid Manager (GUI-4), loaded maids only |
 | Alarm when a maid is left behind | No | Take as a message of the Maid Manager, can be switched off |
 | Item that ends the need for sugar | No | As a setting in Enhanced, not as an item. Classic keeps her salary |
@@ -42,4 +42,4 @@
 | Blocks with a shield | No | **New.** Enhanced, BL-17 |
 | Guns, magic staffs, boomerang, hookshot, berries, tablets, villagers | No | **Not taken.** Things from other games and a different kind of mod. Maids with weapons of other mods: by the addon API |
 
-Nothing in the last columns is decided: D-ADD-01.
+**Decided, D-ADD-01:** refilling the hotbar, sorting, breeding, guarding, the totem, "call all maids" and the shield are taken, all in Enhanced. The rest of the last columns are proposals.
