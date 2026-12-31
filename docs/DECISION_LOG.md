@@ -26,6 +26,7 @@
 | D-P2-03 | 2026-12-31 | Commits may be pushed to `main` after the privacy audit. Tags, releases and rewriting history still need approval each time | Approved |
 | D-P2-04 | 2026-12-31 | P2A-1 starts | Approved, done |
 | D-P2-05 | 2026-12-31 | After the Cleanroom version is finished, all changes also come to regular Forge 1.12.2 (P10) | Approved. When to start is decided after P9 |
+| D-P2-06 | 2026-12-31 | Wording of the disclosure line in the README | Approved, done |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
 
 ## Open

@@ -9,7 +9,7 @@ Publication always needs the maintainer's approval.
 - [ ] JAR manifest checked: name, ID, version, no missing entries
 - [ ] Built twice from a fresh clone with the same hash
 - [ ] Not on the page or in the JAR: private names, paths, tool references
-- [ ] README disclosure wording approved
+- [x] README disclosure wording approved
 - [ ] CurseForge: old files stay, licence and required loader stated, real screenshots, note under the illustrated banner as its rules require
 - [ ] CurseForge: reward settings checked against the non-commercial licence
 - [ ] Release notes explain why 8.2.0 follows Firis's 9.3.8

@@ -19,6 +19,8 @@ This is an **unofficial continuation** of LittleMaidReengaged 8.0.1.66 for [Clea
 
 The complete history of the original code is part of this repository.
 
+Claude did me a solid with this one.
+
 ## Building
 
 You need Java 25 and Git.
