@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo-horizontal.png" alt="LittleMaidMobX" width="706"></p>
+
 # LittleMaidMobX
 
 Little maids for Minecraft 1.12.2. Hire them with a cake, pay them in sugar, and they fight, farm, cook and keep you company.

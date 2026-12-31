@@ -29,6 +29,8 @@
 | D-P2-06 | 2026-12-31 | Wording of the disclosure line in the README | Approved, done |
 | D-P2-07 | 2026-12-31 | P2A-2 starts | Approved, done |
 | D-P2-08 | 2026-12-31 | Every change is documented with its reason, in `CHANGES.md` | Approved |
+| D-P2-09 | 2026-12-31 | Project images come from the maintainer's pixel branding kit and are used unchanged, with the content credentials they contain | Approved |
+| D-P2-10 | 2026-12-31 | GUI-1 starts | Approved |
 | D-P1-06 | 2026-12-31 | The ReBirth change list is included with the original titles, unchanged | Approved, done |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
 
