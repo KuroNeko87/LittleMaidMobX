@@ -27,6 +27,7 @@
 | D-P2-04 | 2026-12-31 | P2A-1 starts | Approved, done |
 | D-P2-05 | 2026-12-31 | After the Cleanroom version is finished, all changes also come to regular Forge 1.12.2 (P10) | Approved. When to start is decided after P9 |
 | D-P2-06 | 2026-12-31 | Wording of the disclosure line in the README | Approved, done |
+| D-P1-06 | 2026-12-31 | The ReBirth change list is included with the original titles, unchanged | Approved, done |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
 
 ## Open
@@ -38,7 +39,6 @@
 | D-GUI-03 | How many protected slots at first? | Classic: none, as today. Enhanced: the first nine |
 | D-GUI-04 | Commands from the Maid Manager to far maids | Both presets: loaded maids in the same dimension. Unloaded maids: Enhanced only, done when she loads |
 | D-GUI-05 | Key for the Maid Manager | None set at first, because M is used by map mods |
-| D-P1-06 | Include the ReBirth change list (`LMRB_COMMIT_LEDGER.csv`) with its original titles? | Kept out of the first commit until decided |
 | D-AI-03 | Should a cook earn the furnace experience she misses today (LMMX-045)? | Yes, in both presets: it was intended |
 | D-AI-01 | Fighting: protect herself, then you, then others; share targets | Enhanced only |
 | D-AI-02 | Swords, shears and bows of maids whose owner is in creative mode never wear out | Keep |
