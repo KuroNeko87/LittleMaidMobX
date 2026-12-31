@@ -26,12 +26,19 @@ Order: maids and items first, then servers and multiplayer, then packs, then com
 | P7S | CurseForge page | Draft approved |
 | P8 | Release candidate | Checklist, lowest Cleanroom version decided |
 | P9 | Release | Maintainer's approval |
+| P10 | The same version for regular Forge 1.12.2 with Java 8 | Same features and same saves. Every test of P4 passes on Forge 14.23.5.2860, client and server. A world can be moved between both versions without a loss |
 
 GUI-0 is done: `gui/GUI_FEATURE_PARITY.md`. GUI-6 is part of P4 and P8.
 
 ## Why the registry comes early
 
 It changes how a maid is created, unloaded, killed and saved. Adding it after P2A-1 would mean testing all of that twice.
+
+## Regular Forge comes last
+
+Not everyone uses Cleanroom. Doing it after the release means carrying over finished code once instead of every change twice.
+
+Until then, no class that only Cleanroom has is used without need. As of P2A-1 there is none. Known work: a second build setup, Java 8 instead of 25 (three places in the code so far), and whatever the tests on Forge show.
 
 ## Manual tests
 

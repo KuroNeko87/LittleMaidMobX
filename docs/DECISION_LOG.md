@@ -4,7 +4,7 @@
 |---|---|---|---|
 | D-P0-01 | 2026-12-31 | Mod ID `lmreengaged`, saved names and public classes stay. Shown name LittleMaidMobX | Approved |
 | D-P0-02 | 2026-12-31 | Best implementation per subsystem | Approved, checked per subsystem |
-| D-P0-03 | 2026-12-31 | Cleanroom and Java 25 only | Approved |
+| D-P0-03 | 2026-12-31 | Cleanroom and Java 25 only | Approved. Extended by D-P2-05 |
 | D-P0-04 | 2026-12-31 | Next version 8.2.0 | Provisional. No conflict found |
 | D-P0-05 | 2026-12-31 | Develop on Cleanroom 0.7.21. Lowest supported version decided by tests | Approved |
 | D-P0-06 | 2026-12-31 | One JAR. No unlicensed code. Ask firis-games about LMLibrary | Approved. Letter ready |
@@ -25,6 +25,7 @@
 | D-P2-02 | 2026-12-31 | Public repository: `KuroNeko87/LittleMaidMobX`. Each push needs approval | Recorded |
 | D-P2-03 | 2026-12-31 | Commits may be pushed to `main` after the privacy audit. Tags, releases and rewriting history still need approval each time | Approved |
 | D-P2-04 | 2026-12-31 | P2A-1 starts | Approved, done |
+| D-P2-05 | 2026-12-31 | After the Cleanroom version is finished, all changes also come to regular Forge 1.12.2 (P10) | Approved. When to start is decided after P9 |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
 
 ## Open
