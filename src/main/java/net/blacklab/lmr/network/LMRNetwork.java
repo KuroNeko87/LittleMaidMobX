@@ -1,13 +1,11 @@
 package net.blacklab.lmr.network;
 
-import static net.blacklab.lmr.util.Statics.*;
-
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.util.IFF;
-import net.blacklab.lmr.util.SwingStatus;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.blacklab.lmr.util.helper.NetworkHelper;
 import net.minecraft.entity.Entity;
@@ -20,247 +18,219 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
-public class LMRNetwork
-{
-	//このMOD用のSimpleNetworkWrapperを生成。チャンネルの文字列は固有であれば何でも良い。MODIDの利用を推奨。
+/**
+ * Messages between the player's game and the server.
+ * <p>
+ * The server trusts nothing it receives. Every message about a maid passes {@link EntityLittleMaid#mayBeChangedBy}
+ * first, and a message that makes no sense is ignored.
+ */
+public class LMRNetwork {
+
+	private static final int CHANNEL = 2;
+	private static final int MAX_MODEL_NAME = 256;
+
 	private static SimpleNetworkWrapper INSTANCE;
 
-	public static void init(String ch)
-	{
+	public static void init(String ch) {
 		INSTANCE = NetworkRegistry.INSTANCE.newSimpleChannel(ch);
 
 		INSTANCE.registerMessage(LMRMessageHandler.class, LMRMessage.class, 0, Side.SERVER);
 		INSTANCE.registerMessage(LMRMessageHandler.class, LMRMessage.class, 0, Side.CLIENT);
 	}
 
-	private static void sendPacketToServer(int ch, byte[] data)
-	{
-		INSTANCE.sendToServer(new LMRMessage(ch, data));
+	// ------------------------------------------------------------------ sending
+
+	private static LMRMessage message(EnumPacketMode mode, byte[] contents) {
+		byte[] data = new byte[contents.length + 1];
+		data[0] = mode.modeByte;
+		System.arraycopy(contents, 0, data, 1, contents.length);
+		return new LMRMessage(CHANNEL, data);
 	}
 
-	private static void sendPacketToPlayer(int ch, EntityPlayer player, byte[] data)
-	{
-		if(player instanceof EntityPlayerMP)
-		{
-			INSTANCE.sendTo(new LMRMessage(ch, data), (EntityPlayerMP)player);
+	private static byte[] withId(EntityLittleMaid maid, byte[] contents) {
+		byte[] data = new byte[contents.length + 4];
+		NetworkHelper.setIntToPacket(data, 0, maid.getEntityId());
+		System.arraycopy(contents, 0, data, 4, contents.length);
+		return data;
+	}
+
+	public static void sendToServer(EnumPacketMode mode, byte[] contents) {
+		INSTANCE.sendToServer(message(mode, contents));
+	}
+
+	public static void sendToServerWithEntityID(EnumPacketMode mode, EntityLittleMaid maid, byte[] contents) {
+		sendToServer(mode, withId(maid, contents));
+	}
+
+	public static void sendToClient(EnumPacketMode mode, EntityPlayer player, byte[] contents) {
+		// A fake player of another mod has no connection.
+		if (player instanceof EntityPlayerMP && ((EntityPlayerMP) player).connection != null) {
+			INSTANCE.sendTo(message(mode, contents), (EntityPlayerMP) player);
 		}
 	}
 
-	private static void sendPacketToAllPlayer(int ch, byte[] data)
-	{
-		INSTANCE.sendToAll(new LMRMessage(ch, data));
+	public static void sendToClientWithEntityID(EnumPacketMode mode, EntityPlayer player, EntityLittleMaid maid, byte[] contents) {
+		sendToClient(mode, player, withId(maid, contents));
 	}
 
-	/**
-		 * 渡されたデータの先頭に自分のEntityIDを付与して特定ののクライアントへ送信
-		 *
-		public static void sendToEClient(EntityPlayer player, LMM_EntityLittleMaid pEntity, byte[] pData) {
-			MMM_Helper.setInt(pData, 1, pEntity.getEntityId());
-			W_Network.sendPacketToPlayer(player, pData);
-	//		ModLoader.serverSendPacket(pHandler, new Packet250CustomPayload("LMM|Upd", pData));
+	/** To every player who can see her. */
+	public static void sendToTracking(EnumPacketMode mode, EntityLittleMaid maid, byte[] contents) {
+		INSTANCE.sendToAllTracking(message(mode, withId(maid, contents)), maid);
+	}
+
+	/** What a player must know to draw her: her models and the visible layers of her armour. Colour is sent by the game. */
+	public static void sendLook(EntityLittleMaid maid, EntityPlayer player) {
+		sendToClientWithEntityID(EnumPacketMode.SYNC_MODEL, player, maid, modelContents(0, maid.getModelNameMain()));
+		sendToClientWithEntityID(EnumPacketMode.SYNC_MODEL, player, maid, modelContents(1, maid.getModelNameArmor()));
+		sendToClientWithEntityID(EnumPacketMode.SYNC_ARMORFLAG, player, maid, new byte[] {(byte) maid.getMaidArmorVisible()});
+	}
+
+	public static byte[] modelContents(int part, String name) {
+		return withFirstByte(part, name);
+	}
+
+	/** One byte, then a text. */
+	public static byte[] withFirstByte(int first, String text) {
+		byte[] name = text.getBytes(StandardCharsets.UTF_8);
+		byte[] contents = new byte[name.length + 1];
+		contents[0] = (byte) first;
+		System.arraycopy(name, 0, contents, 1, name.length);
+		return contents;
+	}
+
+	private static String text(byte[] contents, int from) {
+		return new String(contents, from, contents.length - from, StandardCharsets.UTF_8);
+	}
+
+	// ------------------------------------------------------------------ receiving
+
+	public static EntityLittleMaid getLittleMaid(byte[] data, int index, World world) {
+		Entity entity = world == null ? null : world.getEntityByID(NetworkHelper.getIntFromPacket(data, index));
+		return entity instanceof EntityLittleMaid ? (EntityLittleMaid) entity : null;
+	}
+
+	/** On the server's game thread. */
+	static void onServerCustomPayload(EntityPlayer sender, LMRMessage message) {
+		EnumPacketMode mode = EnumPacketMode.getEnumPacketMode(message.data[0]);
+		if (mode == null || !mode.toServer) {
+			return;
 		}
-		*/
-
-	private static void sendToClient(EntityPlayer player, byte[] pData) {
-		sendPacketToPlayer(2, player, pData);
-//		ModLoader.serverSendPacket(pHandler, new Packet250CustomPayload("LMM|Upd", pData));
-	}
-
-	public static void sendToClient(EnumPacketMode pMode, EntityPlayer player, byte[] contents) {
-		byte dst[] = new byte[contents.length+1];
-		dst[0] = pMode.modeByte;
-		System.arraycopy(contents, 0, dst, 1, contents.length);
-		sendPacketToPlayer(2, player, dst);
-	}
-
-	public static void sendToAllClient(EnumPacketMode pMode, byte[] contents) {
-		byte[] dst = new byte[contents.length + 1];
-		dst[0] = pMode.modeByte;
-		System.arraycopy(contents, 0, dst, 1, contents.length);
-		sendPacketToAllPlayer(2, dst);
-	}
-
-	/**
-	 * 渡されたデータの先頭に自分のEntityIDを付与して全てのクライアントへ送信
-	 */
-	public static void sendToAllClientWithEntityID(EnumPacketMode pMode, EntityLittleMaid pMaid, byte[] contents) {
-		byte[] dst = new byte[contents.length + 4];
-		System.arraycopy(contents, 0, dst, 4, contents.length);
-		NetworkHelper.setIntToPacket(dst, 0, pMaid.getEntityId());
-		sendToAllClient(pMode, dst);
-	}
-
-	private static void sendToServer(byte[] pData) {
-		sendPacketToServer(2, pData);
-//		ModLoader.clientSendPacket(new Packet250CustomPayload("LMM|Upd", pData));
-		LittleMaidReengaged.Debug(String.format("LMM|Upd:%2x:NOEntity", pData[0]));
-	}
-
-	public static void sendToServer(EnumPacketMode pMode, byte[] contents) {
-		byte[] dst = new byte[contents.length + 1];
-		dst[0] = pMode.modeByte;
-		System.arraycopy(contents, 0, dst, 1, contents.length);
-		sendToServer(dst);
-	}
-
-	public static void sendToServerWithEntityID(EnumPacketMode pMode, EntityLittleMaid pMaid, byte[] contents) {
-		byte[] dst = new byte[contents.length + 4];
-		System.arraycopy(contents, 0, dst, 4, contents.length);
-		NetworkHelper.setIntToPacket(dst, 0, pMaid.getEntityId());
-		sendToServer(pMode, dst);
-	}
-
-	/**
-	 * サーバーへIFFのセーブをリクエスト
-	 */
-	public static void requestSavingIFF() {
-		sendToServer(new byte[] {LMN_Server_SaveIFF});
-	}
-
-	/**
-	 * littleMaidのEntityを返す。
-	 */
-	public static EntityLittleMaid getLittleMaid(byte[] pData, int pIndex, World pWorld)
-	{
-		Entity lentity = LMRNetwork.getEntityFromPacket(pData, pIndex, pWorld);
-		if (lentity instanceof EntityLittleMaid)
-		{
-			return (EntityLittleMaid)lentity;
-		}
-		return null;
-	}
-
-	public static void onServerCustomPayload(EntityPlayer sender, LMRMessage pPayload) {
-		// Turn true if the packet is sent from server
-		EnumPacketMode lmode = EnumPacketMode.getEnumPacketMode(pPayload.data[0]);
-		if (lmode == null) return;
-		LittleMaidReengaged.Debug("MODE: %s", lmode.toString());
-		EntityLittleMaid lemaid = null;
-		if (lmode.withEntity) {
-			lemaid = getLittleMaid(pPayload.data, 1, sender.world);
-			if (lemaid == null) return;
-			syncPayLoad(lmode, lemaid, Arrays.copyOfRange(pPayload.data, 5, pPayload.data.length));
-		}
-		serverPayLoad(lmode, sender, lemaid, Arrays.copyOfRange(pPayload.data, lmode.withEntity?5:1, pPayload.data.length));
-	}
-
-	private static void serverPayLoad(EnumPacketMode pMode, EntityPlayer sender, EntityLittleMaid lemaid, byte[] contents) {
-		int lindex;
-		int lval;
-		String lname;
-
-		switch (pMode) {
-		case SERVER_UPDATE_SLOTS :
-			// 初回更新とか
-			// インベントリの更新
-			lemaid.maidInventory.clearChanged();
-			for (SwingStatus lswing : lemaid.mstatSwingStatus) {
-				lswing.lastIndex = -1;
-			}
-			break;
-
-		case SERVER_DECREMENT_DYE :
-			// カラー番号をクライアントから受け取る
-			// インベントリから染料を減らす。
-			int lcolor2 = contents[0];
-			// Synchronizing
-			lemaid.setColor(lcolor2);
-			if (!sender.capabilities.isCreativeMode) {
-				for (int li = 0; li < sender.inventory.mainInventory.size(); li++) {
-					ItemStack lis = sender.inventory.mainInventory.get(li);
-					if (!lis.isEmpty() && lis.getItem() == Items.DYE) {
-						if (lis.getItemDamage() == (15 - lcolor2)) {
-							CommonHelper.decPlayerInventory(sender, li, 1);
-						}
-					}
+		try {
+			if (mode.withEntity) {
+				EntityLittleMaid maid = getLittleMaid(message.data, 1, sender.world);
+				if (maid != null && maid.mayBeChangedBy(sender)) {
+					changeMaid(mode, sender, maid, Arrays.copyOfRange(message.data, 5, message.data.length));
+				} else {
+					LittleMaidReengaged.Debug("%s from %s was refused", mode, sender.getName());
 				}
+			} else {
+				changeOwnList(mode, sender, Arrays.copyOfRange(message.data, 1, message.data.length));
 			}
-			break;
-
-		case SERVER_CHANGE_IFF :
-			// IFFの設定値を受信
-			lval = contents[0];
-			lindex = NetworkHelper.getIntFromPacket(contents, 1);
-			lname = NetworkHelper.getStrFromPacket(contents, 5);
-			LittleMaidReengaged.Debug("setIFF-SV user:%s %s(%d)=%d", CommonHelper.getPlayerUUID(sender), lname, lindex, lval);
-			IFF.setIFFValue(CommonHelper.getPlayerUUID(sender), lname, lval);
-			sendIFFValue(sender, lval, lindex);
-			IFF.saveIFF(CommonHelper.getPlayerUUID(sender));
-			break;
-		case SERVER_REQUEST_IFF :
-			// IFFGUI open
-			lindex = NetworkHelper.getIntFromPacket(contents, 0);
-			lname = NetworkHelper.getStrFromPacket(contents, 4);
-			lval = IFF.getIFF(CommonHelper.getPlayerUUID(sender), lname, sender.world);
-			LittleMaidReengaged.Debug("getIFF-SV user:%s %s(%d)=%d", CommonHelper.getPlayerUUID(sender), lname, lindex, lval);
-			sendIFFValue(sender, lval, lindex);
-			break;
-		case SERVER_SAVE_IFF :
-			// IFFファイルの保存
-			IFF.saveIFF(CommonHelper.getPlayerUUID(sender));
-//			if (!sender.world.isRemote) {
-//				IFF.saveIFF("");
-//			}
-			break;
-		case SERVER_REQUEST_BOOST :
-			lemaid.requestExpBoost();
-			break;
-		case SERVER_CHAMGE_FREEDOM :
-			lemaid.setFreedom(contents[0]==1);
-			break;
-		case SERVER_REQUEST_MODEL :
-			lemaid.syncModelNames();
-			lemaid.syncMaidArmorVisible();
-			break;
-		default:
-			break;
+		} catch (IndexOutOfBoundsException e) {
+			LittleMaidReengaged.Debug("%s from %s is too short", mode, sender.getName());
 		}
 	}
 
-	protected static void syncPayLoad(EnumPacketMode pMode, EntityLittleMaid pMaid, byte[] contents) {
-		switch (pMode) {
+	private static void changeMaid(EnumPacketMode mode, EntityPlayer owner, EntityLittleMaid maid, byte[] contents) {
+		switch (mode) {
+		case SYNC_MODEL:
+			String name = text(contents, 1);
+			if (name.isEmpty() || name.length() > MAX_MODEL_NAME || name.chars().anyMatch(Character::isISOControl)) {
+				return;
+			}
+			if (contents[0] == 0) {
+				maid.setTextureNameMain(name);
+			} else if (contents[0] == 1) {
+				maid.setTextureNameArmor(name);
+			}
+			break;
 		case SYNC_ARMORFLAG:
-			pMaid.setMaidArmorVisible(contents[0]);
+			maid.setMaidArmorVisible(contents[0]);
+			sendToTracking(EnumPacketMode.SYNC_ARMORFLAG, maid, new byte[] {(byte) maid.getMaidArmorVisible()});
 			break;
 		case SYNC_EXPBOOST:
-			pMaid.setExpBooster(NetworkHelper.getIntFromPacket(contents, 0));
+			maid.setExpBooster(NetworkHelper.getIntFromPacket(contents, 0));
+			// The server may have allowed less.
+			maid.sendExpBoost(owner);
 			break;
-		case SYNC_MODEL :
-			LittleMaidReengaged.Debug("CLIENT=%5s, INDEX:%d, name=%s", pMaid.world.isRemote, contents[0], NetworkHelper.getStrFromPacket(contents, 1));
-			if (contents[0] == 0) {
-				// main
-				pMaid.setTextureNameMain(NetworkHelper.getStrFromPacket(contents, 1));
-			} else {
-				// armor
-				pMaid.setTextureNameArmor(NetworkHelper.getStrFromPacket(contents, 1));
-			}
+		case SERVER_DECREMENT_DYE:
+			dye(owner, maid, contents[0]);
+			break;
+		case SERVER_CHAMGE_FREEDOM:
+			maid.setFreedom(contents[0] == 1);
 			break;
 		default:
 			break;
 		}
 	}
 
-	/**
-	 * クライアントへIFFの設定値を通知する。
-	 * @param pNetHandler
-	 * @param pValue
-	 * @param pIndex
-	 */
-	protected static void sendIFFValue(EntityPlayer player, int pValue, int pIndex) {
-		byte ldata[] = new byte[] {
-				LMN_Client_SetIFFValue,
-				0,
-				0, 0, 0, 0
-		};
-		ldata[1] = (byte)pValue;
-		NetworkHelper.setIntToPacket(ldata, 2, pIndex);
-		sendToClient(player, ldata);
+	/** One dye for one change of colour. No dye, no change. Creative mode is free. */
+	private static void dye(EntityPlayer owner, EntityLittleMaid maid, int color) {
+		if (color < 0 || color > 15 || color == maid.getColor()) {
+			return;
+		}
+		if (!owner.capabilities.isCreativeMode) {
+			ItemStack dye = findDye(owner, 15 - color);
+			if (dye.isEmpty()) {
+				return;
+			}
+			dye.shrink(1);
+		}
+		maid.setColor(color);
 	}
 
-	/**
-	 * Entityを返す。
-	 */
-	public static Entity getEntityFromPacket(byte[] pData, int pIndex, World pWorld) {
-		return pWorld.getEntityByID(NetworkHelper.getIntFromPacket(pData, pIndex));
+	private static ItemStack findDye(EntityPlayer owner, int damage) {
+		for (int slot = 0; slot < owner.inventory.getSizeInventory(); slot++) {
+			ItemStack stack = owner.inventory.getStackInSlot(slot);
+			if (stack.getItem() == Items.DYE && stack.getItemDamage() == damage) {
+				return stack;
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+
+	/** The friend/foe list of the sender. There is no way to name another player's list. */
+	private static void changeOwnList(EnumPacketMode mode, EntityPlayer sender, byte[] contents) {
+		switch (mode) {
+		case SERVER_CHANGE_IFF:
+			String changed = text(contents, 1);
+			if (contents[0] >= IFF.iff_Enemy && contents[0] <= IFF.iff_Friendry && IFF.isKnownName(changed)) {
+				IFF.setIFFValue(CommonHelper.getPlayerUUID(sender), changed, contents[0]);
+			}
+			break;
+		case SERVER_REQUEST_IFF:
+			String asked = text(contents, 0);
+			if (IFF.isKnownName(asked)) {
+				int value = IFF.getIFF(CommonHelper.getPlayerUUID(sender), asked, sender.world);
+				sendToClient(EnumPacketMode.CLIENT_RESPOND_IFF, sender, withFirstByte(value, asked));
+			}
+			break;
+		case SERVER_SAVE_IFF:
+			IFF.saveIFF(CommonHelper.getPlayerUUID(sender));
+			break;
+		default:
+			break;
+		}
+	}
+
+	/** On the client's game thread. */
+	public static void onClientSync(EnumPacketMode mode, EntityLittleMaid maid, byte[] contents) {
+		switch (mode) {
+		case SYNC_MODEL:
+			if (contents[0] == 0) {
+				maid.setTextureNameMain(text(contents, 1));
+			} else {
+				maid.setTextureNameArmor(text(contents, 1));
+			}
+			break;
+		case SYNC_ARMORFLAG:
+			maid.setMaidArmorVisible(contents[0]);
+			break;
+		case SYNC_EXPBOOST:
+			maid.setExpBooster(NetworkHelper.getIntFromPacket(contents, 0));
+			break;
+		default:
+			break;
+		}
 	}
 }

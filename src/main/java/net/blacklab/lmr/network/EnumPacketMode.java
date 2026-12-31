@@ -1,52 +1,47 @@
 package net.blacklab.lmr.network;
 
+/** Every message of the mod. The server ignores a message that is not meant for it, and the client likewise. */
 public enum EnumPacketMode {
-	// Be sent to server
-	/*
-	 * 0x0*	:	Server-side general configures
-	 * 0x1*	:	Server-side maid operating
-	 * 0x2*	:	Client-side maid configures
-	 * 0x3*	:	Client-side maid GUI changes
-	 * 0x4*	:	Server-side operating without maid
-	 */
-	/** Notify server of changing IFF **/
-	SERVER_CHANGE_IFF		(0x00, false),
-	/** Request IFF values to server **/
-	SERVER_REQUEST_IFF		(0x01, false),
-	/** Ask server to save IFF **/
-	SERVER_SAVE_IFF			(0x02, false),
-	/** Respond to SERVER_REQUEST_IFF. Tell IFF values. **/
-	CLIENT_RESPOND_IFF		(0x03, false),
 
-	/** Request first updating of inventory to server. **/
-	SERVER_UPDATE_SLOTS		(0x10,  true),
-	/** Request ExpBoost value **/
-	SERVER_REQUEST_BOOST	(0x11,  true),
-	/** Notify onDeath to Client **/
-	CLIENT_ONDEATH			(0x12,  true),
+	/** The player changed one entry of his friend/foe list. Value, name. */
+	SERVER_CHANGE_IFF		(0x00, false,  true, false),
+	/** The player's screen asks for one entry of his friend/foe list. Name. */
+	SERVER_REQUEST_IFF		(0x01, false,  true, false),
+	/** The player closed his friend/foe list. */
+	SERVER_SAVE_IFF			(0x02, false,  true, false),
+	/** Answer to SERVER_REQUEST_IFF. Value, name. */
+	CLIENT_RESPOND_IFF		(0x03, false, false,  true),
 
-	/** Ask server to tell model name **/
-	SERVER_REQUEST_MODEL	(0x20,  true),
-	/** Make a maid swing arms **/
-	CLIENT_SWINGARM			(0x21,  true),
-	/** Make all clients play sound **/
-	CLIENT_PLAY_SOUND		(0x22,  true),
-	/** Synchronize model name **/
-	SYNC_MODEL				(0x23,  true),
-	SYNC_ARMORFLAG			(0x24,  true),
-	SYNC_EXPBOOST			(0x25,  true),
-	/** Notify server of using dye. Decrements dye powder. **/
-	SERVER_DECREMENT_DYE	(0x26,  true),
+	/** She died. */
+	CLIENT_ONDEATH			(0x12,  true, false,  true),
 
-	/** Change Freedom Mode from GUI **/
-	SERVER_CHAMGE_FREEDOM	(0x30,  true);
+	/** She swings an arm. Arm, sound, forced or not. */
+	CLIENT_SWINGARM			(0x21,  true, false,  true),
+	/** She says something. Sound, forced or not. */
+	CLIENT_PLAY_SOUND		(0x22,  true, false,  true),
+	/** Her model (0) or the model of her armour (1). Which, name. */
+	SYNC_MODEL				(0x23,  true,  true,  true),
+	/** Which layers of her armour are drawn. */
+	SYNC_ARMORFLAG			(0x24,  true,  true,  true),
+	/** Her experience boost. */
+	SYNC_EXPBOOST			(0x25,  true,  true,  true),
+	/** The owner wants to give her this colour and pays with a dye. */
+	SERVER_DECREMENT_DYE	(0x26,  true,  true, false),
 
-	public byte modeByte;
-	public boolean withEntity;
+	/** The owner sets her free or calls her back. */
+	SERVER_CHAMGE_FREEDOM	(0x30,  true,  true, false);
 
-	private EnumPacketMode(int pByte, boolean pBool) {
+	public final byte modeByte;
+	/** It is about one maid. If it goes to the server, only her owner may send it. */
+	public final boolean withEntity;
+	public final boolean toServer;
+	public final boolean toClient;
+
+	private EnumPacketMode(int pByte, boolean withEntity, boolean toServer, boolean toClient) {
 		modeByte = (byte) pByte;
-		withEntity = pBool;
+		this.withEntity = withEntity;
+		this.toServer = toServer;
+		this.toClient = toClient;
 	}
 
 	public static EnumPacketMode getEnumPacketMode(byte pByte) {

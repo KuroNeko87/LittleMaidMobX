@@ -8,6 +8,8 @@ import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.EntityLittleMaidAvatarMP;
 import net.blacklab.lmr.entity.IEntityLittleMaidAvatar;
 import net.blacklab.lmr.entity.mode.EntityMode_Basic;
+import net.blacklab.lmr.network.LMRNetwork;
+import net.blacklab.lmr.util.IFF;
 import net.blacklab.lmr.util.helper.ItemHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -15,6 +17,7 @@ import net.minecraft.entity.projectile.EntityArrow;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
@@ -104,6 +107,20 @@ public class EventHookLMRE
 			event.getOrb().setDead();
 			event.setCanceled(true);
 		}
+	}
+
+	/** She appears for a player: he learns how she looks. */
+	@SubscribeEvent
+	public void onStartTracking(PlayerEvent.StartTracking event) {
+		if (event.getTarget() instanceof EntityLittleMaid) {
+			LMRNetwork.sendLook((EntityLittleMaid) event.getTarget(), event.getEntityPlayer());
+		}
+	}
+
+	/** Reads his friend/foe list and registered items before his maids need them. */
+	@SubscribeEvent
+	public void onLogin(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent event) {
+		IFF.getUserIFF(event.player.getUniqueID());
 	}
 
 	@SubscribeEvent

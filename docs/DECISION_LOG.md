@@ -27,6 +27,8 @@
 | D-P2-04 | 2026-12-31 | P2A-1 starts | Approved, done |
 | D-P2-05 | 2026-12-31 | After the Cleanroom version is finished, all changes also come to regular Forge 1.12.2 (P10) | Approved. When to start is decided after P9 |
 | D-P2-06 | 2026-12-31 | Wording of the disclosure line in the README | Approved, done |
+| D-P2-07 | 2026-12-31 | P2A-2 starts | Approved, done |
+| D-P2-08 | 2026-12-31 | Every change is documented with its reason, in `CHANGES.md` | Approved |
 | D-P1-06 | 2026-12-31 | The ReBirth change list is included with the original titles, unchanged | Approved, done |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
 
@@ -42,3 +44,5 @@
 | D-AI-03 | Should a cook earn the furnace experience she misses today (LMMX-045)? | Yes, in both presets: it was intended |
 | D-AI-01 | Fighting: protect herself, then you, then others; share targets | Enhanced only |
 | D-AI-02 | Swords, shears and bows of maids whose owner is in creative mode never wear out | Keep |
+| D-MP-01 | May strangers put a lead on somebody else's maid? They can today, as with a tamed wolf | No: a thief can walk away with her |
+| D-ADD-01 | Which ideas from the two addons are taken? | See `upstream/ADDON_COMPARISON.md`, last column |

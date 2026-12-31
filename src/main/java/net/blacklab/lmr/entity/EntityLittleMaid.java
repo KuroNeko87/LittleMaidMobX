@@ -215,6 +215,8 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	private int timesInventoryChanged;
 	/** Null until she is in the world, see {@link #prepareAvatar}. */
 	public EntityPlayer maidAvatar;
+	/** Eight blocks, as for a chest. */
+	private static final double MAX_REACH_SQ = 64D;
 	private int nextAvatarTry;
 	private int savedAvatarExperience;
 
@@ -298,6 +300,8 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 	// 実験用
 	private int firstload = 100;
+	/** Server: the players who see her must be told. Players who come later are told when she appears for them. */
+	private boolean lookChanged;
 	public String statusMessage = "";
 
 	// AI
@@ -723,6 +727,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		return maidTiles;
 	}
 
+	public int getMaidArmorVisible() {
+		return maidArmorVisible;
+	}
+
 	public void setMaidArmorVisible(int i){
 		if(i<0) i=0;
 		if(i>15)i=15;
@@ -738,46 +746,38 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		return ((maidArmorVisible>>(3-index)) & 0x1) != 0;
 	}
 
+	/** From the owner's screen to the server. */
 	public void syncMaidArmorVisible() {
 		syncNet(EnumPacketMode.SYNC_ARMORFLAG, new byte[]{(byte) maidArmorVisible});
 	}
 
-	/**
-	 * Client用
-	 * 経験値ブースト値の取得
-	 */
-	public void requestExpBoost() {
-		syncNet(EnumPacketMode.SERVER_REQUEST_BOOST, new byte[]{});
+	private byte[] expBoostContents() {
+		byte[] contents = new byte[4];
+		NetworkHelper.setIntToPacket(contents, 0, getExpBooster());
+		return contents;
 	}
 
-	/**
-	 * 経験値ブーストの同期
-	 */
+	/** From the owner's screen to the server. */
 	public void syncExpBoost() {
-		byte b[] = new byte[] {
-				0, 0, 0, 0
-		};
-		NetworkHelper.setIntToPacket(b, 0, getExpBooster());
-		syncNet(EnumPacketMode.SYNC_EXPBOOST, b);
+		syncNet(EnumPacketMode.SYNC_EXPBOOST, expBoostContents());
+	}
+
+	/** Only the owner's screen shows it, so only he is told. */
+	public void sendExpBoost(EntityPlayer player) {
+		LMRNetwork.sendToClientWithEntityID(EnumPacketMode.SYNC_EXPBOOST, player, this, expBoostContents());
 	}
 
 	public void syncModelNames() {
-		byte main[] = new byte[getModelNameMain().length()+1];
-		main[0] = 0;
-		NetworkHelper.setStrToPacket(main, 1, getModelNameMain());
-		syncNet(EnumPacketMode.SYNC_MODEL, main);
-
-		byte armor[] = new byte[getModelNameArmor().length()+1];
-		armor[0] = 1;
-		NetworkHelper.setStrToPacket(armor, 1, getModelNameArmor());
-		syncNet(EnumPacketMode.SYNC_MODEL, armor);
+		syncNet(EnumPacketMode.SYNC_MODEL, LMRNetwork.modelContents(0, getModelNameMain()));
+		syncNet(EnumPacketMode.SYNC_MODEL, LMRNetwork.modelContents(1, getModelNameArmor()));
 	}
 
+	/** On the client to the server, on the server to everyone who can see her. */
 	public void syncNet(EnumPacketMode pMode, byte[] contents) {
 		if (world.isRemote){
 			LMRNetwork.sendToServerWithEntityID(pMode, this, contents);
 		}else{
-			LMRNetwork.sendToAllClientWithEntityID(pMode, this, contents);
+			LMRNetwork.sendToTracking(pMode, this, contents);
 		}
 	}
 
@@ -2277,7 +2277,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 //			lupd |= updateTexturePack();
 			updateTexturePack();
 			if (lupd) {
-				setTextureNames();
+				refreshModels();
 			}
 			setMaidMode(dataManager.get(EntityLittleMaid.dataWatch_Mode));
 			setDominantArm(dataManager.get(EntityLittleMaid.dataWatch_DominamtArm));
@@ -2300,18 +2300,13 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				}
 			}
 
-			// Entity初回生成時のインベントリ更新用
-			// ClientサイドにおいてthePlayerが取得できるまでに時間がかかる？ので待機
-			// サーバーの方が先に起動するのでクライアント側が更新を受け取れない
-			if (firstload > 0) {
-				if (LittleMaidReengaged.proxy.getClientPlayer() != null) {
-					syncNet(EnumPacketMode.SERVER_REQUEST_MODEL, new byte[]{});
-					firstload = 0;
-				}
-			}
 		} else {
 			boolean lf;
 			// サーバー側
+			if (lookChanged) {
+				lookChanged = false;
+				syncModelNames();
+			}
 			updateRemainsContract();
 			// Five seconds for the place, a minute for the complete copy. Not all maids in the same tick.
 			int registryTick = ticksExisted + getEntityId();
@@ -2863,15 +2858,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	 * メイドインベントリを開く
 	 * @param pEntityPlayer
 	 */
+	/** The number of the maid travels with the request, so that the right one opens even if several players click at once. */
 	public void displayGUIMaidInventory(EntityPlayer pEntityPlayer) {
 		if (!world.isRemote) {
-			GuiHandler.maidServer = this;
-			pEntityPlayer.openGui(LittleMaidReengaged.instance, GuiHandler.GUI_ID_INVVENTORY, world,
-					(int)posX, (int)posY, (int)posZ);
-		}
-		else
-		{
-			GuiHandler.maidClient = this;
+			pEntityPlayer.openGui(LittleMaidReengaged.instance, GuiHandler.GUI_ID_INVVENTORY, world, getEntityId(), 0, 0);
 		}
 	}
 
@@ -3081,9 +3071,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 									par1EntityPlayer.openGui(LittleMaidReengaged.instance,
 											GuiHandler.GUI_ID_IFF,
 											world,
-											(int)posX,
-											(int)posY,
-											(int)posZ);
+											getEntityId(), 0, 0);
 //								}
 								return true;
 							}/*
@@ -3139,8 +3127,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 					getNavigator().clearPath();
 					isJumping = false;
 					if(!world.isRemote){
-						syncMaidArmorVisible();
-						syncExpBoost();
+						sendExpBoost(par1EntityPlayer);
 					}
 					displayGUIMaidInventory(par1EntityPlayer);
 					return true;
@@ -3289,47 +3276,53 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		return OwnableEntityHelper.getOwner(this);
 	}
 
+	/**
+	 * Whom she obeys. In a world for one player that is always this player, as in the original: his ID can change, for
+	 * example with his account. As soon as others can join, only the owner counts.
+	 */
+	private UUID getObeyedUUID() {
+		if (LittleMaidReengaged.proxy.isSinglePlayer() && !LittleMaidReengaged.cfg_checkOwnerName) {
+			EntityPlayer clientPlayer = LittleMaidReengaged.proxy.getClientPlayer();
+			if (clientPlayer != null) {
+				return CommonHelper.getPlayerUUID(clientPlayer);
+			}
+		}
+		return getMaidMasterUUID();
+	}
+
+	/** Her owner, if he is in the same world. */
 	public EntityPlayer getMaidMasterEntity() {
 		// 主を獲得
-		if (isContract()) {
-			EntityPlayer entityplayer = mstatMasterEntity;
-			if (mstatMasterEntity == null || mstatMasterEntity.isDead) {
-				UUID lname;
-				// サーバー側ならちゃんとオーナ判定する
-
-				// Minecraftクラスのプレイヤーを取得していたが、サーバには存在しないためプロキシをかませる。サーバならNULL固定
-				EntityPlayer clientPlayer = LittleMaidReengaged.proxy.getClientPlayer();
-
-				if (!LittleMaidReengaged.proxy.isSinglePlayer()
-						|| LittleMaidReengaged.cfg_checkOwnerName
-						|| clientPlayer == null) {
-					lname = getMaidMasterUUID();
-				} else {
-					lname = CommonHelper.getPlayerUUID(clientPlayer);
-				}
-				entityplayer = world.getPlayerEntityByUUID(lname);
-				// とりあえず主の名前を入れてみる
-				// TODO:再設定は不可になったので経過観察
-//				maidAvatar.username = lname;
-
-				if (entityplayer != null && maidAvatar != null) {
-					maidAvatar.capabilities.isCreativeMode = entityplayer.capabilities.isCreativeMode;
-				}
-
-			}
-			return entityplayer;
+		if (!isContract()) {
+			return null;
 		}
-		return null;
+		UUID obeyed = getObeyedUUID();
+		EntityPlayer known = mstatMasterEntity;
+		if (known != null && !known.isDead && known.world == world && known.getUniqueID().equals(obeyed)) {
+			return known;
+		}
+		EntityPlayer player = world.getPlayerEntityByUUID(obeyed);
+		if (player != null && maidAvatar != null) {
+			maidAvatar.capabilities.isCreativeMode = player.capabilities.isCreativeMode;
+		}
+		return player;
 	}
 
 	public boolean isMaidContractOwner(UUID pname) {
-		return pname.equals(CommonHelper.getPlayerUUID(mstatMasterEntity));
+		return isContract() && getObeyedUUID().equals(pname);
 	}
 
 	public boolean isMaidContractOwner(EntityPlayer pentity) {
-		return pentity == getMaidMasterEntity();
+		return pentity != null && isMaidContractOwner(pentity.getUniqueID());
+	}
 
-//		return pentity == mstatMasterEntity;
+	/**
+	 * The one check for everything a player's game asks the server to change, and for her inventory: owner, same world,
+	 * near. She may be dying: then she needs sugar from him.
+	 */
+	public boolean mayBeChangedBy(EntityPlayer player) {
+		return isMaidContractOwner(player) && !isDead && player.isEntityAlive()
+				&& player.world == world && player.getDistanceSq(this) <= MAX_REACH_SQ;
 	}
 
 	// メイドの待機設定
@@ -3647,9 +3640,12 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				detachHome();
 			}
 			setMaidFlags(maidFreedom, dataWatch_Flags_Freedom);
-		} else {
-			syncNet(EnumPacketMode.SERVER_CHAMGE_FREEDOM, new byte[]{(byte) (pFlag?1:0)});
 		}
+	}
+
+	/** From the owner's screen. The server decides. */
+	public void requestFreedom(boolean freedom) {
+		syncNet(EnumPacketMode.SERVER_CHAMGE_FREEDOM, new byte[]{(byte) (freedom ? 1 : 0)});
 	}
 
 	@Override
@@ -3948,19 +3944,26 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	 * Client用
 	 */
 	public void setTextureNames() {
+		// This may draw another model, if hers is missing or has not her colour. The name she was given stays.
 		textureData.setTextureNames();
-		if (world.isRemote) {
-			textureNameMain = textureData.getTextureName(0);
-			textureNameArmor = textureData.getTextureName(1);
-		}
 	}
 
 	public void setNextTexturePackege(int pTargetTexture) {
 		textureData.setNextTexturePackege(pTargetTexture);
+		rememberChosenModel(pTargetTexture);
 	}
 
 	public void setPrevTexturePackege(int pTargetTexture) {
 		textureData.setPrevTexturePackege(pTargetTexture);
+		rememberChosenModel(pTargetTexture);
+	}
+
+	private void rememberChosenModel(int part) {
+		if (part == 0) {
+			textureNameMain = textureData.getTextureName(0);
+		}
+		// A new model brings its own armour.
+		textureNameArmor = textureData.getTextureName(1);
 	}
 
 
@@ -3989,6 +3992,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	}
 
 	protected void refreshModels() {
+		lookChanged = true;
 		String defName = ModelManager.instance.getRandomTextureString(rand);
 		TextureBoxBase mainModel  = modelBoxAutoSelect(textureNameMain);
 		if (mainModel == null) {

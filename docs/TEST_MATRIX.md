@@ -50,14 +50,21 @@ After each: number of maids by ID, every slot with full item data, job, owner, c
 
 ## Multiplayer
 
-| ID | Test | Issue |
-|---|---|---|
-| NET-001 | Every handler runs on the game thread | LMMX-010 |
-| NET-002 | Every action from a stranger, from far away, from another dimension, for a dead or missing maid: refused | LMMX-018 |
-| NET-003 | One dye used per colouring, refused without dye | LMMX-019 |
-| NET-004 | Second player on LAN hires and commands his maid | LMMX-020 |
-| NET-005 | Damaged and oversized messages | LMMX-010 |
-| NET-006 | Two screens open on the same maid | - |
+NET tests use a dedicated server with two real game clients, or a local network game. "Original" was run with only the reading of messages repaired, because without that nothing arrives at all (LMMX-047).
+
+| ID | Test | Issue | Original |
+|---|---|---|---|
+| NET-001 | Server's game thread asleep while a message arrives | LMMX-010 | **Now passes**, game. The original was only read: its test player had been disconnected by NET-005 |
+| NET-002 | Every action from a stranger and from 50 blocks away | LMMX-018 | All accepted. **Now passes**, game |
+| NET-003 | One dye used per colouring, refused without dye | LMMX-019 | Three used, not refused. **Now passes**, game |
+| NET-004 | A guest in a local network game hires, pays and opens her screen; the host cannot | LMMX-020 | Player reports. Could not be run, see PROJECT_STATUS. **Now passes**, game |
+| NET-005 | Damaged, unknown, very long messages, unknown maid, any text for a list | LMMX-053 | Disconnected, text stored. **Now passes**, unit and game |
+| NET-006 | Two maids clicked in one moment, two owners at once, somebody else's maid | - | **Now passes**, game |
+| NET-007 | The owner's clicks on a dedicated server | LMMX-047 | Nothing happens. **Now passes**, unit and game |
+| NET-008 | Friend/foe value: change, save, open the screen again, restart | LMMX-048, 049 | Wrong value shown, lost. **Now passes**, game |
+| NET-009 | Item registered by one player | LMMX-050 | Counts for all. **Now passes**, unit |
+| NET-010 | Maid on strike taken over with a cake | LMMX-051 | Former owner gets her back. **Now passes**, game |
+| NET-011 | New look seen by others, at once and after coming back | LMMX-052 | Not seen. **Now passes**, game |
 
 ## Behaviour
 

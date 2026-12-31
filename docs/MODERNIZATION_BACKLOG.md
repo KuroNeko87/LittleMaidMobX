@@ -15,3 +15,9 @@ Nothing here is promised. Each needs a decision first.
 | BL-09 | ModchuLib packs | Two more packs | Large | Licence check |
 | BL-10 | Resource packs that change maid textures | Asked for by pack makers | Small | MF-1 |
 | BL-11 | Newer drawing method for models | Speed with many maids | Large | Measurements |
+| BL-12 | Quartermaster: refills the player's hotbar from her inventory | Less clicking | Medium | Enhanced, protected slots |
+| BL-13 | Sorter: puts items into chests that already hold them | Tidy storage | Medium | Enhanced, D-ADD-01 |
+| BL-14 | Breeding animals | Ranches | Medium | Enhanced, limit for the number of animals |
+| BL-15 | Guarding a place, walking a route | Bases | Medium | GUI-3 |
+| BL-16 | A Totem of Undying in her inventory saves her | Fewer lost maids | Small | D-ADD-01 |
+| BL-17 | Blocking with a shield | Fights | Medium | Enhanced |

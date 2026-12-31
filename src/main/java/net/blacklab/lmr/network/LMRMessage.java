@@ -3,57 +3,39 @@ package net.blacklab.lmr.network;
 import io.netty.buffer.ByteBuf;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 
-public class LMRMessage implements IMessage
-{
-	/** チャネル番号 */
-	public byte   ch;
-	/** 実データ */
+/** The envelope of every message. The first byte of the data is an {@link EnumPacketMode}. */
+public class LMRMessage implements IMessage {
+
+	/** The longest real message is the name of a model. */
+	public static final int MAX_SIZE = 1024;
+
+	public byte ch;
+	/** Null if the message is empty or too long. Then it is ignored. */
 	public byte[] data;
 
-	public LMRMessage(){}
+	public LMRMessage() {}
 
-	/**
-	 * @param ch どこ宛かを示すチャネル番号。LMM宛か、MMMLib宛かを区別するために追加した
-	 * @param sendData 送信する実データ
-	 *  */
-	public LMRMessage(int ch, byte[] sendData)
-	{
-		this.ch		= (byte)ch;
-		this.data	= sendData;
+	public LMRMessage(int ch, byte[] sendData) {
+		this.ch = (byte) ch;
+		this.data = sendData;
 	}
 
-	/** IMessageのメソッド。ByteBufからデータを読み取る。
-	 * data[0] ... 通信パケットに勝手につくMOD側から見ればゴミ
-	 * data[1] ... チャネル番号
-	 * data[2] ... 以降が実データ
-	 * */
 	@Override
-	public void fromBytes(ByteBuf buf)
-	{
-		try{
-			int len = buf.array().length;
-			//System.out.println("DEBUG INFO=READABLE BUF:"+buf.readableBytes());
-
-			if(len > 2)
-			{
-				ByteBuf bbuf = buf.slice(0, buf.readableBytes());
-				this.data = new byte[bbuf.readableBytes()-1];
-				this.ch =  bbuf.getByte(0);
-				bbuf.getBytes(1, this.data);
-			}
-			else
-			{
-				this.data = new byte[]{0};
-			}
-		}catch(Exception e){
-			e.printStackTrace();
+	public void fromBytes(ByteBuf buf) {
+		int size = buf.readableBytes() - 1;
+		if (size < 1 || size > MAX_SIZE) {
+			buf.skipBytes(buf.readableBytes());
+			return;
 		}
+		// Not buf.array(): on a server the buffer usually has none.
+		ch = buf.readByte();
+		data = new byte[size];
+		buf.readBytes(data);
 	}
 
-	@Override//IMessageのメソッド。ByteBufにデータを書き込む。
-	public void toBytes(ByteBuf buf)
-	{
-		buf.writeByte(this.ch);
-		buf.writeBytes(this.data);
+	@Override
+	public void toBytes(ByteBuf buf) {
+		buf.writeByte(ch);
+		buf.writeBytes(data);
 	}
 }

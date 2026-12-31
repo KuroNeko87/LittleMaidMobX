@@ -29,7 +29,10 @@ public class TriggerSelect {
 		// 存在チェック、無かったら追加
 		if (!usersTrigger.containsKey(pUsername)) {
 			Map<Integer, List<Item>> lmap = new HashMap<Integer, List<Item>>();
-			lmap.putAll(defaultTrigger);
+			// Own lists. With shared ones, an item registered by one player would count for all.
+			for (Map.Entry<Integer, List<Item>> entry : defaultTrigger.entrySet()) {
+				lmap.put(entry.getKey(), new ArrayList<Item>(entry.getValue()));
+			}
 			usersTrigger.put(pUsername, lmap);
 		}
 
@@ -69,7 +72,7 @@ public class TriggerSelect {
 		String[] s = indexstr.split(",");
 		for (String t : s) {
 			Object o = Item.REGISTRY.getObject(new ResourceLocation(t));
-			if(o instanceof Item)
+			if(o instanceof Item && !indexlist.contains(o))
 			{
 				indexlist.add((Item)o);
 			}

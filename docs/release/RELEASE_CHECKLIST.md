@@ -14,3 +14,4 @@ Publication always needs the maintainer's approval.
 - [ ] CurseForge: reward settings checked against the non-commercial licence
 - [ ] Release notes explain why 8.2.0 follows Firis's 9.3.8
 - [ ] Guide for upgrading, with "back up first"
+- [ ] Every change is in CHANGES.md with its reason

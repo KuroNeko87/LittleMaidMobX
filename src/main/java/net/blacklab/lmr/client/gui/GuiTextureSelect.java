@@ -52,7 +52,10 @@ public class GuiTextureSelect extends GuiScreen {
 			selectPanel.setMode(true);
 			break;
 		case 200:
-			target.setColor(selectColor);
+			if (!toServer) {
+				// Otherwise the server decides, because it costs a dye.
+				target.setColor(selectColor);
+			}
 			if (selectPanel.texsel[0] > -1) {
 				target.setTextureNameMain(selectPanel.getSelectedBox(false).textureName);
 //				target.getTextureBox()[0] = selectPanel.getSelectedBox(false);

@@ -120,12 +120,8 @@ public class ContainerInventoryLittleMaid extends Container {
 	@Override
 	public boolean canInteractWith(EntityPlayer entityplayer) {
 		// 開けるかどうかの判定
-		EntityLittleMaid entitylittlemaid = littlemaidInventory.entityLittleMaid;
-		if(entitylittlemaid.isDead) {
-//		if(entitylittlemaid.isDead || entitylittlemaid.isOpenInventory()) {
-			return false;
-		}
-		return entityplayer.getDistanceSq(entitylittlemaid) <= 64D;
+		// Asked every tick: it closes when she gets another owner, dies or is too far away.
+		return littlemaidInventory.entityLittleMaid.mayBeChangedBy(entityplayer);
 	}
 
 	@Override

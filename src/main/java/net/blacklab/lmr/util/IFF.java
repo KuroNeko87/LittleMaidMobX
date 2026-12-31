@@ -29,6 +29,8 @@ import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.fml.common.registry.EntityEntry;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 /**
  * IFFを管理するためのクラス、ほぼマルチ用。
@@ -65,9 +67,36 @@ public class IFF {
 			Map<String, Integer> lmap = new HashMap<String, Integer>();
 			lmap.putAll(DefaultIFF);
 			UserIFF.put(pUsername, lmap);
+			if (FMLCommonHandler.instance().getMinecraftServerInstance() != null) {
+				// His saved list. In single-player nothing else reads it.
+				loadIFF(pUsername);
+			}
 		}
 		// 既にある
 		return UserIFF.get(pUsername);
+	}
+
+	private static final String[] SUFFIXES = {":Contract", ":Taim", ":Others"};
+
+	/** Without the part that says whose maid or animal it is. */
+	private static String baseName(String name) {
+		for (String suffix : SUFFIXES) {
+			if (name.endsWith(suffix)) {
+				return name.substring(0, name.length() - suffix.length());
+			}
+		}
+		return name;
+	}
+
+	/** Only names of real creatures belong in a list. It is saved as a text file. */
+	public static boolean isKnownName(String name) {
+		String base = baseName(name);
+		for (EntityEntry entry : ForgeRegistries.ENTITIES) {
+			if (base.equals(entry.getName())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public static void setIFFValue(UUID pUsername, String pName, int pValue) {
@@ -164,14 +193,15 @@ public class IFF {
 			lmap.put(entityname, lt);
 		} else {
 			// 未登録Entityの場合は登録動作
-			int li = entityname.indexOf(":");
-			String ls;
-			if (li > -1) {
-				ls = entityname.substring(0, li);
-			} else {
-				ls = entityname;
+			String ls = baseName(entityname);
+			Entity lentity = null;
+			for (EntityEntry entry : ForgeRegistries.ENTITIES) {
+				if (ls.equals(entry.getName())) {
+					lentity = entry.newInstance(world);
+					break;
+				}
 			}
-			Entity lentity = EntityList.createEntityByIDFromName(new ResourceLocation(entityname), world);
+			int li;
 			li = 0;
 			if (entityname.indexOf(":Contract") > -1) {
 				li = 1;
@@ -244,7 +274,11 @@ public class IFF {
 				if (lf.getName().startsWith("littleMaidMob_")&&lf.getName().endsWith(".iff")) {
 					String ls = lf.getName().substring(14, lf.getName().length() - 4);
 					LittleMaidReengaged.Debug(ls);
-					loadIFF(UUID.fromString(ls));
+					try {
+						getUserIFF(UUID.fromString(ls));
+					} catch (IllegalArgumentException e) {
+						LittleMaidReengaged.LOGGER.warn("{} belongs to no player and is not read", lf.getName());
+					}
 				}
 			}
 		} else {
@@ -288,11 +322,12 @@ public class IFF {
 						TriggerSelect.appendTriggerItem(pUsername, t[0].substring(13), t[1]);
 						continue;
 					}
-					int i = Integer.valueOf(t[1]);
-					if (i > 2) {
-						i = iff_Unknown;
+					try {
+						int i = Integer.parseInt(t[1].trim());
+						lmap.put(t[0], i < iff_Enemy || i > iff_Friendry ? iff_Unknown : i);
+					} catch (NumberFormatException e) {
+						LittleMaidReengaged.LOGGER.warn("{}: \"{}\" is ignored", lfile.getName(), s);
 					}
-					lmap.put(t[0], i);
 				}
 			}
 

@@ -676,7 +676,7 @@ public class GuiMaidInventory extends GuiContainer {
 			break;
 		case 311 :
 			frdmbutton.toggle=!frdmbutton.toggle;
-			entitylittlemaid.setFreedom(frdmbutton.toggle);
+			entitylittlemaid.requestFreedom(frdmbutton.toggle);
 			entitylittlemaid.handleStatusUpdate((byte) (frdmbutton.toggle?12:13));
 			break;
 		case 320:

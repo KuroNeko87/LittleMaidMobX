@@ -3,6 +3,7 @@ package net.blacklab.lmr.client.gui;
 
 import java.io.IOException;
 import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +16,6 @@ import net.blacklab.lmr.network.EnumPacketMode;
 import net.blacklab.lmr.network.LMRNetwork;
 import net.blacklab.lmr.util.IFF;
 import net.blacklab.lmr.util.helper.CommonHelper;
-import net.blacklab.lmr.util.helper.NetworkHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -68,14 +68,8 @@ public class GuiIFF extends GuiScreen {
 
 		// IFFをサーバーから取得
 		if (!Minecraft.getMinecraft().isSingleplayer()) {
-			int li = 0;
-			for (String ls : IFF.DefaultIFF.keySet()) {
-				byte ldata[] = new byte[4 + ls.length()];
-				NetworkHelper.setIntToPacket(ldata, 0, li);
-				NetworkHelper.setStrToPacket(ldata, 4, ls);
-				LittleMaidReengaged.Debug("RequestIFF %s(%d)", ls, li);
-				LMRNetwork.sendToServer(EnumPacketMode.SERVER_REQUEST_IFF, ldata);
-				li++;
+			for (String ls : entityMap.keySet()) {
+				LMRNetwork.sendToServer(EnumPacketMode.SERVER_REQUEST_IFF, ls.getBytes(StandardCharsets.UTF_8));
 			}
 		}
 	}
@@ -189,7 +183,7 @@ public class GuiIFF extends GuiScreen {
 
 	@Override
 	public void onGuiClosed() {
-		LMRNetwork.requestSavingIFF();
+		LMRNetwork.sendToServer(EnumPacketMode.SERVER_SAVE_IFF, new byte[0]);
 		super.onGuiClosed();
 	}
 
@@ -204,18 +198,7 @@ public class GuiIFF extends GuiScreen {
 			IFF.setIFFValue(CommonHelper.getPlayerUUID(thePlayer), pName, tt);
 
 			// サーバーへ変更値を送る。
-			int li = 0;
-			for (String ls : IFF.DefaultIFF.keySet()) {
-				if (ls.contains(pName)) {
-					byte[] ldata = new byte[pName.length() + 5];
-					ldata[0] = (byte) tt;
-					NetworkHelper.setIntToPacket(ldata, 1, li);
-					NetworkHelper.setStrToPacket(ldata, 5, pName);
-					LittleMaidReengaged.Debug("SendIFF %s(%d) = %d", pName, li, tt);
-					LMRNetwork.sendToServer(EnumPacketMode.SERVER_CHANGE_IFF, ldata);
-				}
-				li++;
-			}
+			LMRNetwork.sendToServer(EnumPacketMode.SERVER_CHANGE_IFF, LMRNetwork.withFirstByte(tt, pName));
 
 			Entity player = mc.player;
 			player.playSound(SoundEvent.REGISTRY.getObject(new ResourceLocation("ui.button.click")), 1, 1);

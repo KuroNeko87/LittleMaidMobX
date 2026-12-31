@@ -1,5 +1,6 @@
 package net.blacklab.lmr.network;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 import net.blacklab.lmr.LittleMaidReengaged;
@@ -130,7 +131,9 @@ public class ProxyClient extends ProxyCommon
 
 	public boolean isSinglePlayer()
 	{
-		return Minecraft.getMinecraft().isSingleplayer();
+		Minecraft mc = Minecraft.getMinecraft();
+		// Not once the world is open to the local network.
+		return mc.isSingleplayer() && mc.getIntegratedServer() != null && !mc.getIntegratedServer().getPublic();
 	}
 
 	@Override
@@ -157,33 +160,30 @@ public class ProxyClient extends ProxyCommon
 
 	@Override
 	public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z) {
-		Object o = null;
+		Entity entity = world.getEntityByID(x);
+		EntityLittleMaid maid = entity instanceof EntityLittleMaid ? (EntityLittleMaid) entity : null;
 		switch(ID) {
 			case GuiHandler.GUI_ID_INVVENTORY:
-				if(GuiHandler.maidClient!=null)
-				{
-					o = new GuiMaidInventory(player, GuiHandler.maidClient);
-					GuiHandler.maidClient = null;
-				}
-				break;
+				return maid == null ? null : new GuiMaidInventory(player, maid);
 
 			case GuiHandler.GUI_ID_IFF:
-				o = new GuiIFF(world, player, GuiHandler.maidClient);
-				break;
+				return new GuiIFF(world, player, maid);
 		}
-		return o;
+		return null;
 	}
 
 	@Override
 	public void onClientCustomPayLoad(LMRMessage pPayload) {
+		Minecraft.getMinecraft().addScheduledTask(() -> receive(pPayload));
+	}
+
+	private static void receive(LMRMessage pPayload) {
 		EnumPacketMode lmode = EnumPacketMode.getEnumPacketMode(pPayload.data[0]);
-		if (lmode == null) return;
-		LittleMaidReengaged.Debug("MODE: %s", lmode.toString());
+		if (lmode == null || !lmode.toClient || Minecraft.getMinecraft().player == null) return;
 		EntityLittleMaid lemaid = null;
 		if (lmode.withEntity) {
 			lemaid = LMRNetwork.getLittleMaid(pPayload.data, 1, Minecraft.getMinecraft().world);
 			if (lemaid == null) return;
-			LMRNetwork.syncPayLoad(lmode, lemaid, Arrays.copyOfRange(pPayload.data, 5, pPayload.data.length));
 		}
 		clientPayLoad(lmode, lemaid, Arrays.copyOfRange(pPayload.data, lmode.withEntity?5:1, pPayload.data.length));
 	}
@@ -200,11 +200,8 @@ public class ProxyClient extends ProxyCommon
 
 		case CLIENT_RESPOND_IFF :
 			// IFFの設定値を受信
-			int lval = contents[0];
-			int lindex = NetworkHelper.getIntFromPacket(contents, 1);
-			String lname = (String)IFF.DefaultIFF.keySet().toArray()[lindex];
-			LittleMaidReengaged.Debug("setIFF-CL %s(%d)=%d", lname, lindex, lval);
-			IFF.setIFFValue(null, lname, lval);
+			IFF.setIFFValue(Minecraft.getMinecraft().player.getUniqueID(),
+					new String(contents, 1, contents.length - 1, StandardCharsets.UTF_8), contents[0]);
 			break;
 
 		case CLIENT_PLAY_SOUND :
@@ -217,6 +214,7 @@ public class ProxyClient extends ProxyCommon
 			lemaid.manualOnDeath();
 			break;
 		default:
+			LMRNetwork.onClientSync(pMode, lemaid, contents);
 			break;
 		}
 	}

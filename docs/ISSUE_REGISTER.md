@@ -42,11 +42,18 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 
 | ID | Problem | Cause | Evidence | Test | Milestone | Status |
 |---|---|---|---|---|---|---|
-| LMMX-010 | Messages are handled on the network thread | No hand-over to the game thread | Read | NET-001 | P2A-2 | Open |
-| LMMX-018 | Any player can change any maid: look, colour, armour, freedom, experience boost | No owner or distance check | Read | NET-002 | P2A-2 | Open |
-| LMMX-019 | Colouring takes one dye from **every** matching stack, and works without any dye | Loop does not stop, result not checked | Read | NET-003 | P2A-2 | Open |
-| LMMX-020 | LAN guests are ignored | Owner compared by player object | Reported; Firis `4863f45` | NET-004 | P2A-2 | Open |
-| LMMX-046 | A mod that inspects her job classes on a server gets an error | Public methods name client classes | Run | REG-007 | P2A-2 | Open |
+| LMMX-010 | Messages are handled on the network thread | No hand-over to the game thread | Run: two players on a server, once the messages arrived (LMMX-047) | NET-001 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-018 | Any player can change any maid: look, colour, armour, freedom, experience boost | No owner or distance check | Run: two players on a server, once the messages arrived (LMMX-047) | NET-002 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-019 | Colouring takes one dye from **every** matching stack, and works without any dye | Loop does not stop, result not checked | Run: two players on a server, once the messages arrived (LMMX-047) | NET-003 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-020 | LAN guests are ignored | Owner compared by player object | Reported; Firis `4863f45` | NET-004 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-046 | A mod that inspects her job classes on a server gets an error | Public methods name client classes | Run | REG-007 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-047 | **On a dedicated server every button on her screens does nothing** | Asks for memory a server's network buffer does not have | Run: an error for each message | NET-007 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-048 | On a server the friend/foe screen shows wrong values and does not save | Different numbers for the same message | Run | NET-008 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-049 | In single-player friend/foe lists and registered items are lost at the next start | Saved, never read | Run. Player report, Verclene 108 | NET-008 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-050 | An item registered by one player counts for all | All share one list | Run | NET-009 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-051 | A former owner takes his maid back with one click | She remembers him until he leaves | Run | NET-010 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-052 | Others do not see her new look. A model is forgotten when it has not her colour | Not sent on; fallback stored as the choice | Run | NET-011 | P2A-2 | **Fixed in P2A-2** |
+| LMMX-053 | A damaged message disconnects its sender. Friend/foe files accept any text | Nothing is checked | Run | NET-005 | P2A-2 | **Fixed in P2A-2** |
 
 ## Other
 
@@ -79,6 +86,7 @@ Kept open, with what was tried. "Both" means Forge with Java 8 and Cleanroom 0.7
 | LMMX-027 | Crash on picking up items | Same runs: plain and enchanted items, arrows, experience | No crash |
 | LMMX-028 | Maximum health drops to one or two hearts | Not tried | - |
 | LMMX-029 | Crash with Avatar Mod 2 and BetterPortals | Not tried | Tested only if someone reports it again |
+| LMMX-054 | The game stops while leaving a world. Seen twice by us, never reported | Seen in two of the long client runs on the slow test computer. Then four long runs and twelve times leaving and coming back | Not seen again. Watch it in the first manual session |
 
 ## Notes for testers
 

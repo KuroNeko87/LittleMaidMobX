@@ -8,7 +8,7 @@ Order: maids and items first, then servers and multiplayer, then packs, then com
 | P1 | The project can be built | Clean build from a fresh clone, records in place |
 | P2 | The original runs on Cleanroom, client and server | No errors from the mod in either log. LMMX-007, 008, 009, 011, 013, 021, 022 fixed with tests |
 | P2A-1, done | Maids and items are safe | LMMX-001 to 006, 012, 014, 015, 017 fixed. Each test failed before the fix. 100 restarts with the 23 test maids, nothing lost. **Maid registry running** |
-| P2A-2 | Multiplayer is safe | LMMX-010, 018 to 020. Every action refused for the wrong player, distance, dimension, value |
+| P2A-2, done | Multiplayer is safe | LMMX-010, 018 to 020. Every action refused for the wrong player, distance, dimension, value |
 | GUI-1 | New main screen on the new network layer | Client screenshots at all sizes, two players at once |
 | P2A-3 | Packs load: MF-1 textures, MF-2 model classes, MF-3 voices | The 28 packs that work in Firis, with every look drawn, and the MORU voice pack. Missing pack comes back by itself |
 | GUI-2 | Model, armour and sound browsers | Usable with 3,000 textures, measured |

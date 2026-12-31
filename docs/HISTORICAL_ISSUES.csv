@@ -7,7 +7,7 @@ Verclene GitHub,145,"Crash when maids kill mobs, with The Betweenlands",Defect,C
 CurseForge issue,17,Crash on kill; a later comment adds item pickup,Historical report,Unknown cause,Not reproduced with the owner offline,P0b client run
 CurseForge comment,player comment,Game crashes every time they kill a mob,Historical report,Same as CurseForge 17,Not reproduced,P0b client run
 CurseForge comment,player comment,Tamed maid vanishes without reason,Defect,"Likely one of the causes in the assessment, section 3",Partly reproduced,P2A-1
-CurseForge comment,player comment,In a LAN world maids ignore everyone but the host,Defect,Likely fixed by Firis 4863f45,Read,P2A-2
+CurseForge comment,player comment,In a LAN world maids ignore everyone but the host,Defect,"LMMX-020, fixed in P2A-2",Tested,P2A-2
 CurseForge comment,player comment,No teleport; maids stuck at doors (1.12),Defect,"Verclene 71d7ca1, aab178c and follow-ups",Read,P2A-4
 CurseForge comment,player comments,EBLib needed but not stated,Defect,Present in 8.0.1.66,Reproduced,P2
 CurseForge comment,player comments,1.12.2 version crashes the game,Historical report,No details; missing EBLib is likely,Not confirmed,P2
@@ -15,7 +15,7 @@ CurseForge comment,player comments,"Which model packs work, and where to put the
 Verclene GitHub,141,Unlimited hiring with one cake in the off hand,Defect,"LMMX-040, fixed in P2A-1. Also Verclene d1f2d8b",Reproduced,P2A-1
 Verclene GitHub,"62, 139","Crash after putting items in a chest, or when the chest is full (Japanese)",Defect,62 closed before the split; 139 reported in 2018 on another build,Not reproduced,P2A-1
 Verclene GitHub,75,Crash when revived from death (Japanese),Defect,Fixed by Verclene 73ab66c; code changed since,Check,P2A-1
-Verclene GitHub,108,Friend/foe list not saved (Japanese),Defect,Fixed by Verclene 5c84b38,Read,P2A-2
+Verclene GitHub,108,Friend/foe list not saved (Japanese),Defect,"LMMX-049, fixed in P2A-2",Reproduced,P2A-2
 Verclene GitHub,134,Held item not shown after login,Defect,Fixed by Verclene 0404659,Read,P2A-2
 Verclene GitHub,133,Move packets to NBT,Design,Replaced by our network layer,Read,P2A-2
 Verclene GitHub,"113, 125, 129, 130, 136",Sponge problems,Environmental,Outside our platform,-,None

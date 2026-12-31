@@ -10,13 +10,13 @@
 | GUI-0 | Done |
 | P2 | Done. Runs on Cleanroom 0.7.21, client and dedicated server |
 | P2A-1 | Done. No known fault loses a maid or an item. Maid registry running |
-| **P2A-2** | **Next: multiplayer is safe** |
+| P2A-2 | Done. Only her owner can change a maid. Works on servers and in local network games |
+| **GUI-1** | **Next: new main screen** |
 
 ## Blocked or left for later
 
 | What | Why | When |
 |---|---|---|
-| Two real players at once | Needs two accounts or a test server of our own version | P2A-2 |
 | Sound heard by a person | Test computer has no sound card | First manual session |
 | Speed with a real graphics card | Same | First manual session |
 | Speed of farmers, cooks and other searching jobs | Needs a repeatable test farm | P2A-4 |
@@ -30,10 +30,13 @@
 
 **For testing. Make a backup of the world first.**
 
-- Multiplayer is not protected yet: any player can change any maid (LMMX-018). P2A-2.
 - Old texture packs are still purple (LMMX-030). P2A-3.
 - A maid is known to the registry after her area has been loaded once with this version.
 - A recovered maid is as she was at her last copy, up to one minute before she was last seen.
 - `/lmmx` answers in English only until the Maid Manager exists.
 
 Tested on Cleanroom 0.7.21 only, on Linux.
+
+## Seen in the platform, not in this mod
+
+On Cleanroom 0.7.21 a player who joins can be disconnected with "Can't serialize unregistered packet". The first two packets of the login are sent after the connection has already been switched to the game. It is a matter of timing: often on the slow test computer, mostly in a local network game. Joining again helped after one to four tries. Seen packet by packet; this mod has not sent anything at that point. To be reported to Cleanroom.

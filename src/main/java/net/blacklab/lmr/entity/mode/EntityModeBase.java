@@ -14,6 +14,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.math.Vec3d;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 /**
  * LMM用独自AI処理に使用。
@@ -74,6 +76,7 @@ public abstract class EntityModeBase {
 	/**
 	 * renderSpecialの追加実装用。
 	 */
+	@SideOnly(Side.CLIENT)
 	public void showSpecial(RenderLittleMaid prenderlittlemaid, double px, double py, double pz) {
 	}
 
