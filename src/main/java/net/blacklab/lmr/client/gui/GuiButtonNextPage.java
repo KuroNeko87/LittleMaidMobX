@@ -27,7 +27,8 @@ public class GuiButtonNextPage extends GuiButton
     /**
      * Draws this button to the screen.
      */
-    public void drawButton(Minecraft par1Minecraft, int par2, int par3)
+    @Override
+    public void drawButton(Minecraft par1Minecraft, int par2, int par3, float partialTicks)
     {
         if (this.visible)
         {

@@ -104,6 +104,8 @@ public class LittleMaidReengaged {
 	public static boolean cfg_canDespawn = false;
 	// @MLProp(info="At local, make sure the name of the owner. ")
 	public static boolean cfg_checkOwnerName = false;
+	/** Client: her inventory looks as her model pack wants it. */
+	public static boolean cfg_packInventory = false;
 	// @MLProp(info="Enable LMM SpawnEgg Recipe. ")
 	public static boolean cfg_enableSpawnEgg = true;
 
@@ -242,6 +244,8 @@ public class LittleMaidReengaged {
 		cfg_isModelAlphaBlend = cfg.getBoolean("isModelAlphaBlend", true);
 		cfg.setComment("isFixedWildMaid", "If 'true', additional textures of LittleMaid(no-contract) will never used.");
 		cfg_isFixedWildMaid = cfg.getBoolean("isFixedWildMaid", false);
+		cfg.setComment("ModelPackInventory", "If 'true', her inventory uses the picture of her model pack, if it has one.");
+		cfg_packInventory = cfg.getBoolean("ModelPackInventory", false);
 		cfg_voiceRate = cfg.getFloat("voiceRate", 0.2f);
 		cfg.setComment("voiceRate", "Ratio of playing non-force sound");
 

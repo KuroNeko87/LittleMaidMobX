@@ -70,6 +70,8 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-032 | The JAR contains 12 armour pictures of the game, which hide those of resource packs | Copied with older versions, identical to the game's | Compared with Minecraft 1.12.2 | REG-013 | P2 | **Fixed in P2.** Removed |
 | LMMX-033 | An error in the log on every tick for dying maids | A maid without a job was not expected | Run: same number of errors in the original | REG-037 | P2 | **Fixed in P2** |
 | LMMX-034 | "Your outOfWorld was killed by" | Her name was missing from the message | Run | REG-021 | P2 | **Fixed in P2** |
+| LMMX-055 | Items in her inventory show no name under the mouse | The screen never asks for it, needed since 1.12 | Run. Player report | GUI-T1 | GUI-1 | **Fixed in GUI-1** |
+| LMMX-056 | Grey boxes instead of arrows for changing the model | Old form of a method, never called | Run | GUI-T1 | GUI-1 | **Fixed in GUI-1** |
 | LMMX-024 | Maids stay behind instead of teleporting | Not in this version | Run: 40 blocks | AI-001 | P2A-4 | Open |
 | LMMX-025 | Maids stuck at doors and on rails | Path search | Reported; Verclene fixes exist | AI-002 | P2A-4 | Open |
 | LMMX-044 | Her home is wherever she was when the world was saved | Saves her position instead of her home | Read | AI-003 | P2A-4 | Open |

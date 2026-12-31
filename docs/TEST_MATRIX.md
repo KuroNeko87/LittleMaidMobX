@@ -66,6 +66,14 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | NET-010 | Maid on strike taken over with a cake | LMMX-051 | Former owner gets her back. **Now passes**, game |
 | NET-011 | New look seen by others, at once and after coming back | LMMX-052 | Not seen. **Now passes**, game |
 
+## Interface
+
+| ID | Test | Result |
+|---|---|---|
+| GUI-T1 | Main screen: job, movement, health, armour, level, effects, all tooltips, English and Japanese, small and normal size | Pass. Larger sizes do not fit the test window |
+| GUI-T2 | Shift and click for armour, both directions | Pass |
+| GUI-T3 | Every button of the main screen on a dedicated server | Same messages as in NET-007 |
+
 ## Behaviour
 
 | ID | Test | Issue |

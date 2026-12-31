@@ -24,6 +24,7 @@ Every intentional difference from LittleMaidReengaged 8.0.1.66 is listed here, b
 | Servers, local network | Only her owner can change a maid, and he must be near. Guests can hire and command their own | LMMX-018, 020, 051 |
 | Dye | One dye per change of colour | LMMX-019 |
 | Friend/foe lists, registered items | Shown and saved correctly, one list per player | LMMX-048 to 050 |
+| Her inventory | New arrangement, item names, armour by shift and click. Setting `ModelPackInventory` for the pictures of model packs | GUI-1, LMMX-055, 056 |
 | Removed setting | `antiDoppelganger`. The game itself refuses a second maid with the same ID | ADR-0010 |
 | Removed for addons | See "For addon authors" in docs/CHANGES.md. `EventHookLMRE.deleteDoppelganger`, `CommonHelper.mc`, `CommonHelper.isLocalPlay` | - |
 

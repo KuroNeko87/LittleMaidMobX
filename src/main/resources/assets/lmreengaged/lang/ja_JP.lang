@@ -120,3 +120,19 @@ littleMaidMob.gui.toggle.freedom.enable=自由行動に切り替え
 littleMaidMob.gui.toggle.freedom.disable=自由行動を解除
 
 littleMaidMob.gui.iff.title=敵対／友好切り替え
+
+littleMaidMob.gui.text.expboost=経験値ブースト
+littleMaidMob.gui.button.targets=敵味方の設定
+littleMaidMob.gui.button.model=モデルと色を選ぶ
+littleMaidMob.gui.button.movement=行動：%s
+littleMaidMob.gui.button.movement.freedom=クリックで自由行動にする
+littleMaidMob.gui.button.movement.escort=クリックで呼び戻す
+littleMaidMob.gui.movement.escort=同行
+littleMaidMob.gui.movement.freedom=自由行動
+littleMaidMob.gui.movement.tracer=赤石探知
+littleMaidMob.gui.text.model=モデル：%s
+littleMaidMob.gui.text.armormodel=防具モデル：%s
+littleMaidMob.gui.text.health=体力：%s / %s
+littleMaidMob.gui.text.armor=防御力：%s
+littleMaidMob.gui.text.level=Lv. %s
+littleMaidMob.gui.text.experience=次のレベルまで：%s%%

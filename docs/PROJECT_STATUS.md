@@ -11,7 +11,8 @@
 | P2 | Done. Runs on Cleanroom 0.7.21, client and dedicated server |
 | P2A-1 | Done. No known fault loses a maid or an item. Maid registry running |
 | P2A-2 | Done. Only her owner can change a maid. Works on servers and in local network games |
-| **GUI-1** | **Next: new main screen** |
+| GUI-1 | Done. New main screen |
+| **P2A-3** | **Next: packs load** |
 
 ## Blocked or left for later
 

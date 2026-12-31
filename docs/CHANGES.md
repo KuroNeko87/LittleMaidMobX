@@ -4,6 +4,23 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## GUI-1: New main screen
+
+| Change | Why | Tested |
+|---|---|---|
+| Her inventory is arranged like the 17 reference screenshots: buttons on the left, health at the top right, one line that says what she does | D-P1-03. The old screen showed health, armour and job in turns, so one had to wait for the right one | Client screenshots in English and Japanese |
+| Level, experience boost, armour layers, model arrows and potion effects stay | The reference has none of them, but players of the original use them | Client |
+| Buttons for the friend/foe list, the model and her movement | They were a book in the hand, an invisible button on her picture and a small symbol. The items still work | Each button clicked |
+| Items show their names and enchantments under the mouse | They never did (LMMX-055, player reports) | Client |
+| The model arrows look like arrows | Their drawing was never called since 1.12, so grey boxes appeared (LMMX-056) | Client |
+| Shift and click puts armour on her if the place is free. Taken-off armour goes to the player first | Everything went into her bag, and she had to be dressed by hand | Helmet, second chestplate, chestplate taken off |
+| Large models are made smaller and stay in their field. A model that cannot be drawn is left out and reported | Pack models covered the screen, and one faulty model closed the game (part of LMMX-031) | Read. With packs in P2A-3 |
+| The grey panel is always used. Setting `ModelPackInventory` brings back the pictures of model packs | The reference is grey. Panels of old packs, also the pink one of the built-in "alternative" model, have no place for her hands: the slots worked but could not be seen. With the setting on, they are drawn | Client, both ways |
+| Closing the friend/foe list leads back to her inventory | Less clicking | Client |
+| No error when she swings her arm before her first tick on the player's side | Our own fault from P2A-1: her stand-in does not exist yet at that moment | Client |
+
+**For addon authors:** gone are `GuiButtonFreedomToggle`, `GuiButtonSwimToggle` and the public buttons of `GuiMaidInventory`. An API for own buttons comes in GUI-5.
+
 ## P2A-2: Multiplayer is safe
 
 | Change | Why | Tested |

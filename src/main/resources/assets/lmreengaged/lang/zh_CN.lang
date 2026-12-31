@@ -153,3 +153,18 @@ littleMaidMob.chat.text.timedeath=你的 %s 不能忍受来自 %s 的痛苦
 
 system.lmmnx.chat.text.newversion=检查到新版本
 system.lmmnx.chat.text.checkversion=前往: http://el-blacklab.net/
+
+littleMaidMob.gui.button.targets=敌友列表
+littleMaidMob.gui.button.model=选择模型和颜色
+littleMaidMob.gui.button.movement=行动：%s
+littleMaidMob.gui.button.movement.freedom=点击：让她自由行动
+littleMaidMob.gui.button.movement.escort=点击：叫她回来
+littleMaidMob.gui.movement.escort=跟随
+littleMaidMob.gui.movement.freedom=自由
+littleMaidMob.gui.movement.tracer=巡逻
+littleMaidMob.gui.text.model=模型：%s
+littleMaidMob.gui.text.armormodel=盔甲模型：%s
+littleMaidMob.gui.text.health=生命：%s / %s
+littleMaidMob.gui.text.armor=护甲：%s
+littleMaidMob.gui.text.level=Lv. %s
+littleMaidMob.gui.text.experience=升级进度：%s%%

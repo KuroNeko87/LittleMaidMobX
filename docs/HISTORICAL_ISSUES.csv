@@ -49,7 +49,7 @@ CurseForge issue,15,Maid will not ride on your head,Historical report,,Not check
 CurseForge issue,13,Name shows as entity.LittleMaid.name,Defect,Missing translation line,Read,P2
 CurseForge issue,"2, 6",Spawn egg appears in every creative tab,Defect,Present in 8.0.1.66,Reported twice,P2
 CurseForge issue,3,Maids will not use Tinkers' Construct swords,Compatibility,Fencer trigger list,Not checked,P5
-CurseForge issue,4,No tooltips in the maid window,Defect,Fixed by Firis e93dfda,Read,P2A-4
+CurseForge issue,4,No tooltips in the maid window,Defect,"LMMX-055, fixed in GUI-1",Reproduced,P2A-4
 CurseForge issue,11,Maid stuck on a fairy,Historical report,Needs details,Not checked,P5
 CurseForge issue,5,Crash when the maid is hit (1.7.10),Historical report,Other version,-,None
 Throwing-Disc-Backport GitHub,48,Rare crash when a Firis maid throws an item (index -1),Defect,Same slot lookup as in Arcus,Reported,P2A-1

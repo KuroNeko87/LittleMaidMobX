@@ -124,35 +124,38 @@ public class ContainerInventoryLittleMaid extends Container {
 		return littlemaidInventory.entityLittleMaid.mayBeChangedBy(entityplayer);
 	}
 
+	/** Shift and click: from her to the player. From the player to her armour, if that place is free, otherwise to her. */
 	@Override
-	public ItemStack transferStackInSlot(EntityPlayer par1EntityPlayer, int pIndex) {
-		ItemStack litemstack = ItemStack.EMPTY;
-		Slot slot = (Slot)inventorySlots.get(pIndex);
-		if (slot != null && slot.getHasStack()) {
-			ItemStack itemstack1 = slot.getStack();
-
-			litemstack = itemstack1.copy();
-			int lline = numRows * 9;
-			if (pIndex < lline) {
-				if (!this.mergeItemStack(itemstack1, lline, lline + 36, true)) {
-					return ItemStack.EMPTY;
-				}
-			} else if (pIndex >= lline && pIndex < lline + 36) {
-				if (!this.mergeItemStack(itemstack1, 0, lline, false)) {
-					return ItemStack.EMPTY;
-				}
-			} else {
-				if (!this.mergeItemStack(itemstack1, 0, lline + 36, false)) {
-					return ItemStack.EMPTY;
-				}
-			}
-			if (itemstack1.getCount() == 0) {
-				slot.putStack(ItemStack.EMPTY);
-			} else {
-				slot.onSlotChanged();
+	public ItemStack transferStackInSlot(EntityPlayer player, int index) {
+		Slot slot = inventorySlots.get(index);
+		if (!slot.getHasStack()) {
+			return ItemStack.EMPTY;
+		}
+		int maidEnd = numRows * 9;
+		int playerEnd = maidEnd + 36;
+		int armorEnd = playerEnd + 4;
+		ItemStack stack = slot.getStack();
+		ItemStack before = stack.copy();
+		boolean moved;
+		if (index >= maidEnd && index < playerEnd) {
+			moved = mergeItemStack(stack, playerEnd, armorEnd, false) | (!stack.isEmpty() && mergeItemStack(stack, 0, maidEnd, false));
+		} else {
+			moved = mergeItemStack(stack, maidEnd, playerEnd, true);
+			if (!moved && index >= playerEnd) {
+				// The player is full, but she may take it off.
+				moved = mergeItemStack(stack, 0, maidEnd, false);
 			}
 		}
-		return litemstack;
+		if (!moved) {
+			return ItemStack.EMPTY;
+		}
+		if (stack.isEmpty()) {
+			slot.putStack(ItemStack.EMPTY);
+		} else {
+			slot.onSlotChanged();
+		}
+		slot.onTake(player, stack);
+		return before;
 	}
 
 	@Override

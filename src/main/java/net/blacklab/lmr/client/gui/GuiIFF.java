@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import org.lwjgl.input.Keyboard;
+
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.network.EnumPacketMode;
@@ -57,8 +59,16 @@ public class GuiIFF extends GuiScreen {
 		selectPanel.handleMouseInput();
 	}
 
+	/** The screen to go back to, or null. */
+	private final GuiScreen parent;
+
 	public GuiIFF(World world, EntityPlayer player, EntityLittleMaid pEntity) {
+		this(world, player, pEntity, null);
+	}
+
+	public GuiIFF(World world, EntityPlayer player, EntityLittleMaid pEntity, GuiScreen parent) {
 		super();
+		this.parent = parent;
 		entityMap = new TreeMap<String, Entity>();
 		initEntitys(world, true);
 
@@ -172,7 +182,16 @@ public class GuiIFF extends GuiScreen {
 			return;
 		}
 		if (guibutton.id == 200) {
-			mc.displayGuiScreen(null);
+			mc.displayGuiScreen(parent);
+		}
+	}
+
+	@Override
+	protected void keyTyped(char typedChar, int keyCode) throws IOException {
+		if (keyCode == Keyboard.KEY_ESCAPE && parent != null) {
+			mc.displayGuiScreen(parent);
+		} else {
+			super.keyTyped(typedChar, keyCode);
 		}
 	}
 

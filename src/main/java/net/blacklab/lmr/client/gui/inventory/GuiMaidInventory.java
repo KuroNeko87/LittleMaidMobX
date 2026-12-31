@@ -1,8 +1,11 @@
 package net.blacklab.lmr.client.gui.inventory;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.Iterator;
+import java.util.Collections;
+import java.util.List;
 import java.util.Random;
 
 import org.lwjgl.opengl.GL11;
@@ -10,22 +13,25 @@ import org.lwjgl.opengl.GL11;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.client.gui.GuiButtonArmorToggle;
 import net.blacklab.lmr.client.gui.GuiButtonBoostChange;
-import net.blacklab.lmr.client.gui.GuiButtonFreedomToggle;
+import net.blacklab.lmr.client.gui.GuiButtonIcon;
 import net.blacklab.lmr.client.gui.GuiButtonNextPage;
+import net.blacklab.lmr.client.gui.GuiIFF;
 import net.blacklab.lmr.client.gui.GuiTextureSelect;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.experience.ExperienceUtil;
 import net.blacklab.lmr.inventory.ContainerInventoryLittleMaid;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.SharedMonsterAttributes;
-import net.minecraft.entity.ai.attributes.IAttributeInstance;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
+import net.minecraft.init.MobEffects;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
@@ -33,713 +39,463 @@ import net.minecraft.potion.PotionEffect;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
+/**
+ * Her inventory and everything the owner can set.
+ * <pre>
+ *  armour layers           experience boost
+ *  +------------------------------+
+ *  | armour  picture   level      |
+ *  |                   health     |
+ *  | armour  picture   main  off  |
+ *  | what she does          title |
+ *  | her items                    |
+ *  | the player's items           |
+ *  +------------------------------+
+ *  buttons on the left, potion effects left of them
+ * </pre>
+ */
 public class GuiMaidInventory extends GuiContainer {
-	// Field
-	private Random rand;
-	private IInventory playerInventory;
-	private IInventory maidInventory;
-	private int ySizebk;
-	private int updateCounter;
-	public EntityLittleMaid entitylittlemaid;
 
-	public GuiButtonNextPage txbutton[] = new GuiButtonNextPage[4];
-	public GuiButton selectbutton;
-	public GuiButtonArmorToggle visarmorbutton[] = new GuiButtonArmorToggle[4];
-	public GuiButtonFreedomToggle frdmbutton;
-	public GuiButtonBoostChange boostMinus;
-	public GuiButtonBoostChange boostPlus;
-	public boolean isChangeTexture;
-
-	private int topTicks = 0;
-
-	private static class RenderInfoPart {
-		private static boolean shiftLock;
-
-		/**
-		 * 0: Health, 1: Armor, 2: Mode, 3: Free
-		 */
-		private static boolean renderInfo[] = new boolean[] {
-				true, false, true, false
-		};
-
-		private static int renderingPart = 0;
-
-		public static int getEnabledCounts() {
-			int count = 0;
-			for (boolean s: renderInfo) {
-				if (s) ++count;
-			}
-			return count;
-		}
-
-		public static void setEnabled(int index, boolean flag) {
-			renderInfo[index] = flag;
-			// 体力だけはtrueを維持
-			renderInfo[0] = true;
-			if (renderingPart == index && !flag) {
-				shiftPart();
-			}
-		}
-
-		public static boolean isEnabled(int index) {
-			try {
-				return renderInfo[index];
-			} catch (IndexOutOfBoundsException exception) {
-				return false;
-			}
-		}
-
-		public static void shiftPart() {
-			while (!isEnabled(++renderingPart)) {
-				if (renderingPart >= renderInfo.length) {
-					renderingPart = -1;
-				}
-			}
-		}
-
-		public static int getRenderingPart() {
-			return renderingPart;
-		}
-
-		public static void lock() {
-			shiftLock = true;
-		}
-
-		public static void unlock() {
-			shiftLock = false;
-		}
-
-		public static boolean islocked() {
-			return shiftLock;
-		}
-	}
-
-	protected static final ResourceLocation fguiTex =
+	private static final ResourceLocation PANEL =
 			new ResourceLocation(LittleMaidReengaged.DOMAIN, "textures/gui/container/littlemaidinventory2.png");
+	private static final int TEXT_COLOR = 0x404040;
 
-	// Method
+	private static final int BUTTON_MODEL_PREVIOUS = 100;
+	private static final int BUTTON_MODEL_NEXT = 101;
+	private static final int BUTTON_ARMOR_PREVIOUS = 110;
+	private static final int BUTTON_ARMOR_NEXT = 111;
+	private static final int BUTTON_MODEL = 200;
+	private static final int BUTTON_ARMOR_LAYER = 300;
+	private static final int BUTTON_MOVEMENT = 311;
+	private static final int BUTTON_BOOST_MINUS = 320;
+	private static final int BUTTON_BOOST_PLUS = 321;
+	private static final int BUTTON_TARGETS = 400;
+
+	/** The black field with her picture. */
+	private static final int PICTURE_X = 26, PICTURE_Y = 8, PICTURE_WIDTH = 52, PICTURE_HEIGHT = 52;
+	/** Right of the picture. */
+	private static final int INFO_X = 97, INFO_WIDTH = 72;
+	private static final int LEVEL_Y = 7, HEALTH_Y = 19, SECOND_ROW_Y = 28;
+	private static final int EFFECT_WIDTH = 124, EFFECT_WIDTH_SMALL = 28;
+
+	public final EntityLittleMaid entitylittlemaid;
+
+	private final IInventory playerInventory;
+	private final IInventory maidInventory;
+	private final Random rand = new Random();
+	private int updateCounter;
+	private boolean pictureFailed;
+
+	private final GuiButtonNextPage[] pageButtons = new GuiButtonNextPage[4];
+	private final GuiButtonArmorToggle[] layerButtons = new GuiButtonArmorToggle[4];
+	private GuiButtonBoostChange boostMinus;
+	private GuiButtonBoostChange boostPlus;
+
 	public GuiMaidInventory(EntityPlayer pPlayer, EntityLittleMaid elmaid) {
 		super(new ContainerInventoryLittleMaid(pPlayer.inventory, elmaid));
-		rand = new Random();
 		playerInventory = pPlayer.inventory;
 		maidInventory = elmaid.maidInventory;
-		allowUserInput = false;
-		updateCounter = 0;
-		ySizebk = ySize;
-		ySize = 207;
-		isChangeTexture = true;
-
 		entitylittlemaid = elmaid;
-		// entitylittlemaid.setOpenInventory(true);
-
-		topTicks = entitylittlemaid.ticksExisted;
+		ySize = 207;
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
 	public void initGui() {
 		super.initGui();
 		if (!entitylittlemaid.getActivePotionEffects().isEmpty()) {
-			guiLeft = 160 + (width - xSize - 200) / 2;
+			// Room for the effects, as far as the window allows.
+			int wanted = GuiButtonIcon.SIZE + 4 + EFFECT_WIDTH;
+			guiLeft = Math.max(guiLeft, Math.min(wanted, width - xSize - 4));
 		}
-		buttonList.add(txbutton[0] = new GuiButtonNextPage(100, guiLeft + 25, guiTop + 7, false));
-		buttonList.add(txbutton[1] = new GuiButtonNextPage(101, guiLeft + 55, guiTop + 7, true));
-		buttonList.add(txbutton[2] = new GuiButtonNextPage(110, guiLeft + 25, guiTop + 47, false));
-		buttonList.add(txbutton[3] = new GuiButtonNextPage(111, guiLeft + 55, guiTop + 47, true));
-		buttonList.add(selectbutton = new GuiButton(200, guiLeft + 26, guiTop + 25, 53, 18, "select"));
-		buttonList.add(visarmorbutton[0] = new GuiButtonArmorToggle  (300, guiLeft     , guiTop - 14, "littleMaidMob.gui.toggle.inner"     , true).setNode(0).setLight(0));
-		buttonList.add(visarmorbutton[1] = new GuiButtonArmorToggle  (301, guiLeft + 16, guiTop - 14, "littleMaidMob.gui.toggle.innerlight", true).setNode(0).setLight(1));
-		buttonList.add(visarmorbutton[2] = new GuiButtonArmorToggle  (302, guiLeft + 32, guiTop - 14, "littleMaidMob.gui.toggle.outer"     , true).setNode(1).setLight(0));
-		buttonList.add(visarmorbutton[3] = new GuiButtonArmorToggle  (303, guiLeft + 48, guiTop - 14, "littleMaidMob.gui.toggle.outerlight", true).setNode(1).setLight(1));
-		buttonList.add(frdmbutton        = new GuiButtonFreedomToggle(311, guiLeft + 64, guiTop - 16, "littleMaidMob.gui.toggle.freedom"   , entitylittlemaid.isFreedom(), entitylittlemaid));
-//		buttonList.add(swimbutton        = new GuiButtonSwimToggle   (310, guiLeft + 80, guiTop - 16, "littleMaidMob.gui.toggle.swim"      , entitylittlemaid.isSwimmingEnabled()));
-		buttonList.add(boostMinus        = new GuiButtonBoostChange  (320, guiLeft + 96, guiTop - 16, "littleMaidMob.gui.button.minusboost").setInverse(true).setEnabled(false));
-		buttonList.add(boostPlus         = new GuiButtonBoostChange  (321, guiLeft+xSize-16, guiTop - 16, "littleMaidMob.gui.button.plusboost"));
+
+		int left = guiLeft - GuiButtonIcon.SIZE - 2;
+		addButton(new GuiButtonIcon(BUTTON_TARGETS, left, guiTop, () -> new ItemStack(Items.BOOK),
+				() -> Collections.singletonList(I18n.format("littleMaidMob.gui.button.targets"))));
+		addButton(new GuiButtonIcon(BUTTON_MODEL, left, guiTop + 22, () -> new ItemStack(Items.LEATHER_CHESTPLATE),
+				() -> Collections.singletonList(I18n.format("littleMaidMob.gui.button.model")))).enabled = entitylittlemaid.canChangeModel();
+		addButton(new GuiButtonIcon(BUTTON_MOVEMENT, left, guiTop + 44, this::movementIcon, () -> Arrays.asList(
+				I18n.format("littleMaidMob.gui.button.movement", movementName()),
+				I18n.format("littleMaidMob.gui.button.movement." + (entitylittlemaid.isFreedom() ? "escort" : "freedom")))));
+
+		pageButtons[0] = addButton(new GuiButtonNextPage(BUTTON_MODEL_PREVIOUS, guiLeft + 26, guiTop + 8, false));
+		pageButtons[1] = addButton(new GuiButtonNextPage(BUTTON_MODEL_NEXT, guiLeft + 55, guiTop + 8, true));
+		pageButtons[2] = addButton(new GuiButtonNextPage(BUTTON_ARMOR_PREVIOUS, guiLeft + 26, guiTop + 47, false));
+		pageButtons[3] = addButton(new GuiButtonNextPage(BUTTON_ARMOR_NEXT, guiLeft + 55, guiTop + 47, true));
+
+		String[] layers = {"inner", "innerlight", "outer", "outerlight"};
+		for (int i = 0; i < 4; i++) {
+			layerButtons[i] = addButton(new GuiButtonArmorToggle(BUTTON_ARMOR_LAYER + i, guiLeft + i * 16, guiTop - 16,
+					"littleMaidMob.gui.toggle." + layers[i], entitylittlemaid.isArmorVisible(i))).setNode(i / 2).setLight(i % 2);
+		}
+		boostMinus = addButton(new GuiButtonBoostChange(BUTTON_BOOST_MINUS, guiLeft + 96, guiTop - 16, "")).setInverse(true);
+		boostPlus = addButton(new GuiButtonBoostChange(BUTTON_BOOST_PLUS, guiLeft + xSize - 16, guiTop - 16, ""));
+		updateButtons();
 	}
 
-	@Override
-	protected void drawGuiContainerForegroundLayer(int par1, int par2) {
-		String mInventoryString = I18n.format(maidInventory.getName());
-		mc.fontRenderer.drawString(mInventoryString, 168 - mc.fontRenderer.getStringWidth(mInventoryString), 64, 0x404040);
-		mc.fontRenderer.drawString(I18n.format(playerInventory.getName()), 8, 114, 0x404040);
-
-		//fontRenderer.drawString(StatCollector.translateToLocal("littleMaidMob.text.Health"), 86, 8, 0x404040);
-		//fontRenderer.drawString(StatCollector.translateToLocal("littleMaidMob.text.AP"), 86, 32, 0x404040);
-
-		if (RenderInfoPart.getRenderingPart() == 2) {
-			mc.fontRenderer.drawString(I18n.format(
-					"littleMaidMob.mode.".concat(entitylittlemaid.getMaidModeString())), 7, 64, 0x404040);
+	private void updateButtons() {
+		for (int i = 0; i < 4; i++) {
+			layerButtons[i].toggle = entitylittlemaid.isArmorVisible(i);
 		}
-
-//	      GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-
-//		      GL11.glEnable(EXTRescaleNormal.GL_RESCALE_NORMAL_EXT);
-//	      GL11.glEnable(GL11.GL_COLOR_MATERIAL);
-//	      GL11.glPushMatrix();
-//	      GL11.glTranslatef(lj + 51, lk + 57, 50F);
-		// TODO use vanilla method at Background to render maid
-/*
-		GlStateManager.enableRescaleNormal();
-		GlStateManager.enableColorMaterial();
-		GlStateManager.pushMatrix();
-		GlStateManager.translate(lj + 51, lk + 57, 50F);
-		float f1 = 30F;
-//	      GL11.glScalef(-f1, f1, f1);
-//	      GL11.glRotatef(180F, 0.0F, 0.0F, 1.0F);
-		GlStateManager.scale(-f1, f1, f1);
-		GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
-		float f2 = entitylittlemaid.renderYawOffset;
-		float f3 = entitylittlemaid.rotationYaw;
-		float f4 = entitylittlemaid.rotationYawHead;
-		float f5 = entitylittlemaid.rotationPitch;
-//	      float f8 = (float) (lj + 51) - xSize_lo;
-//	      float f9 = (float) (lk + 75) - 50 - ySize_lo;
-		float f8 = guiLeft + 51 - par1;
-		float f9 = guiTop + 22 - par2;
-//	      GL11.glRotatef(135F, 0.0F, 1.0F, 0.0F);
-//	      RenderHelper.enableStandardItemLighting();
-//	      GL11.glRotatef(-135F, 0.0F, 1.0F, 0.0F);
-//	      GL11.glRotatef(-(float) Math.atan(f9 / 40F) * 20F, 1.0F, 0.0F, 0.0F);
-		GlStateManager.rotate(135F, 0.0F, 1.0F, 0.0F);
-		RenderHelper.enableStandardItemLighting();
-
-		GlStateManager.rotate(-135F, 0.0F, 1.0F, 0.0F);
-		GlStateManager.rotate(-(float) Math.atan(f9 / 40F) * 20F, 1.0F, 0.0F, 0.0F);
-		entitylittlemaid.renderYawOffset = (float) Math.atan(f8 / 40F) * 20F;
-		entitylittlemaid.rotationYawHead = entitylittlemaid.rotationYaw = (float) Math.atan(f8 / 40F) * 40F;
-		entitylittlemaid.rotationPitch = -(float) Math.atan(f9 / 40F) * 20F;
-//		GL11.glTranslatef(0.0F, entitylittlemaid.yOffset, 0.0F);
-//		Minecraft.getMinecraft().getRenderManager().playerViewY = 180F;
-		GlStateManager.translate(0.0F, entitylittlemaid.yOffset, 0.0F);
-		Minecraft.getMinecraft().getRenderManager().setPlayerViewY(180F);
-		Minecraft.getMinecraft().getRenderManager().setRenderShadow(false);
-		// TODO この最後の引数もヨクワカンネ
-		Minecraft.getMinecraft().getRenderManager().doRenderEntity(entitylittlemaid, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, false);
-		Minecraft.getMinecraft().getRenderManager().setRenderShadow(true);
-		entitylittlemaid.renderYawOffset = f2;
-		entitylittlemaid.rotationYaw = f3;
-		entitylittlemaid.rotationYawHead = f4;
-		entitylittlemaid.rotationPitch = f5;
-//	      GL11.glPopMatrix();
-//	      RenderHelper.disableStandardItemLighting();
-//	      GL11.glDisable(EXTRescaleNormal.GL_RESCALE_NORMAL_EXT);
-//	      OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F / 1.0F, 240F / 1.0F);
-//	      GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-		GlStateManager.popMatrix();
-
-		Iterator iterator = buttonList.iterator();
-		while(iterator.hasNext()){
-			GuiButton gButton = (GuiButton) iterator.next();
-			gButton.drawButtonForegroundLayer(par1-guiLeft, par2-guiTop);
-		}
-
-//		RenderHelper.disableStandardItemLighting();
-		GlStateManager.disableColorMaterial();
-		GlStateManager.disableRescaleNormal();
-		GlStateManager.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-		GlStateManager.disableTexture2D();
-		GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
-*/
+		int boost = entitylittlemaid.getExpBooster();
+		boostMinus.setEnabled(boost > 1);
+		boostPlus.setEnabled(boost < ExperienceUtil.getBoosterLimit(entitylittlemaid.getMaidLevel()));
 	}
-
-	@Override
-	protected void drawGuiContainerBackgroundLayer(float f, int i, int j) {
-		// 背景
-		ResourceLocation lrl = entitylittlemaid.textureData.getGUITexture();
-		if (lrl == null) {
-			lrl = fguiTex;
-		}
-		mc.getTextureManager().bindTexture(lrl);
-		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-		int lj = guiLeft;
-		int lk = guiTop;
-		drawTexturedModalRect(lj, lk, 0, 0, xSize, ySize);
-
-		// PotionEffect
-		displayDebuffEffects();
-
-		// LP/AP
-		drawHeathArmor(0, 0);
-
-		// Mob
-		net.minecraft.client.gui.inventory.GuiInventory.drawEntityOnScreen(
-				lj + 51, lk + 57, 30,
-				(float)(lj + 51) - i, (float)(lk + 57 - 50) - j, entitylittlemaid);
-/*
-		MMM_Client.setTexture(field_110324_m);
-		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-
-		boolean flag1 = (entitylittlemaid.hurtResistantTime / 3) % 2 == 1;
-		if (entitylittlemaid.hurtResistantTime < 10) {
-			flag1 = false;
-		}
-		int i1 = MathHelper.ceil(entitylittlemaid.func_110138_aP());
-		int j1 = MathHelper.ceil(entitylittlemaid.prevHealth);
-		rand.setSeed(updateCounter * 0x4c627);
-
-		// AP
-		int k1 = entitylittlemaid.getTotalArmorValue();
-		for (int j2 = 0; j2 < 10; j2++) {
-			int k3 = 43 + lk;
-			if (k1 > 0) {
-				// int j5 = j + 158 - j2 * 8;
-				int j5 = lj + 86 + j2 * 8;
-				if (j2 * 2 + 1 < k1) {
-					drawTexturedModalRect(j5, k3, 34, 9, 9, 9);
-				}
-				if (j2 * 2 + 1 == k1) {
-					drawTexturedModalRect(j5, k3, 25, 9, 9, 9);
-				}
-				if (j2 * 2 + 1 > k1) {
-					drawTexturedModalRect(j5, k3, 16, 9, 9, 9);
-				}
-			}
-
-			// LP
-			int k5 = 0;
-			if (flag1) {
-				k5 = 1;
-			}
-			int i6 = lj + 86 + j2 * 8;
-			k3 = 19 + lk;
-			if (i1 <= 4) {
-				k3 += rand.nextInt(2);
-			}
-			drawTexturedModalRect(i6, k3, 16 + k5 * 9, 0, 9, 9);
-			if (flag1) {
-				if (j2 * 2 + 1 < j1) {
-					drawTexturedModalRect(i6, k3, 70, 0, 9, 9);
-				}
-				if (j2 * 2 + 1 == j1) {
-					drawTexturedModalRect(i6, k3, 79, 0, 9, 9);
-				}
-			}
-			if (j2 * 2 + 1 < i1) {
-				drawTexturedModalRect(i6, k3, 52, 0, 9, 9);
-			}
-			if (j2 * 2 + 1 == i1) {
-				drawTexturedModalRect(i6, k3, 61, 0, 9, 9);
-			}
-		}
-*/
-		int booster = entitylittlemaid.getExpBooster();
-		if (booster >= ExperienceUtil.getBoosterLimit(entitylittlemaid.getMaidLevel()))
-			boostPlus.setEnabled(false);
-		else boostPlus.setEnabled(true);
-		if (booster <= 1)
-			boostMinus.setEnabled(false);
-		else boostMinus.setEnabled(true);
-
-		// EXPゲージ
-		GlStateManager.colorMask(true, true, true, false);
-		GlStateManager.disableLighting();
-		GlStateManager.disableDepth();
-		int level = entitylittlemaid.getMaidLevel();
-		if (level >= ExperienceUtil.EXP_FUNCTION_MAX) {
-			level--;
-		}
-		float currentxp = entitylittlemaid.getMaidExperience() - ExperienceUtil.getRequiredExpToLevel(level);
-		float nextxp = ExperienceUtil.getRequiredExpToLevel(level+1) - ExperienceUtil.getRequiredExpToLevel(level);
-		drawGradientRect(guiLeft+97, guiTop+7, guiLeft+168, guiTop+18, 0x80202020, 0x80202020);
-		drawGradientRect(guiLeft+98, guiTop+8, guiLeft+98+(int)(69*currentxp/nextxp), guiTop+17, 0xf0008000, 0xf000f000);
-
-		//経験値ブースト
-		drawGradientRect(guiLeft+112, guiTop-16, guiLeft+xSize-16, guiTop, 0x80202020, 0x80202020);
-		drawCenteredString(fontRenderer, String.format("x%d", booster), guiLeft+112+(xSize-128)/2, guiTop-12, 0xffffff);
-
-		// LV数値
-//		GlStateManager.pushMatrix();
-		String lvString = String.format("Lv. %d", entitylittlemaid.getMaidLevel());
-		mc.fontRenderer.drawString(lvString, guiLeft + 108, guiTop + 13 - mc.fontRenderer.FONT_HEIGHT/2, 0xff303030);
-//		mc.fontRendererObj.drawString(lvString, guiLeft + 109, guiTop + 13 - mc.fontRendererObj.FONT_HEIGHT/2, 0xfff0f0f0);
-//		GlStateManager.popMatrix();
-
-		// HP stack
-		// テキスト表示
-		if (RenderInfoPart.getRenderingPart() == 0) {
-			float lhealth = entitylittlemaid.getHealth();
-			if (lhealth > 20) {
-				mc.fontRenderer.drawString(String.format("x%d", MathHelper.floor((lhealth-1) / 20)), guiLeft + 95, guiTop + 64, 0x404040);
-			}
-		}
-
-		GlStateManager.enableLighting();
-		GlStateManager.enableDepth();
-		GlStateManager.colorMask(true, true, true, true);
-
-	}
-
-	protected void drawHeathArmor(int par1, int par2) {
-		boolean var3 = entitylittlemaid.hurtResistantTime / 3 % 2 == 1;
-
-		if (entitylittlemaid.hurtResistantTime < 10) {
-			var3 = false;
-		}
-
-		Minecraft.getMinecraft().getTextureManager().bindTexture(ICONS);
-		GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-
-		int orgnHealth = MathHelper.ceil(entitylittlemaid.getHealth());
-		int orgnLasthealth = orgnHealth + MathHelper.ceil(entitylittlemaid.getLastDamage());
-		this.rand.setSeed(updateCounter * 312871);
-		//		FoodStats var7 = entitylittlemaid.getFoodStats();
-//		int var8 = var7.getFoodLevel();
-//		int var9 = var7.getPrevFoodLevel();
-		IAttributeInstance var10 = entitylittlemaid.getEntityAttribute(SharedMonsterAttributes.MAX_HEALTH);
-		float maxHealth = (float) var10.getAttributeValue();
-		float origAbsorption = entitylittlemaid.getAbsorptionAmount();
-		int maxHealthRows = MathHelper.ceil((maxHealth + origAbsorption) / 20.0F);
-		int healthRows = MathHelper.ceil(orgnHealth / 20f);
-		int var17 = Math.max(10 - (maxHealthRows - 2), 3);
-		float absorption = origAbsorption;
-		int var21 = -1;
-
-		if (entitylittlemaid.isPotionActive(Potion.getPotionById(10))) {
-			var21 = updateCounter % MathHelper.ceil(maxHealth + 5.0F);
-		}
-
-		int ldrawx;
-		int ldrawy;
-
-		// AP
-		int larmor = entitylittlemaid.getTotalArmorValue();
-		if (larmor == 0) {
-			RenderInfoPart.setEnabled(1, false);
-		} else if (larmor > 0) {
-			RenderInfoPart.setEnabled(1, true);
-			if (RenderInfoPart.getRenderingPart() == 1) {
-				ldrawy = guiTop + 64;
-				for (int li = 0; li < 10; ++li) {
-						ldrawx = guiLeft + li * 8 + 7;
-
-						if (li * 2 + 1 < larmor) {
-							this.drawTexturedModalRect(ldrawx, ldrawy, 34, 9, 9, 9);
-						}
-						if (li * 2 + 1 == larmor) {
-							this.drawTexturedModalRect(ldrawx, ldrawy, 25, 9, 9, 9);
-						}
-						if (li * 2 + 1 > larmor) {
-							this.drawTexturedModalRect(ldrawx, ldrawy, 16, 9, 9, 9);
-						}
-				}
-			}
-		}
-
-		// LP
-		if (RenderInfoPart.getRenderingPart() == 0) {
-			for (int li = maxHealthRows > healthRows ? 9 : MathHelper.ceil((maxHealth + origAbsorption - 2)/2f) % 10; li >= 0; --li) {
-				int var23 = 16;
-				if (entitylittlemaid.isPotionActive(Potion.getPotionById(19))) {
-					var23 += 36;
-				} else if (entitylittlemaid.isPotionActive(Potion.getPotionById(20))) {
-					var23 += 72;
-				}
-
-//				int var25 = MathHelper.ceil((li + 1) / 10.0F);
-				ldrawx = guiLeft + li % 10 * 8 + 7;
-				ldrawy = guiTop + 64;
-
-				if (orgnHealth <= 4) {
-					ldrawy += this.rand.nextInt(2);
-				}
-				if (li == var21) {
-					ldrawy -= 2;
-				}
-
-				this.drawTexturedModalRect(ldrawx, ldrawy, var3 ? 25 : 16, 0, 9, 9);
-
-				int lhealth = orgnHealth % 20;
-				if (lhealth == 0 && orgnHealth > 0) lhealth = 20;
-				int llasthealth = orgnLasthealth % 20;
-				if (llasthealth == 0 && orgnLasthealth > 0) llasthealth = 20;
-
-				if (var3) {
-					if (li * 2 + 1 < llasthealth) {
-						this.drawTexturedModalRect(ldrawx, ldrawy, var23 + 54, 0, 9, 9);
-					}
-					if (li * 2 + 1 == llasthealth) {
-						this.drawTexturedModalRect(ldrawx, ldrawy, var23 + 63, 0, 9, 9);
-					}
-				}
-
-				if (absorption > 0.0F) {
-					if (absorption == origAbsorption && origAbsorption % 2.0F == 1.0F) {
-						this.drawTexturedModalRect(ldrawx, ldrawy, var23 + 153, 0, 9, 9);
-					} else {
-						this.drawTexturedModalRect(ldrawx, ldrawy, var23 + 144, 0, 9, 9);
-					}
-
-					absorption -= 2.0F;
-				} else {
-					if (li * 2 + 1 < lhealth) {
-						this.drawTexturedModalRect(ldrawx, ldrawy, var23 + 36, 0, 9, 9);
-					}
-					if (li * 2 + 1 == lhealth) {
-						this.drawTexturedModalRect(ldrawx, ldrawy, var23 + 45, 0, 9, 9);
-					}
-				}
-			}
-		}
-
-		// Air
-		ldrawy = guiTop + 46;
-		if (entitylittlemaid.isInsideOfMaterial(Material.WATER)) {
-			int var23 = entitylittlemaid.getAir();
-			int var35 = MathHelper.ceil((var23 - 2) * 10.0D / 300.0D);
-			int var25 = MathHelper.ceil(var23 * 10.0D / 300.0D) - var35;
-
-			for (int var26 = 0; var26 < var35 + var25; ++var26) {
-				ldrawx = guiLeft + var26 * 8 + 86;
-				if (var26 < var35) {
-					this.drawTexturedModalRect(ldrawx, ldrawy, 16, 18, 9, 9);
-				} else {
-					this.drawTexturedModalRect(ldrawx, ldrawy, 25, 18, 9, 9);
-				}
-			}
-		}
-
-	}
-
-	@Override
-	public void drawScreen(int i, int j, float f) {
-		if ((entitylittlemaid.ticksExisted - topTicks) % 30 == 0) {
-			if (!RenderInfoPart.islocked())RenderInfoPart.shiftPart();
-			RenderInfoPart.lock();
-		} else {
-			RenderInfoPart.unlock();
-		}
-
-		super.drawScreen(i, j, f);
-
-		// 事前処理
-		for(int cnt=0;cnt<4;cnt++){
-			visarmorbutton[cnt].visible = true;
-			visarmorbutton[cnt].toggle = entitylittlemaid.isArmorVisible(cnt);
-		}
-		frdmbutton.visible = true;
-		frdmbutton.toggle = entitylittlemaid.isFreedom();
-
-		int ii = i - guiLeft;
-		int jj = j - guiTop;
-
-		if (entitylittlemaid.canChangeModel() && ii > 7 && ii < 96 && jj > 7 && jj < 60) {
-			// ボタンの表示
-			txbutton[0].visible = true;
-			txbutton[1].visible = true;
-			txbutton[2].visible = true;
-			txbutton[3].visible = true;
-
-			// テクスチャ名称の表示
-			GL11.glPushMatrix();
-			GL11.glTranslatef(i - ii, j - jj, 0.0F);
-			GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-//			RenderHelper.disableStandardItemLighting();
-
-			if (entitylittlemaid.textureData.textureBox[0] != null) {
-				String ls1 = entitylittlemaid.textureData.getTextureName(0);
-				String ls2 = entitylittlemaid.textureData.getTextureName(1);
-				int ltw1 = this.mc.fontRenderer.getStringWidth(ls1);
-				int ltw2 = this.mc.fontRenderer.getStringWidth(ls2);
-				int ltwmax = (ltw1 > ltw2) ? ltw1 : ltw2;
-				int lbx = 52 - ltwmax / 2;
-				int lby = 68;
-				int lcolor;
-				lcolor = jj < 20 ? 0xc0882222 : 0xc0000000;
-				GlStateManager.disableLighting();
-				GlStateManager.disableDepth();
-				GlStateManager.colorMask(true, true, true, false);
-				drawGradientRect(lbx - 3, lby - 4, lbx + ltwmax + 3, lby + 8, lcolor, lcolor);
-				drawString(this.mc.fontRenderer, ls1, 52 - ltw1 / 2, lby - 2, -1);
-				lcolor = jj > 46 ? 0xc0882222 : 0xc0000000;
-				drawGradientRect(lbx - 3, lby + 8, lbx + ltwmax + 3, lby + 16 + 4, lcolor, lcolor);
-				drawString(this.mc.fontRenderer, ls2, 52 - ltw2 / 2, lby + 10, -1);
-				GlStateManager.enableLighting();
-				GlStateManager.enableDepth();
-				GlStateManager.colorMask(true, true, true, true);
-			}
-			GL11.glPopMatrix();
-//			RenderHelper.enableStandardItemLighting();
-		} else {
-			txbutton[0].visible = false;
-			txbutton[1].visible = false;
-			txbutton[2].visible = false;
-			txbutton[3].visible = false;
-		}
-		if (ii > 25 && ii < 79 && jj > 24 && jj < 44) {
-			selectbutton.visible = true;
-		} else {
-			selectbutton.visible = false;
-		}
-		if (ii > 96 && ii < xSize && jj > -16 && jj < 0) {
-			GlStateManager.disableLighting();
-			GlStateManager.disableDepth();
-			GlStateManager.colorMask(true, true, true, false);
-			String str = I18n.format("littleMaidMob.gui.text.expboost");
-			int width = fontRenderer.getStringWidth(str);
-			int centerx = guiLeft + 48 + xSize/2;
-			drawGradientRect(centerx - width/2 - 4, guiTop, centerx + width/2 + 4, guiTop + fontRenderer.FONT_HEIGHT, 0xc0202020, 0xc0202020);
-			drawCenteredString(fontRenderer, str, centerx, guiTop, 0xffffff);
-			GlStateManager.enableLighting();
-			GlStateManager.enableDepth();
-			GlStateManager.colorMask(true, true, true, true);
-		}
-
-	}
-
-
 
 	@Override
 	public void updateScreen() {
 		super.updateScreen();
 		updateCounter++;
+		updateButtons();
+	}
+
+	// ------------------------------------------------------------------ what she does
+
+	private ItemStack movementIcon() {
+		if (!entitylittlemaid.isFreedom()) {
+			return new ItemStack(Items.LEAD);
+		}
+		return new ItemStack(entitylittlemaid.isTracer() ? Items.REDSTONE : Items.FEATHER);
+	}
+
+	private String movementName() {
+		String movement = !entitylittlemaid.isFreedom() ? "escort" : entitylittlemaid.isTracer() ? "tracer" : "freedom";
+		return I18n.format("littleMaidMob.gui.movement." + movement);
+	}
+
+	/** For example "Escort: Fencer". What stops her from working comes first. */
+	private String statusText() {
+		String job = entitylittlemaid.getMaidModeString(entitylittlemaid.getMaidModeInt());
+		String state = entitylittlemaid.getMaidModeString();
+		String first = state.equals("Strike") || state.equals("Wait") ? I18n.format("littleMaidMob.mode." + state) : movementName();
+		// Escorter means that she has no job.
+		return job.isEmpty() || job.equals("Escorter") ? first : first + ": " + I18n.format("littleMaidMob.mode." + job);
+	}
+
+	// ------------------------------------------------------------------ drawing
+
+	@Override
+	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+		boolean overPicture = isPointInRegion(PICTURE_X, PICTURE_Y, PICTURE_WIDTH, PICTURE_HEIGHT, mouseX, mouseY);
+		for (GuiButton button : pageButtons) {
+			button.visible = overPicture && entitylittlemaid.canChangeModel();
+		}
+		drawDefaultBackground();
+		super.drawScreen(mouseX, mouseY, partialTicks);
+
+		List<String> tooltip = tooltipAt(mouseX, mouseY);
+		if (tooltip != null) {
+			drawHoveringText(tooltip, mouseX, mouseY);
+		} else {
+			renderHoveredToolTip(mouseX, mouseY);
+		}
+	}
+
+	private List<String> tooltipAt(int mouseX, int mouseY) {
+		for (GuiButton button : buttonList) {
+			if (button instanceof GuiButtonIcon && button.isMouseOver()) {
+				return ((GuiButtonIcon) button).getTooltip();
+			}
+			if (button instanceof GuiButtonArmorToggle && button.isMouseOver()) {
+				return Collections.singletonList(((GuiButtonArmorToggle) button).getTooltip());
+			}
+		}
+		if (isPointInRegion(PICTURE_X, PICTURE_Y, PICTURE_WIDTH, PICTURE_HEIGHT, mouseX, mouseY)) {
+			return Arrays.asList(
+					I18n.format("littleMaidMob.gui.text.model", entitylittlemaid.getModelNameMain()),
+					I18n.format("littleMaidMob.gui.text.armormodel", entitylittlemaid.getModelNameArmor()));
+		}
+		if (isPointInRegion(INFO_X, HEALTH_Y, INFO_WIDTH, 17, mouseX, mouseY)) {
+			return Arrays.asList(
+					I18n.format("littleMaidMob.gui.text.health", MathHelper.ceil(entitylittlemaid.getHealth()), MathHelper.ceil(entitylittlemaid.getMaxHealth())),
+					I18n.format("littleMaidMob.gui.text.armor", entitylittlemaid.getTotalArmorValue()));
+		}
+		if (isPointInRegion(INFO_X, LEVEL_Y, INFO_WIDTH, 11, mouseX, mouseY)) {
+			return Collections.singletonList(I18n.format("littleMaidMob.gui.text.experience", MathHelper.floor(100 * levelProgress())));
+		}
+		if (isPointInRegion(96, -16, xSize - 96, 15, mouseX, mouseY)) {
+			return Collections.singletonList(I18n.format("littleMaidMob.gui.text.expboost"));
+		}
+		if (isPointInRegion(7, 62, xSize - 14, 11, mouseX, mouseY)) {
+			return Collections.singletonList(statusText());
+		}
+		return effectTooltip(mouseX, mouseY);
 	}
 
 	@Override
-	protected void mouseClicked(int i, int j, int k) {
+	protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
+		String title = I18n.format(maidInventory.getName());
+		int titleX = xSize - 8 - fontRenderer.getStringWidth(title);
+		fontRenderer.drawString(title, titleX, 64, TEXT_COLOR);
+		fontRenderer.drawString(shorten(statusText(), titleX - 8 - 6), 8, 64, TEXT_COLOR);
+		fontRenderer.drawString(I18n.format(playerInventory.getName()), 8, 114, TEXT_COLOR);
+	}
+
+	/** The whole text is in the tooltip. */
+	private String shorten(String text, int maxWidth) {
+		if (fontRenderer.getStringWidth(text) <= maxWidth) {
+			return text;
+		}
+		return fontRenderer.trimStringToWidth(text, maxWidth - fontRenderer.getStringWidth("...")) + "...";
+	}
+
+	@Override
+	protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
+		GlStateManager.color(1F, 1F, 1F, 1F);
+		drawPanel();
+		drawEffects();
+		drawPicture(mouseX, mouseY);
+		drawLevel();
+		drawHealth();
+
+		drawRect(guiLeft + 112, guiTop - 16, guiLeft + xSize - 16, guiTop, 0x80202020);
+		drawCenteredString(fontRenderer, "x" + entitylittlemaid.getExpBooster(), guiLeft + 112 + (xSize - 128) / 2, guiTop - 12, 0xffffff);
+		GlStateManager.color(1F, 1F, 1F, 1F);
+	}
+
+	private void drawPanel() {
+		ResourceLocation packPanel = LittleMaidReengaged.cfg_packInventory ? entitylittlemaid.textureData.getGUITexture() : null;
+		mc.getTextureManager().bindTexture(packPanel == null ? PANEL : packPanel);
+		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
+		if (packPanel != null) {
+			// Panels of old packs come from a time when she had no hand slots.
+			mc.getTextureManager().bindTexture(PANEL);
+			drawTexturedModalRect(guiLeft + 115, guiTop + 37, 115, 37, 18, 25);
+			drawTexturedModalRect(guiLeft + 151, guiTop + 37, 151, 37, 18, 25);
+		}
+	}
+
+	/** Large models are made smaller, nothing leaves the field, and a faulty model does not close the game. */
+	private void drawPicture(int mouseX, int mouseY) {
+		if (pictureFailed) {
+			return;
+		}
+		int scale = MathHelper.clamp((int) (Math.min(45F / entitylittlemaid.height, 40F / entitylittlemaid.width)), 1, 30);
+		int x = guiLeft + PICTURE_X + PICTURE_WIDTH / 2 - 1;
+		int y = guiTop + PICTURE_Y + PICTURE_HEIGHT - 3;
+		int factor = new ScaledResolution(mc).getScaleFactor();
+		int depth = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH);
+		// Her name is shown above what the player looks at, and he usually looks at her.
+		Entity lookedAt = mc.getRenderManager().pointedEntity;
+		mc.getRenderManager().pointedEntity = null;
+		GL11.glEnable(GL11.GL_SCISSOR_TEST);
+		GL11.glScissor((guiLeft + PICTURE_X) * factor, mc.displayHeight - (guiTop + PICTURE_Y + PICTURE_HEIGHT) * factor,
+				PICTURE_WIDTH * factor, PICTURE_HEIGHT * factor);
 		try {
-			super.mouseClicked(i, j, k);
-		} catch (IOException e) {
-		}
-/*
-		// 26,8-77,59
-		int ii = i - guiLeft;
-		int jj = j - guiTop;
-
-		// TODO:メイドアセンブル画面を作る
-		if (ii > 25 && ii < 78 && jj > 7 && jj < 60) {
-			// 伽羅表示領域
-			if (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54)) {
-				// Shift+で逆周り
-				LMM_Client.setPrevTexturePackege(entitylittlemaid, k);
-			} else {
-				LMM_Client.setNextTexturePackege(entitylittlemaid, k);
+			GuiInventory.drawEntityOnScreen(x, y, scale, x - mouseX, y - 1.2F * scale - mouseY, entitylittlemaid);
+		} catch (RuntimeException | LinkageError e) {
+			pictureFailed = true;
+			LittleMaidReengaged.LOGGER.error("The model \"{}\" cannot be drawn", entitylittlemaid.getModelNameMain(), e);
+			while (GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH) > depth) {
+				GlStateManager.popMatrix();
 			}
-			LMM_Client.setTextureValue(entitylittlemaid);
+			RenderHelper.disableStandardItemLighting();
+		} finally {
+			mc.getRenderManager().pointedEntity = lookedAt;
+			GL11.glDisable(GL11.GL_SCISSOR_TEST);
+			GlStateManager.color(1F, 1F, 1F, 1F);
 		}
-*/
 	}
+
+	private float levelProgress() {
+		int level = Math.min(entitylittlemaid.getMaidLevel(), ExperienceUtil.EXP_FUNCTION_MAX - 1);
+		float from = ExperienceUtil.getRequiredExpToLevel(level);
+		float to = ExperienceUtil.getRequiredExpToLevel(level + 1);
+		return MathHelper.clamp((entitylittlemaid.getMaidExperience() - from) / (to - from), 0F, 1F);
+	}
+
+	private void drawLevel() {
+		int x = guiLeft + INFO_X;
+		int y = guiTop + LEVEL_Y;
+		drawRect(x, y, x + INFO_WIDTH, y + 11, 0xff373737);
+		drawGradientRect(x + 1, y + 1, x + 1 + (int) ((INFO_WIDTH - 2) * levelProgress()), y + 10, 0xff30a030, 0xff207020);
+		drawCenteredString(fontRenderer, I18n.format("littleMaidMob.gui.text.level", entitylittlemaid.getMaidLevel()), x + INFO_WIDTH / 2, y + 2, 0xffffff);
+		GlStateManager.color(1F, 1F, 1F, 1F);
+	}
+
+	/** Ten hearts. Below them: further rows of hearts as a number, and armour, or the air she has left. */
+	private void drawHealth() {
+		mc.getTextureManager().bindTexture(ICONS);
+		int health = MathHelper.ceil(entitylittlemaid.getHealth());
+		int maxHealth = MathHelper.ceil(entitylittlemaid.getMaxHealth());
+		int fullRows = health <= 0 ? 0 : (health - 1) / 20;
+		int inThisRow = health - fullRows * 20;
+		int heartsInThisRow = Math.min(10, (maxHealth - fullRows * 20 + 1) / 2);
+		int kind = entitylittlemaid.isPotionActive(MobEffects.POISON) ? 36 : entitylittlemaid.isPotionActive(MobEffects.WITHER) ? 72 : 0;
+		rand.setSeed(updateCounter * 312871L);
+		for (int i = 0; i < heartsInThisRow; i++) {
+			int x = guiLeft + INFO_X + i * 7;
+			int y = guiTop + HEALTH_Y + (health <= 4 ? rand.nextInt(2) : 0);
+			drawTexturedModalRect(x, y, 16, 0, 9, 9);
+			if (i * 2 + 1 < inThisRow) {
+				drawTexturedModalRect(x, y, 52 + kind, 0, 9, 9);
+			} else if (i * 2 + 1 == inThisRow) {
+				drawTexturedModalRect(x, y, 61 + kind, 0, 9, 9);
+			}
+		}
+
+		int y = guiTop + SECOND_ROW_Y;
+		if (entitylittlemaid.isInsideOfMaterial(Material.WATER)) {
+			int air = entitylittlemaid.getAir();
+			int full = MathHelper.ceil((air - 2) * 10.0D / 300.0D);
+			int bubbles = MathHelper.ceil(air * 10.0D / 300.0D);
+			for (int i = 0; i < bubbles; i++) {
+				drawTexturedModalRect(guiLeft + INFO_X + i * 7, y, i < full ? 16 : 25, 18, 9, 9);
+			}
+			return;
+		}
+		int armor = entitylittlemaid.getTotalArmorValue();
+		if (armor > 0) {
+			drawTexturedModalRect(guiLeft + INFO_X, y, 34, 9, 9, 9);
+		}
+		if (fullRows > 0) {
+			drawTexturedModalRect(guiLeft + INFO_X + 40, y, 16, 0, 9, 9);
+			drawTexturedModalRect(guiLeft + INFO_X + 40, y, 52 + kind, 0, 9, 9);
+		}
+		if (armor > 0) {
+			fontRenderer.drawString(String.valueOf(armor), guiLeft + INFO_X + 11, y + 1, TEXT_COLOR);
+		}
+		if (fullRows > 0) {
+			fontRenderer.drawString("+" + fullRows * 20, guiLeft + INFO_X + 51, y + 1, TEXT_COLOR);
+		}
+		GlStateManager.color(1F, 1F, 1F, 1F);
+	}
+
+	// ------------------------------------------------------------------ potion effects
+
+	private boolean hasRoomForEffectNames() {
+		return guiLeft - GuiButtonIcon.SIZE - 4 >= EFFECT_WIDTH;
+	}
+
+	private int effectLeft() {
+		return guiLeft - GuiButtonIcon.SIZE - 4 - (hasRoomForEffectNames() ? EFFECT_WIDTH : EFFECT_WIDTH_SMALL);
+	}
+
+	private int effectHeight(int count) {
+		return count > 5 ? (ySize - 32) / (count - 1) : 33;
+	}
+
+	private static String effectName(PotionEffect effect) {
+		String name = I18n.format(effect.getEffectName());
+		return effect.getAmplifier() > 0 ? name + " " + I18n.format("potion.potency." + effect.getAmplifier()) : name;
+	}
+
+	private void drawEffects() {
+		Collection<PotionEffect> effects = entitylittlemaid.getActivePotionEffects();
+		int x = effectLeft();
+		int y = guiTop;
+		for (PotionEffect effect : effects) {
+			Potion potion = effect.getPotion();
+			GlStateManager.color(1F, 1F, 1F, 1F);
+			mc.getTextureManager().bindTexture(INVENTORY_BACKGROUND);
+			if (hasRoomForEffectNames()) {
+				drawTexturedModalRect(x, y, 0, 166, 120, 32);
+			} else {
+				drawRect(x, y, x + 26, y + 26, 0xc0202020);
+				GlStateManager.color(1F, 1F, 1F, 1F);
+			}
+			int margin = hasRoomForEffectNames() ? 7 : 4;
+			if (potion.hasStatusIcon()) {
+				int icon = potion.getStatusIconIndex();
+				drawTexturedModalRect(x + margin - 1, y + margin, icon % 8 * 18, 198 + icon / 8 * 18, 18, 18);
+			}
+			potion.renderInventoryEffect(effect, this, x, y, zLevel);
+			if (hasRoomForEffectNames()) {
+				fontRenderer.drawStringWithShadow(shorten(effectName(effect), 88), x + 28, y + 6, 0xffffff);
+				fontRenderer.drawStringWithShadow(Potion.getPotionDurationString(effect, 1F), x + 28, y + 16, 0x7f7f7f);
+			}
+			y += effectHeight(effects.size());
+		}
+		GlStateManager.color(1F, 1F, 1F, 1F);
+	}
+
+	private List<String> effectTooltip(int mouseX, int mouseY) {
+		List<PotionEffect> effects = new ArrayList<>(entitylittlemaid.getActivePotionEffects());
+		int width = hasRoomForEffectNames() ? EFFECT_WIDTH - 4 : EFFECT_WIDTH_SMALL - 2;
+		if (effects.isEmpty() || mouseX < effectLeft() || mouseX >= effectLeft() + width || mouseY < guiTop) {
+			return null;
+		}
+		int index = (mouseY - guiTop) / effectHeight(effects.size());
+		if (index >= effects.size()) {
+			return null;
+		}
+		return Arrays.asList(effectName(effects.get(index)), Potion.getPotionDurationString(effects.get(index), 1F));
+	}
+
+	// ------------------------------------------------------------------ clicks
 
 	@Override
-	protected void actionPerformed(GuiButton par1GuiButton) {
-		int booster = entitylittlemaid.getExpBooster();
-		switch (par1GuiButton.id) {
-		case 100 :
+	protected void actionPerformed(GuiButton button) throws IOException {
+		switch (button.id) {
+		case BUTTON_MODEL_PREVIOUS:
 			entitylittlemaid.setNextTexturePackege(0);
-			entitylittlemaid.setTextureNames();
-			entitylittlemaid.syncModelNames();
+			modelChanged();
 			break;
-		case 101 :
+		case BUTTON_MODEL_NEXT:
 			entitylittlemaid.setPrevTexturePackege(0);
-			entitylittlemaid.setTextureNames();
-			entitylittlemaid.syncModelNames();
+			modelChanged();
 			break;
-		case 110 :
+		case BUTTON_ARMOR_PREVIOUS:
 			entitylittlemaid.setNextTexturePackege(1);
-			entitylittlemaid.setTextureNames();
-			entitylittlemaid.syncModelNames();
+			modelChanged();
 			break;
-		case 111 :
+		case BUTTON_ARMOR_NEXT:
 			entitylittlemaid.setPrevTexturePackege(1);
-			entitylittlemaid.setTextureNames();
-			entitylittlemaid.syncModelNames();
+			modelChanged();
 			break;
-		case 200 :
-			int ldye = 0;
-			if (mc.player.capabilities.isCreativeMode) {
-				ldye = 0xffff;
-			} else {
-				for (ItemStack lis : mc.player.inventory.mainInventory) {
-					if (!lis.isEmpty() && lis.getItem() == Items.DYE) {
-						ldye |= (1 << (15 - lis.getItemDamage()));
-					}
-				}
+		case BUTTON_MODEL:
+			mc.displayGuiScreen(new GuiTextureSelect(this, entitylittlemaid, availableColors(), true));
+			break;
+		case BUTTON_TARGETS:
+			mc.displayGuiScreen(new GuiIFF(mc.world, mc.player, entitylittlemaid, this));
+			break;
+		case BUTTON_MOVEMENT:
+			entitylittlemaid.requestFreedom(!entitylittlemaid.isFreedom());
+			break;
+		case BUTTON_BOOST_MINUS:
+			setBoost(entitylittlemaid.getExpBooster() - 1);
+			break;
+		case BUTTON_BOOST_PLUS:
+			setBoost(entitylittlemaid.getExpBooster() + 1);
+			break;
+		default:
+			if (button.id >= BUTTON_ARMOR_LAYER && button.id < BUTTON_ARMOR_LAYER + 4) {
+				GuiButtonArmorToggle clicked = layerButtons[button.id - BUTTON_ARMOR_LAYER];
+				clicked.toggle = !clicked.toggle;
+				entitylittlemaid.setMaidArmorVisible(layerButtons[0].toggle, layerButtons[1].toggle, layerButtons[2].toggle, layerButtons[3].toggle);
+				entitylittlemaid.syncMaidArmorVisible();
 			}
-			isChangeTexture = false;
-			mc.displayGuiScreen(new GuiTextureSelect(this, entitylittlemaid, ldye, true));
-			break;
-		case 300 :
-			visarmorbutton[0].toggle=!visarmorbutton[0].toggle;
-			setArmorVisible();
-			break;
-		case 301 :
-			visarmorbutton[1].toggle=!visarmorbutton[1].toggle;
-			setArmorVisible();
-			break;
-		case 302 :
-			visarmorbutton[2].toggle=!visarmorbutton[2].toggle;
-			setArmorVisible();
-			break;
-		case 303 :
-			visarmorbutton[3].toggle=!visarmorbutton[3].toggle;
-			setArmorVisible();
-			break;
-		case 311 :
-			frdmbutton.toggle=!frdmbutton.toggle;
-			entitylittlemaid.requestFreedom(frdmbutton.toggle);
-			entitylittlemaid.handleStatusUpdate((byte) (frdmbutton.toggle?12:13));
-			break;
-		case 320:
-			booster-=2;
-		case 321:
-			entitylittlemaid.setExpBooster(++booster);
-			entitylittlemaid.syncExpBoost();
 			break;
 		}
 	}
 
-	protected void setArmorVisible() {
-		entitylittlemaid.setMaidArmorVisible(visarmorbutton[0].toggle, visarmorbutton[1].toggle, visarmorbutton[2].toggle, visarmorbutton[3].toggle);
-		entitylittlemaid.syncMaidArmorVisible();
+	private void modelChanged() {
+		pictureFailed = false;
+		entitylittlemaid.setTextureNames();
+		entitylittlemaid.syncModelNames();
+	}
+
+	private void setBoost(int boost) {
+		entitylittlemaid.setExpBooster(boost);
+		entitylittlemaid.syncExpBoost();
+	}
+
+	/** One bit for each colour the player has a dye for. */
+	private int availableColors() {
+		if (mc.player.capabilities.isCreativeMode) {
+			return 0xffff;
+		}
+		int colors = 0;
+		for (ItemStack stack : mc.player.inventory.mainInventory) {
+			if (stack.getItem() == Items.DYE) {
+				colors |= 1 << (15 - stack.getItemDamage());
+			}
+		}
+		return colors;
 	}
 
 	@Override
 	public void onGuiClosed() {
 		super.onGuiClosed();
-		 entitylittlemaid.onGuiClosed();
-		if (isChangeTexture) {
-			entitylittlemaid.sendTextureToServer();
-		}
+		entitylittlemaid.onGuiClosed();
 	}
-
-	private void displayDebuffEffects() {
-		// ポーションエフェクトの表示
-		int lx = guiLeft - 124;
-		int ly = guiTop;
-		Collection collection = entitylittlemaid.getActivePotionEffects();
-		if (collection.isEmpty()) {
-			return;
-		}
-		int lh = 33;
-		if (collection.size() > 5) {
-			lh = 132 / (collection.size() - 1);
-		}
-		for (Iterator iterator = entitylittlemaid.getActivePotionEffects().iterator(); iterator.hasNext();) {
-			PotionEffect potioneffect = (PotionEffect) iterator.next();
-			Potion potion = potioneffect.getPotion();//Potion.potionTypes[potioneffect.getPotionID()];
-			GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-			Minecraft.getMinecraft().getTextureManager().bindTexture(new ResourceLocation("textures/gui/container/inventory.png"));
-			drawTexturedModalRect(lx, ly, 0, ySizebk, 140, 32);
-
-			if (potion.hasStatusIcon()) {
-				int i1 = potion.getStatusIconIndex();
-				drawTexturedModalRect(lx + 6, ly + 7, 0 + (i1 % 8) * 18,
-						ySizebk + 32 + (i1 / 8) * 18, 18, 18);
-			}
-			String ls = I18n.format(potion.getName());
-			if (potioneffect.getAmplifier() > 0) {
-				ls = (new StringBuilder()).append(ls).append(" ")
-						.append(I18n.format((new StringBuilder())
-								.append("potion.potency.")
-								.append(potioneffect.getAmplifier())
-								.toString())).toString();
-			}
-			mc.fontRenderer.drawString(ls, lx + 10 + 18, ly + 6, 0xffffff);
-			// TODO ここもよく分からん
-			String s1 = Potion.getPotionDurationString(potioneffect, 1);
-			mc.fontRenderer.drawString(s1, lx + 10 + 18, ly + 6 + 10, 0x7f7f7f);
-			ly += lh;
-		}
-	}
-
 }

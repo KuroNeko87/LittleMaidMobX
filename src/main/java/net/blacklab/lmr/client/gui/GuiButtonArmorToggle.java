@@ -2,7 +2,6 @@ package net.blacklab.lmr.client.gui;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
@@ -92,32 +91,9 @@ public class GuiButtonArmorToggle extends GuiButton {
 		hovered = mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
 	}
 
-	@Override
-	public void drawButtonForegroundLayer(int mouseX, int mouseY) {
-		// TODO 自動生成されたメソッド・スタブ
-		super.drawButtonForegroundLayer(mouseX, mouseY);
-		showHoverText(Minecraft.getMinecraft(), mouseX, mouseY);
-	}
-
-	protected void showHoverText(Minecraft mcMinecraft, int mx, int my){
-		if(hovered){
-			GlStateManager.disableLighting();
-			GlStateManager.disableDepth();
-			GlStateManager.colorMask(true, true, true, false);
-			FontRenderer fRenderer = mcMinecraft.getRenderManager().getFontRenderer();
-			int lcolor = 0xc0000000;
-			String viewString = I18n.format(showText.concat(getTaleString()));
-			int fx = fRenderer.getStringWidth(viewString);
-			drawGradientRect(mx+4, my+4, mx+4+fx+4, my+4+8+4, lcolor, lcolor);
-			drawCenteredString(fRenderer, viewString, mx+fx/2+6, my+6, 0xffffffff);
-			GlStateManager.enableLighting();
-			GlStateManager.enableDepth();
-			GlStateManager.colorMask(true, true, true, true);
-		}
-	}
-
-	protected String getTaleString() {
-		return toggle ? ".hide" : ".show";
+	/** Drawn by the screen, above everything else. */
+	public String getTooltip() {
+		return I18n.format(showText + (toggle ? ".hide" : ".show"));
 	}
 
 }

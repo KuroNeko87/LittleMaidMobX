@@ -30,7 +30,7 @@
 | D-P2-07 | 2026-12-31 | P2A-2 starts | Approved, done |
 | D-P2-08 | 2026-12-31 | Every change is documented with its reason, in `CHANGES.md` | Approved |
 | D-P2-09 | 2026-12-31 | Project images come from the maintainer's pixel branding kit and are used unchanged, with the content credentials they contain | Approved |
-| D-P2-10 | 2026-12-31 | GUI-1 starts | Approved |
+| D-P2-10 | 2026-12-31 | GUI-1 starts | Approved, done |
 | D-P1-06 | 2026-12-31 | The ReBirth change list is included with the original titles, unchanged | Approved, done |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
 
@@ -38,7 +38,7 @@
 
 | ID | Question | Proposal |
 |---|---|---|
-| D-GUI-01 | What stands where "InsideSkirt" is now? | The model name, with the old title as its tooltip |
+| D-GUI-01 | What stands where "InsideSkirt" is now? | Since GUI-1 the old title is still there, and the model names are the tooltip of her picture. Proposal now: keep it so |
 | D-GUI-02 | Does the Tracer button cost redstone? | Classic: one redstone dust, as today. Enhanced: free |
 | D-GUI-03 | How many protected slots at first? | Classic: none, as today. Enhanced: the first nine |
 | D-GUI-04 | Commands from the Maid Manager to far maids | Both presets: loaded maids in the same dimension. Unloaded maids: Enhanced only, done when she loads |

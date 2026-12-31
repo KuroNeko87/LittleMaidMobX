@@ -3424,9 +3424,11 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public void setSwinging(int pArm, EnumSound pSound, boolean force) {
 		if(!pSound.equals(EnumSound.Null)) playLittleMaidSound(pSound, force);
 		if (mstatSwingStatus[pArm].setSwinging()) {
-			maidAvatar.swingProgressInt = -1;
-//			maidAvatar.swingProgressInt = -1;
-			maidAvatar.isSwingInProgress = true;
+			if (maidAvatar != null) {
+				// On the client she can swing her arm before her first tick.
+				maidAvatar.swingProgressInt = -1;
+				maidAvatar.isSwingInProgress = true;
+			}
 		}
 	}
 
