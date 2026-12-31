@@ -1,11 +1,20 @@
-/build.gradle
+# Build output
+/build/
+/.gradle/
+/bin/
+/out/
+
+# Test runs
+/run/
+/verification/
+
+# Editors
+/.idea/
+/*.iml
 /.settings/
 /.project
-/eclipse/
-/.gradle/
-/build/
-/bin/
 /.classpath
-/run/
-/LittleMaidReengaged.1.9_Client.launch
-/LittleMaidReengaged.1.9_Server.launch
+/.vscode/
+
+# Local only
+/.commitmsg

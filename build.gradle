@@ -1,0 +1,100 @@
+plugins {
+    id 'java'
+    id 'com.cleanroommc.cleanroomgradle'
+}
+
+group = mod_group
+version = mod_version
+
+def portCompiles = port_compiles.toBoolean()
+
+base {
+    archivesName = mod_name
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(java_version.toInteger())
+    }
+}
+
+// CleanroomGradle adds the Minecraft, Forge and Cleanroom repositories itself.
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation cleanroom.userdev(cleanroom_version)
+
+    testImplementation platform("org.junit:junit-bom:${junit_version}")
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '2000']
+}
+
+// The same sources must always give the same JAR.
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.withType(JavaExec).configureEach {
+    systemProperty 'foundation.loadsall', 'true'
+}
+
+test {
+    useJUnitPlatform()
+    systemProperty 'lmmx.java', java_version
+    systemProperty 'lmmx.modId', mod_id
+}
+
+// ---------------------------------------------------------------- baseline
+
+// The repository must keep the exact source of the 2019 release in its history.
+tasks.register('verifyBaseline') {
+    group = 'verification'
+    description = 'Checks that the 2019 release source is unchanged in the history.'
+    def dir = layout.projectDirectory.asFile
+    def tag = baseline_tag
+    def expected = baseline_commit
+    def git = { String... a ->
+        def p = new ProcessBuilder(['git', *a] as String[]).directory(dir).redirectErrorStream(true).start()
+        def out = p.inputStream.text.trim()
+        [p.waitFor(), out]
+    }
+    doLast {
+        def (code, commit) = git('rev-parse', "${tag}^{commit}")
+        if (code != 0 || commit != expected) {
+            throw new GradleException("Tag ${tag} should be ${expected}, found: ${commit}")
+        }
+        code = git('merge-base', '--is-ancestor', expected, 'HEAD')[0]
+        if (code != 0) {
+            throw new GradleException("${expected} is not in the history of this branch")
+        }
+        println "Baseline ${tag} verified: ${expected}"
+    }
+}
+check.dependsOn 'verifyBaseline'
+
+// ---------------------------------------------------------------- port progress
+
+// Compiles the mod and lists what is left to port. Never fails the build.
+tasks.register('portReport', JavaCompile) {
+    group = 'verification'
+    description = 'Lists the compile errors left in the historical sources.'
+    source = sourceSets.main.java
+    classpath = sourceSets.main.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir('port-report')
+    options.failOnError = false
+    outputs.upToDateWhen { false }
+}
+
+if (!portCompiles) {
+    tasks.named('compileJava') { enabled = false }
+    tasks.named('jar') { enabled = false }
+    tasks.matching { it.name in ['reobfJar', 'remapJar'] }.configureEach { enabled = false }
+}

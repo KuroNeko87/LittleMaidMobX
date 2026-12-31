@@ -1,0 +1,74 @@
+source,reference,report,class,status,evidence,milestone
+Verclene GitHub,"84, 87",World does not load after hiring a maid (Japanese),Defect,Present in 8.0.1.66,Reproduced on a server,P2A-1
+CurseForge issue,"1, 12",Server crash: client class loaded,Defect,Present in 8.0.1.66,Reproduced,P2
+CurseForge comment,player comments,"Server crashes with the mod, not with EBLib alone",Defect,Same as CurseForge 1 and 12,Reproduced,P2
+CurseForge issue,8,Client crash on a server (peko build),Historical report,Other build,Not checked,P2A-2
+Verclene GitHub,145,"Crash when maids kill mobs, with The Betweenlands",Defect,Cause known: Firis b52e222,Read,P2A-1
+CurseForge issue,17,Crash on kill; a later comment adds item pickup,Historical report,Unknown cause,Not reproduced with the owner offline,P0b client run
+CurseForge comment,player comment,Game crashes every time they kill a mob,Historical report,Same as CurseForge 17,Not reproduced,P0b client run
+CurseForge comment,player comment,Tamed maid vanishes without reason,Defect,"Likely one of the causes in the assessment, section 3",Partly reproduced,P2A-1
+CurseForge comment,player comment,In a LAN world maids ignore everyone but the host,Defect,Likely fixed by Firis 4863f45,Read,P2A-2
+CurseForge comment,player comment,No teleport; maids stuck at doors (1.12),Defect,"Verclene 71d7ca1, aab178c and follow-ups",Read,P2A-4
+CurseForge comment,player comments,EBLib needed but not stated,Defect,Present in 8.0.1.66,Reproduced,P2
+CurseForge comment,player comments,1.12.2 version crashes the game,Historical report,No details; missing EBLib is likely,Not confirmed,P2
+CurseForge comment,player comments,"Which model packs work, and where to put them",Documentation,,Read,"P2A-3, P7"
+Verclene GitHub,141,Unlimited hiring with one cake in the off hand,Defect,"Fixed by Verclene d1f2d8b, after 8.0.1.66",Read,P2A-1
+Verclene GitHub,"62, 139","Crash after putting items in a chest, or when the chest is full (Japanese)",Defect,62 closed before the split; 139 reported in 2018 on another build,Not reproduced,P2A-1
+Verclene GitHub,75,Crash when revived from death (Japanese),Defect,Fixed by Verclene 73ab66c; code changed since,Check,P2A-1
+Verclene GitHub,108,Friend/foe list not saved (Japanese),Defect,Fixed by Verclene 5c84b38,Read,P2A-2
+Verclene GitHub,134,Held item not shown after login,Defect,Fixed by Verclene 0404659,Read,P2A-2
+Verclene GitHub,133,Move packets to NBT,Design,Replaced by our network layer,Read,P2A-2
+Verclene GitHub,"113, 125, 129, 130, 136",Sponge problems,Environmental,Outside our platform,-,None
+Verclene GitHub,"114, 34","Crash when farming potatoes, carrots, beetroot",Defect,34 fixed before the split; 114 is on a later build,Check,P2A-4
+Verclene GitHub,47,Maids cannot walk through open doors,Defect,"Fixed by Verclene 71d7ca1, after 8.0.1.66",Read,P2A-4
+Verclene GitHub,65,Maids stuck on rails,Defect,Fixed by Verclene f179d24,Read,P2A-4
+Verclene GitHub,70,Maid shakes and gets stuck above or below the player (open),Defect,Open upstream,Not checked,P2A-4
+Verclene GitHub,"120, 126",Teleport while working; landing spot too limited,Defect,Fixed with the teleport series,Read,P2A-4
+Verclene GitHub,"25, 29",Maids do not follow to the Nether or on /tp,Limitation,Closed upstream,Check,P2A-4
+Verclene GitHub,"117, 85",Error in the avoid-player AI,Defect,Fixed by Verclene 26ab605,Check,P2A-4
+Verclene GitHub,122,Maid set free on contract,Defect,Fixed by Verclene a7563c3,Read,P2A-4
+Verclene GitHub,127,Fencer drawn to distant enemies,Design,Changed by Verclene d71f5a4,Read,P2A-4
+Verclene GitHub,"83, 137",Maids do not play in the snow,Defect,83 fixed by afdc989; 137 open,Check,P2A-4
+Verclene GitHub,91,"Fencers cannot attack some mobs (open, Japanese)",Limitation,Open upstream,Not checked,P2A-4
+Verclene GitHub,138,Register key does not change mode (open),Defect,Open upstream,Not checked,P2A-4
+Verclene GitHub,20,Archers hit friends,Design,Firis adds a setting,Read,P3
+Verclene GitHub,"53, 118, 119",1.6.2 models do not load,Defect,Converter is off in the published JAR,Read,P2A-3
+Verclene GitHub,142,"Glowing armour textures turn white (open, Japanese)",Defect,Open upstream,Not checked,P2A-3
+Verclene GitHub,"13, 112",Player skin damaged by the mod,Defect,Closed upstream,Check,P2A-3
+CurseForge issue,9,Breaking skins,Historical report,May be the same as 13 and 112,Not checked,P2A-3
+Verclene GitHub,42,Tall maids do not look at the player,Defect,Closed; see Firis 33a35eb,Read,P2A-3
+Verclene GitHub,41,New version cannot load an old world,Compatibility,Closed as will not fix,-,P3A
+Verclene GitHub,8,Crash on kill leaves a broken world,Defect,Closed before the split,-,P2A-1
+Verclene GitHub,27,Damaged items picked up wrongly,Defect,Closed before the split,-,P4 test
+Verclene GitHub,33,Collecting locked arrows,Exploit,Closed before the split,Check,P4 test
+Verclene GitHub,121,ImmersiveEngineering conflict (open),Compatibility,In Primitive Start,Not checked,P5
+Verclene GitHub,146,IC2 conflict (open),Compatibility,In Primitive Start,Not checked,P5
+Verclene GitHub,131,BiblioCraft chairs (open),Compatibility,Not in Primitive Start,-,Backlog
+Verclene GitHub,15,Maid not shown on the shoulder,Defect,Closed before the split,Check,P2A-4
+CurseForge issue,15,Maid will not ride on your head,Historical report,,Not checked,P2A-4
+CurseForge issue,13,Name shows as entity.LittleMaid.name,Defect,Missing translation line,Read,P2
+CurseForge issue,"2, 6",Spawn egg appears in every creative tab,Defect,Present in 8.0.1.66,Reported twice,P2
+CurseForge issue,3,Maids will not use Tinkers' Construct swords,Compatibility,Fencer trigger list,Not checked,P5
+CurseForge issue,4,No tooltips in the maid window,Defect,Fixed by Firis e93dfda,Read,P2A-4
+CurseForge issue,11,Maid stuck on a fairy,Historical report,Needs details,Not checked,P5
+CurseForge issue,5,Crash when the maid is hit (1.7.10),Historical report,Other version,-,None
+Throwing-Disc-Backport GitHub,48,Rare crash when a Firis maid throws an item (index -1),Defect,Same slot lookup as in Arcus,Reported,P2A-1
+CurseForge comment,player comments,Every player looks different after installing,Defect,LMMX-013: own steve.png,Read,P2
+CurseForge comment,player comments,Does it work on servers? It does not,Defect,LMMX-007 to 011,Reproduced,P2
+CurseForge comment,player comments,Crash when her inventory is full,Defect,LMMX-014,See register,P2A-1
+CurseForge comment,player comments,Maximum health drops to one or two hearts,Historical report,Unknown cause,Not tried,P2A-1
+CurseForge comment,player comments,No sound without a voice pack; how to install voices,Documentation,Guide needed,Read,"P2A-3, P7"
+CurseForge comment,player comment,Crash with BetterPortals,Compatibility,Not checked,Reported,Backlog
+CurseForge comment,player comment,Crash with Avatar Mod 2,Compatibility,Not checked,Reported,Backlog
+CurseForge comment,player comment,Some models do not hold items (peko build),Historical report,Other build,Not checked,P2A-3
+CurseForge comment,player comments,Links in the description are dead,Documentation,New page,Read,P7S
+CurseForge comment,player comment,Retexture maids with a resource pack,Request,BL-10,Read,Backlog
+CurseForge comment,player comments,Cushions (Zabuton) wanted,Request,BL-08,Read,Backlog
+CurseForge comment,pack author,The peko build must not be uploaded again,Licence,D-P1-05: never used,Read,-
+Japanese wiki,littleMaidMob pages,"Crash when a tool breaks, Ripper and Bloodsucker",Historical report,LMMX-015: not reproduced,See register,P2A-1
+Japanese wiki,littleMaidMob pages,Cook burns wooden tools as fuel,Limitation,Protected slots help,Not tried,P2A-4
+Japanese wiki,littleMaidMob pages,Fuel lost while cooking with a full inventory,Historical report,"Item loss, needs a test",Not tried,P2A-1
+Japanese wiki,littleMaidMob pages,Armour or colour shown only after an update,Historical report,,Not tried,P2A-2
+Japanese wiki,littleMaidMob pages,Healer and torch layer keep working while she waits,Intended,Keep,Read,P2A-4
+Japanese wiki,littleMaidMob pages,The ymntSet pack does not load,Compatibility,,See PACK_COMPATIBILITY if included,P2A-3
+Japanese wiki,blog,MORU voice pack: the readme inside the folder stops Firis from loading it,Defect,Our loader must ignore other files,Read,P2A-3

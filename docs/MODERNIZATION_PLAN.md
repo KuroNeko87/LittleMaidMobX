@@ -1,0 +1,49 @@
+# Plan
+
+Order: maids and items first, then servers and multiplayer, then packs, then comfort.
+
+| ID | Outcome | Done when |
+|---|---|---|
+| P0 | The original is understood | Assessment, ledgers, both client and server baselines |
+| P1 | The project can be built | Clean build from a fresh clone, records in place |
+| P2 | The original runs on Cleanroom, client and server | No errors from the mod in either log. LMMX-007, 008, 009, 011, 013, 021, 022 fixed with tests |
+| **P2A-1** | **Maids and items are safe** | LMMX-001 to 006, 012, 014, 015, 017 fixed. Each test failed before the fix. 100 restarts with the 23 test maids, nothing lost. **Maid registry running** |
+| P2A-2 | Multiplayer is safe | LMMX-010, 018 to 020. Every action refused for the wrong player, distance, dimension, value |
+| GUI-1 | New main screen on the new network layer | Client screenshots at all sizes, two players at once |
+| P2A-3 | Packs load: MF-1 textures, MF-2 model classes, MF-3 voices | The 28 packs that work in Firis, with every look drawn, and the MORU voice pack. Missing pack comes back by itself |
+| GUI-2 | Model, armour and sound browsers | Usable with 3,000 textures, measured |
+| P2A-4 | Jobs, doors, rails, teleport | Every 8.0.1.66 job passes its test |
+| GUI-3 | Movement, calm or aggressive, target settings, protected slots | Old friend/foe files imported. Protected slots pass every storing test |
+| GUI-4 | Maid Manager screen | Opens and searches without loading a chunk, proven by a counter |
+| P3 | Presets and settings | Every setting documented and tested |
+| P3A | Old worlds upgrade | 8.0.1.66 and Firis: 23 of 23 maids, every field |
+| MF-4, MF-5 | Difficult packs, speed | Result recorded for every pack |
+| GUI-5 | Addon API | One example addon builds against it |
+| P4 | Automatic tests complete | All of the above run with one command |
+| P5 | Primitive Start | Scenarios in INTEROPERABILITY_MATRIX pass on a copy of the pack |
+| P6 | Audit and speed | Targets below |
+| P7, GUI-7 | Guide, wiki, screenshots | A pack author can use it without reading code |
+| P7S | CurseForge page | Draft approved |
+| P8 | Release candidate | Checklist, lowest Cleanroom version decided |
+| P9 | Release | Maintainer's approval |
+
+GUI-0 is done: `gui/GUI_FEATURE_PARITY.md`. GUI-6 is part of P4 and P8.
+
+## Why the registry comes early
+
+It changes how a maid is created, unloaded, killed and saved. Adding it after P2A-1 would mean testing all of that twice.
+
+## Manual tests
+
+Three sessions, not more: after P2A-2, after GUI-4, and at P8. Everything else runs automatically.
+
+## Targets
+
+| What | Target |
+|---|---|
+| Lost maids or items | 0 in 100 restarts |
+| Idle maid | Not slower than 8.0.1.66 |
+| 25 fighting maids | At most 5 ms per tick on the test computer |
+| 100 maids | Playable: under 20 ms per tick on average |
+| Model browser, 3,000 textures | Opens in under one second, no visible stutter |
+| Primitive Start | Two hours without an error from this mod |

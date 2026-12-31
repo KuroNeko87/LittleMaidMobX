@@ -1,0 +1,37 @@
+# Decisions
+
+| ID | Date | Decision | Status |
+|---|---|---|---|
+| D-P0-01 | 2026-12-31 | Mod ID `lmreengaged`, saved names and public classes stay. Shown name LittleMaidMobX | Approved |
+| D-P0-02 | 2026-12-31 | Best implementation per subsystem | Approved, checked per subsystem |
+| D-P0-03 | 2026-12-31 | Cleanroom and Java 25 only | Approved |
+| D-P0-04 | 2026-12-31 | Next version 8.2.0 | Provisional. No conflict found |
+| D-P0-05 | 2026-12-31 | Develop on Cleanroom 0.7.21. Lowest supported version decided by tests | Approved |
+| D-P0-06 | 2026-12-31 | One JAR. No unlicensed code. Ask firis-games about LMLibrary | Approved. Letter ready |
+| D-P0-07 | 2026-12-31 | Presets Classic and Enhanced, same saves, each setting can be changed. No milk | Approved |
+| D-P0-08 | 2026-12-31 | New repository with the full upstream history. Nothing is pushed without approval | Approved, done in P1 |
+| D-P0-09 | 2026-12-31 | Pack code only after approval per pack. Never called a sandbox | Approved |
+| D-P0-10 | 2026-12-31 | Non-commercial | Approved |
+| D-P0-11 | 2026-12-31 | P1 starts while P0b continues. No general production work yet | Approved |
+| D-P0-12 | 2026-12-31 | ReBirth's loader as our base | **Replaced by D-P1-01** |
+| D-P0-13 | 2026-12-31 | Classic uses up dyes, Enhanced does not. Own setting, not tied to the preset | Approved |
+| D-P0-14 | 2026-12-31 | Real screenshots for the CurseForge gallery. Illustrated logo and banner where allowed | Approved |
+| D-P0-15 | 2026-12-31 | Modrinth later. Reasons: automatic enrolment in its revenue programme beside a non-commercial licence, and its content rules for page images. Review before any later use | Approved |
+| D-P1-01 | 2026-12-31 | Own model framework inside the core. No model library needed | Approved |
+| D-P1-02 | 2026-12-31 | ReBirth and its Model Loader are reference only. **No code is copied** | Approved |
+| D-P1-03 | 2026-12-31 | The interface follows the 17 screenshots of the 1.20.1 version. Replaces the tab design | Approved |
+| D-P1-04 | 2026-12-31 | EBLib is replaced, not included | Done in P2 |
+| D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
+
+## Open
+
+| ID | Question | Proposal |
+|---|---|---|
+| D-GUI-01 | What stands where "InsideSkirt" is now? | The model name, with the old title as its tooltip |
+| D-GUI-02 | Does the Tracer button cost redstone? | Classic: one redstone dust, as today. Enhanced: free |
+| D-GUI-03 | How many protected slots at first? | Classic: none, as today. Enhanced: the first nine |
+| D-GUI-04 | Commands from the Maid Manager to far maids | Both presets: loaded maids in the same dimension. Unloaded maids: Enhanced only, done when she loads |
+| D-GUI-05 | Key for the Maid Manager | None set at first, because M is used by map mods |
+| D-P1-06 | Include the ReBirth change list (`LMRB_COMMIT_LEDGER.csv`) with its original titles? | Kept out of the first commit until decided |
+| D-AI-01 | Fighting: protect herself, then you, then others; share targets | Enhanced only |
+| D-AI-02 | Swords, shears and bows of maids whose owner is in creative mode never wear out | Keep |

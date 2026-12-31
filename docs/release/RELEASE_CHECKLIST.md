@@ -1,0 +1,16 @@
+# Release checklist
+
+Publication always needs the maintainer's approval.
+
+- [ ] All priority 1 issues closed, each with a test that failed before the fix
+- [ ] Dedicated server and client pass on every supported Cleanroom version
+- [ ] Both test worlds upgrade: 23 of 23 maids, nothing lost
+- [ ] No class of another project in the JAR. Sources table complete
+- [ ] JAR manifest checked: name, ID, version, no missing entries
+- [ ] Built twice from a fresh clone with the same hash
+- [ ] Not on the page or in the JAR: private names, paths, tool references
+- [ ] README disclosure wording approved
+- [ ] CurseForge: old files stay, licence and required loader stated, real screenshots, note under the illustrated banner as its rules require
+- [ ] CurseForge: reward settings checked against the non-commercial licence
+- [ ] Release notes explain why 8.2.0 follows Firis's 9.3.8
+- [ ] Guide for upgrading, with "back up first"
