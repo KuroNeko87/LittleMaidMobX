@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-import net.blacklab.lib.classutil.FileClassUtil;
+import net.blacklab.lmr.util.helper.LoaderHelper;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.client.resource.OldZipTexturesWrapper;
 import net.blacklab.lmr.entity.maidmodel.IModelEntity;
@@ -310,7 +310,8 @@ public class ModelManager {
 		TextureBox lbox = new TextureBox("Crafter_Steve", new String[] {"", "", ""});
 		lbox.fileName = "";
 
-		lbox.addTexture(0x0c, "/assets/minecraft/textures/entity/steve.png");
+		// The client makes this picture from the game's own skin, see ClassicSkinTexture.
+		lbox.addTexture(0x0c, LittleMaidReengaged.DOMAIN + ":textures/entity/steve_classic.png");
 		if (armorFilenamePrefix != null && armorFilenamePrefix.length > 0) {
 			for (String ls : armorFilenamePrefix) {
 				Map<Integer, ResourceLocation> lmap = new HashMap<Integer, ResourceLocation>();
@@ -571,23 +572,23 @@ public class ModelManager {
 				if(nfile.isDirectory()) {
 					addTexturesDir(nfile, pSearch);
 				} else {
-					String tn = FileClassUtil.getLinuxAntiDotName(nfile.getAbsolutePath());
-					String rmn = FileClassUtil.getLinuxAntiDotName(FileList.dirMods.getAbsolutePath());
+					String tn = LoaderHelper.getLinuxAntiDotName(nfile.getAbsolutePath());
+					String rmn = LoaderHelper.getLinuxAntiDotName(FileList.dirMods.getAbsolutePath());
 					ADDMODEL: if (nfile.getName().endsWith(".class")) {
 						if(DevMode.DEVMODE != DevMode.NOT_IN_DEV){
-							String rdn = FileClassUtil.getLinuxAntiDotName(FileList.dirDevClasses.getAbsolutePath());
+							String rdn = LoaderHelper.getLinuxAntiDotName(FileList.dirDevClasses.getAbsolutePath());
 							if(tn.startsWith(rdn)){
-								addModelClass(FileClassUtil.getClassName(tn, rdn),pSearch);
+								addModelClass(LoaderHelper.getClassName(tn, rdn),pSearch);
 								break ADDMODEL;
 							}
 							for(File f:FileList.dirDevIncludeClasses){
-								String rin = FileClassUtil.getLinuxAntiDotName(f.getAbsolutePath());
+								String rin = LoaderHelper.getLinuxAntiDotName(f.getAbsolutePath());
 								if(tn.startsWith(rin)){
-									addModelClass(FileClassUtil.getClassName(tn, rin),pSearch);
+									addModelClass(LoaderHelper.getClassName(tn, rin),pSearch);
 									break ADDMODEL;
 								}
 							}
-						}else if(tn.startsWith(rmn)) addModelClass(FileClassUtil.getClassName(tn, rmn), pSearch);
+						}else if(tn.startsWith(rmn)) addModelClass(LoaderHelper.getClassName(tn, rmn), pSearch);
 					} else if(nfile.getName().endsWith(".png")) {
 						String s = nfile.getPath().replace('\\', '/');
 						int i = s.indexOf(pSearch[1]);
@@ -595,7 +596,7 @@ public class ModelManager {
 							// 対象はテクスチャディレクトリ
 							addTextureName(s.substring(i), pSearch);
 							if(DevMode.DEVMODE==DevMode.DEVMODE_ECLIPSE) for(File f:FileList.dirDevIncludeClasses){
-								String rin = FileClassUtil.getLinuxAntiDotName(f.getAbsolutePath());
+								String rin = LoaderHelper.getLinuxAntiDotName(f.getAbsolutePath());
 								if(tn.startsWith(rin)){
 									String cname = tn.substring(rin.length()+1);
 									String pr="assets/minecraft/";

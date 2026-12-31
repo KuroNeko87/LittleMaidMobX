@@ -6,6 +6,9 @@ import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.client.entity.EntityLittleMaidForTexSelect;
 import net.blacklab.lmr.client.gui.GuiIFF;
 import net.blacklab.lmr.client.gui.inventory.GuiMaidInventory;
+import net.blacklab.lmr.client.resource.ClassicSkinTexture;
+import net.blacklab.lmr.client.resource.OldZipTexturesWrapper;
+import net.blacklab.lmr.client.resource.SoundResourcePack;
 import net.blacklab.lmr.client.sound.SoundLoader;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.EntityMarkerDummy;
@@ -14,12 +17,12 @@ import net.blacklab.lmr.entity.renderfactory.RenderFactoryMarkerDummy;
 import net.blacklab.lmr.entity.renderfactory.RenderFactoryModelSelect;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.IFF;
-import net.blacklab.lmr.util.helper.CommonHelper;
 import net.blacklab.lmr.util.helper.NetworkHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleItemPickup;
 import net.minecraft.client.renderer.block.model.ModelBakery;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
+import net.minecraft.client.resources.SimpleReloadableResourceManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ResourceLocation;
@@ -77,7 +80,8 @@ public class ProxyClient extends ProxyCommon
 		// アイテム回収のエフェクト
 		// TODO:こっちを使うか？
 //		mc.effectRenderer.addEffect(new EntityPickupFX(mc.theWorld, entity, avatar, -0.5F));
-		CommonHelper.mc.effectRenderer.addEffect(new ParticleItemPickup(CommonHelper.mc.world, entity, pAvatar, 0.1F));
+		Minecraft mc = Minecraft.getMinecraft();
+		mc.effectRenderer.addEffect(new ParticleItemPickup(mc.world, entity, pAvatar, 0.1F));
 	}
 
 	// TODO いらん？
@@ -112,6 +116,16 @@ public class ProxyClient extends ProxyCommon
 		// サウンドパック
 //		LMM_SoundManager.instance.loadDefaultSoundPack();
 		SoundLoader.load();
+	}
+
+	@Override
+	public void registerResources() {
+		Minecraft mc = Minecraft.getMinecraft();
+		SimpleReloadableResourceManager resourceManager = (SimpleReloadableResourceManager) mc.getResourceManager();
+		resourceManager.reloadResourcePack(new SoundResourcePack());
+		resourceManager.reloadResourcePack(new OldZipTexturesWrapper());
+		mc.getSoundHandler().onResourceManagerReload(resourceManager);
+		mc.getTextureManager().loadTexture(ClassicSkinTexture.LOCATION, new ClassicSkinTexture());
 	}
 
 	public boolean isSinglePlayer()

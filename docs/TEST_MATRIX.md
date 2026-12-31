@@ -1,6 +1,6 @@
 # Tests
 
-A test counts only after it has failed once on the old behaviour. **None of the tests below is written yet**, except the setup test. The column "Original" says what the original did.
+A test counts only after it has failed once on the old behaviour. The column "Original" says what the original did. "Unit" tests run with `gradlew build`; `gradlew test -Pchecked=<folder>` runs them on an unpacked older JAR. "Game" tests were run in the maintainer's test workspace and are not in the repository yet, see P4.
 
 ## Maids and items
 
@@ -30,13 +30,14 @@ After each: number of maids by ID, every slot with full item data, job, owner, c
 
 | ID | Test | Issue | Original |
 |---|---|---|---|
-| REG-007 | Server starts, no client class is loaded | LMMX-007 | Stops |
-| REG-008 | Starts with no other mod | LMMX-008 | Stops |
-| REG-009 | Server starts with natural spawning on | LMMX-009 | Stops |
-| REG-011 | Maid lives on a server for ten minutes | LMMX-011 | Stops |
-| REG-013 | JAR contains no file under `assets/minecraft` | LMMX-013 | Contains one |
-| REG-021 | Every name has a translation | LMMX-021 | No |
-| REG-022 | Spawn egg in one tab and in search | LMMX-022 | In all |
+| REG-007 | Server starts, no client class is loaded | LMMX-007 | Stops. **Now passes**, unit and game |
+| REG-008 | Starts with no other mod | LMMX-008 | Stops. **Now passes**, unit and game |
+| REG-009 | Server starts with natural spawning on | LMMX-009 | Stops. **Now passes**, unit and game |
+| REG-011 | Maid lives on a server for ten minutes | LMMX-011 | Stops. **Now passes**, game: 22 of 22 maids, no error, 2.4 ms per tick |
+| REG-013 | JAR replaces no file of the game. The maids' own pictures in `assets/minecraft/textures/entity/littlemaid` stay, packs refer to them | LMMX-013, 032 | Replaces 13. **Now passes**, unit |
+| REG-021 | Every name has a translation | LMMX-021, 034 | No. **Now passes**, unit and game |
+| REG-022 | Spawn egg in one tab and in search | LMMX-022 | In all 12. **Now passes**, game |
+| REG-037 | A maid without a job causes no error | LMMX-033 | An error every tick. **Now passes**, game: 34 cases |
 
 ## Multiplayer
 

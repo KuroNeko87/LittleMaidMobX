@@ -6,6 +6,7 @@
 
 # Test runs
 /run/
+/logs/
 /verification/
 
 # Editors

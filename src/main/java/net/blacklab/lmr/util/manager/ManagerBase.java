@@ -7,7 +7,7 @@ import java.net.MalformedURLException;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-import net.blacklab.lib.classutil.FileClassUtil;
+import net.blacklab.lmr.util.helper.LoaderHelper;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.util.DevMode;
 import net.blacklab.lmr.util.FileList;
@@ -61,13 +61,13 @@ public abstract class ManagerBase {
 				decodeZip(lf);
 			} else if (lf.isDirectory()) {
 				// ディレクトリの解析
-				String md = FileClassUtil.getLinuxAntiDotName(lf.getAbsolutePath());
+				String md = LoaderHelper.getLinuxAntiDotName(lf.getAbsolutePath());
 				if (md.endsWith("/")) {
 					md = md.substring(0, md.length()-1);
 				}
 
 				LittleMaidReengaged.Debug("DIR SEARCH %s", md);
-				String mf = FileClassUtil.getFileName(md);
+				String mf = LoaderHelper.getFileName(md);
 				LittleMaidReengaged.Debug(" SPLICE %s", mf);
 				if (mf.equals(mcv)) {
 					LittleMaidReengaged.Debug("DEBUG START SEARCH DIVIDED FOLDER");
@@ -90,9 +90,9 @@ public abstract class ManagerBase {
 				if (lname.indexOf(getPreFix()) >= 0 && lname.endsWith(".class")) {
 					// 対象クラスファイルなのでロード
 					//ディレクトリはパスを自動で治してくれないので、手動で。
-					loadClass(FileClassUtil.getClassName(
-							FileClassUtil.getLinuxAntiDotName(lf.getAbsolutePath()),
-							FileClassUtil.getLinuxAntiDotName(pRoot.getAbsolutePath())));
+					loadClass(LoaderHelper.getClassName(
+							LoaderHelper.getLinuxAntiDotName(lf.getAbsolutePath()),
+							LoaderHelper.getLinuxAntiDotName(pRoot.getAbsolutePath())));
 				}
 			}else{
 				//ディレクトリの場合は中身も捜索

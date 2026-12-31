@@ -9,11 +9,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
-import net.blacklab.lib.config.ConfigList;
-import net.blacklab.lib.vevent.VEventBus;
 import net.blacklab.lmr.achievements.AchievementsLMRE;
-import net.blacklab.lmr.client.resource.OldZipTexturesWrapper;
-import net.blacklab.lmr.client.resource.SoundResourcePack;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.event.EventHookLMRE;
 import net.blacklab.lmr.item.ItemMaidPorter;
@@ -26,13 +22,11 @@ import net.blacklab.lmr.util.DevMode;
 import net.blacklab.lmr.util.FileList;
 import net.blacklab.lmr.util.FileList.CommonClassLoaderWrapper;
 import net.blacklab.lmr.util.IFF;
+import net.blacklab.lmr.util.SettingsFile;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.blacklab.lmr.util.manager.EntityModeManager;
 import net.blacklab.lmr.util.manager.ModelManager;
 import net.blacklab.lmr.util.manager.StabilizerManager;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.IResourcePack;
-import net.minecraft.client.resources.SimpleReloadableResourceManager;
 import net.minecraft.entity.EnumCreatureType;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
@@ -47,7 +41,6 @@ import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.Mod.EventHandler;
 import net.minecraftforge.fml.common.Mod.Instance;
-import net.minecraftforge.fml.common.ObfuscationReflectionHelper;
 import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
@@ -61,19 +54,18 @@ import net.minecraftforge.registries.IForgeRegistry;
 
 @Mod(
 		modid = LittleMaidReengaged.DOMAIN,
-		name = "LittleMaidReengaged",
+		name = LittleMaidReengaged.NAME,
 		version = LittleMaidReengaged.VERSION,
 		acceptedMinecraftVersions=LittleMaidReengaged.ACCEPTED_MCVERSION,
-		dependencies = LittleMaidReengaged.DEPENDENCIES,
-		updateJSON = "http://mc.el-blacklab.net/lmr-version.json")
+		dependencies = LittleMaidReengaged.DEPENDENCIES)
 public class LittleMaidReengaged {
 
 	public static final String DOMAIN = "lmreengaged";
-	public static final String VERSION = "8.0.1.66";
+	public static final String NAME = "LittleMaidMobX";
+	public static final String VERSION = "8.2.0-dev";
 	public static final String ACCEPTED_MCVERSION = "[1.12.2]";
 	public static final int VERSION_CODE = 1;
 	public static final String DEPENDENCIES = "required-after:forge@[1.12.2-14.23.0.2517,)";
-			//+ "required-after:net.blacklab.lib@[5.2.0.3,)";
 
 	/*
 	 * public static String[] cfg_comment = {
@@ -157,6 +149,7 @@ public class LittleMaidReengaged {
 		Debug("Side=%s; ".concat(format), isRemote, pVals);
 	}
 
+	/** Name of the settings file. It stays as it was, so that existing settings are kept. */
 	public String getName() {
 		return "LittleMaidReengaged";
 	}
@@ -210,9 +203,10 @@ public class LittleMaidReengaged {
 
 		// Config
 		// エラーチェックのため試験的にimportしない形にしてみる
-		ConfigList cfg = new ConfigList();
+		SettingsFile cfg = new SettingsFile();
+		File cfgFile = new File(evt.getModConfigurationDirectory(), getName() + ".cfg");
 		try {
-			cfg.loadConfig(getName(), evt);
+			cfg.load(cfgFile);
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
@@ -254,7 +248,7 @@ public class LittleMaidReengaged {
 		}
 
 		try {
-			cfg.saveConfig(getName(), evt);
+			cfg.save(cfgFile);
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
@@ -309,15 +303,9 @@ public class LittleMaidReengaged {
 
 		NetworkRegistry.INSTANCE.registerGuiHandler(instance, new GuiHandler());
 
-		if (CommonHelper.isClient) {
-			SimpleReloadableResourceManager resourceManager = ((SimpleReloadableResourceManager)Minecraft.getMinecraft().getResourceManager());
-			resourceManager.reloadResourcePack(new SoundResourcePack());
-			resourceManager.reloadResourcePack(new OldZipTexturesWrapper());
-			Minecraft.getMinecraft().getSoundHandler().onResourceManagerReload(resourceManager);
-		}
+		proxy.registerResources();
 
 		MinecraftForge.EVENT_BUS.register(new EventHookLMRE());
-		VEventBus.instance.registerListener(new EventHookLMRE());
 	}
 
 	// public static ProxyClient.CountThread countThread;
@@ -358,8 +346,7 @@ public class LittleMaidReengaged {
 						)
 				{
 					EntityRegistry.addSpawn(EntityLittleMaid.class, cfg_spawnWeight, cfg_minGroupSize, cfg_maxGroupSize, EnumCreatureType.CREATURE, biome);
-					System.out.println("Registering spawn in " + biome.getBiomeName());
-					Debug("Registering maids to spawn in " + biome.getBiomeName());
+					Debug("Registering maids to spawn in " + biome.getRegistryName());
 				}
 			}
 		}

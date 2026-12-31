@@ -24,10 +24,10 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 
 | ID | Problem | Cause | Reports | Test | Milestone | Status |
 |---|---|---|---|---|---|---|
-| LMMX-007 | Stops at the start | Loads the client class `IResourcePack` | CurseForge issues 1 and 12, comments since 2018 | REG-007 | P2 | Open |
-| LMMX-008 | Stops at the start, client too | EBLib missing and not declared | At least eight comments | REG-008 | P2 | Open |
-| LMMX-009 | Stops at the start when natural spawning is on | Client-only method for biome names | None, hidden by the first | REG-009 | P2 | Open |
-| LMMX-011 | Stops as soon as a maid exists | Client-only inventory method | None, hidden by the first | REG-011 | P2 | Open |
+| LMMX-007 | Stops at the start | Loads the client class `IResourcePack` | CurseForge issues 1 and 12, comments since 2018 | REG-007 | P2 | **Fixed in P2** |
+| LMMX-008 | Stops at the start, client too | EBLib missing and not declared | At least eight comments | REG-008 | P2 | **Fixed in P2** |
+| LMMX-009 | Stops at the start when natural spawning is on | Client-only method for biome names | None, hidden by the first | REG-009 | P2 | **Fixed in P2** |
+| LMMX-011 | Stops as soon as a maid exists | Client-only inventory method | None, hidden by the first | REG-011 | P2 | **Fixed in P2** |
 
 ## Multiplayer
 
@@ -42,14 +42,17 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 
 | ID | Problem | Cause | Evidence | Test | Milestone | Status |
 |---|---|---|---|---|---|---|
-| LMMX-013 | **Every player's default skin changes** | The JAR contains its own `entity/steve.png` | Read, matches five reports | REG-013 | P2 | Open |
-| LMMX-016 | Archer and farmer misjudge the way at negative coordinates | Rounds toward zero | Read | REG-016 | P2A-4 | Open |
-| LMMX-017 | Only one listener receives the mod's events | Loop returns after the first | Read | REG-017 | P2A-1 | Open |
-| LMMX-021 | Shown as `entity.LittleMaid.name` | Name in code and language file differ | Run | REG-021 | P2 | Open |
-| LMMX-022 | Spawn egg appears in every creative tab | Tab not checked | Read, two reports | REG-022 | P2 | Open |
+| LMMX-013 | **Every player's default skin changes** | The JAR contains its own `entity/steve.png` | Read, matches five reports | REG-013 | P2 | **Fixed in P2** |
+| LMMX-016 | Archer and farmer misjudge the way at negative coordinates | Rounds toward zero | Read | REG-016 | P2A-4 | **Fixed in P2.** Check in the game in P2A-4 |
+| LMMX-017 | Only one listener receives the mod's events | Loop returns after the first | Read | REG-017 | P2A-1 | **Fixed in P2.** Own test in P2A-1 |
+| LMMX-021 | Shown as `entity.LittleMaid.name` | Name in code and language file differ | Run | REG-021 | P2 | **Fixed in P2** |
+| LMMX-022 | Spawn egg appears in every creative tab | Tab not checked | Read, two reports | REG-022 | P2 | **Fixed in P2** |
 | LMMX-023 | Old model packs do not load | Converter missing from the released JAR | Read, run | PACK-001 | P2A-3 | Open |
 | LMMX-030 | **Old texture packs are listed but drawn purple and black** | Pictures of the old folder `mob/littleMaid` are never opened | Run, both: 71 looks from 14 packs | PACK-001 | P2A-3 | Open |
 | LMMX-031 | One faulty model stops the whole client | Errors while drawing are not caught | Run, both. Firis too | PACK-006 | P2A-3 | Open |
+| LMMX-032 | The JAR contains 12 armour pictures of the game, which hide those of resource packs | Copied with older versions, identical to the game's | Compared with Minecraft 1.12.2 | REG-013 | P2 | **Fixed in P2.** Removed |
+| LMMX-033 | An error in the log on every tick for dying maids | A maid without a job was not expected | Run: same number of errors in the original | REG-037 | P2 | **Fixed in P2** |
+| LMMX-034 | "Your outOfWorld was killed by" | Her name was missing from the message | Run | REG-021 | P2 | **Fixed in P2** |
 | LMMX-024 | Maids stay behind instead of teleporting | Not in this version | Run: 40 blocks | AI-001 | P2A-4 | Open |
 | LMMX-025 | Maids stuck at doors and on rails | Path search | Reported; Verclene fixes exist | AI-002 | P2A-4 | Open |
 

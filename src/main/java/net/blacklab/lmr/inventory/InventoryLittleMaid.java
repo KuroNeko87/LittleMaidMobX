@@ -64,6 +64,9 @@ public class InventoryLittleMaid extends InventoryPlayer {
 	 */
 	public ItemStack prevItems[];
 
+	/** The game has the same counter, but a dedicated server cannot read it. */
+	private int changeCount;
+
 	public InventoryLittleMaid(EntityLittleMaid par1EntityLittleMaid) {
 		super(par1EntityLittleMaid.maidAvatar);
 
@@ -75,6 +78,16 @@ public class InventoryLittleMaid extends InventoryPlayer {
 		for (int i = 0; i < prevItems.length; i++) {
 			prevItems[i] = ItemStack.EMPTY;
 		}
+	}
+
+	@Override
+	public void markDirty() {
+		super.markDirty();
+		changeCount++;
+	}
+
+	public int getChangeCount() {
+		return changeCount;
 	}
 
 	@Override
@@ -226,7 +239,7 @@ public class InventoryLittleMaid extends InventoryPlayer {
 					Item j = it.getItem();
 					for (int l = 0; l < it.getCount(); l++) {
 						// 爆薬ぶちまけ
-						((BlockTNT)Block.getBlockFromItem(j)).onBlockDestroyedByExplosion(
+						((BlockTNT)Block.getBlockFromItem(j)).onExplosionDestroy(
 								entityLittleMaid.world,
 								new BlockPos(
 									MathHelper.floor(entityLittleMaid.posX)

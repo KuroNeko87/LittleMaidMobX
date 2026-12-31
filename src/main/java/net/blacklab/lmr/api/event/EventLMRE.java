@@ -1,15 +1,14 @@
 package net.blacklab.lmr.api.event;
 
-import net.blacklab.lib.vevent.IVEventCancelable;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.eventhandler.Cancelable;
+import net.minecraftforge.fml.common.eventhandler.Event;
 
-public class EventLMRE implements IVEventCancelable {
-	
-	private boolean canceled = false;
-	
+/** The mod's own events. They are sent on {@code MinecraftForge.EVENT_BUS}. */
+public class EventLMRE extends Event {
+
 	public EntityLittleMaid maid;
 
 	public static class MaidLevelUpEvent extends EventLMRE {
@@ -42,23 +41,9 @@ public class EventLMRE implements IVEventCancelable {
 		maid = living;
 	}
 	
+	/** Once canceled, an event stays canceled. */
 	@Override
 	public void setCanceled(boolean flag) {
-		if (!canceled) canceled = flag; 
+		super.setCanceled(flag || isCanceled());
 	}
-	
-	@Override
-	public boolean isCanceled() {
-		return canceled;
-	}
-	
-	@Override
-	public Result getResult() {
-		return Result.PASS;
-	}
-
-	@Override
-	public void setResult(Result result) {
-	}
-	
 }

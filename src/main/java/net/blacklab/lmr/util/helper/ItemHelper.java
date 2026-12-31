@@ -5,7 +5,9 @@ import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.init.Items;
+import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
@@ -15,6 +17,10 @@ public class ItemHelper {
 	public static boolean isSugar(Item item){
 		if(item==null) return false;
 		return item==Items.SUGAR || item instanceof IItemSpecialSugar;
+	}
+
+	public static boolean isHelmet(ItemStack stack) {
+		return stack.getItem() instanceof ItemArmor && ((ItemArmor) stack.getItem()).armorType == EntityEquipmentSlot.HEAD;
 	}
 
 	public static boolean hasSugar(EntityLittleMaid maid){

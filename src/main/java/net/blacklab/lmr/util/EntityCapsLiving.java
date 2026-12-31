@@ -218,7 +218,7 @@ public class EntityCapsLiving implements IModelCaps {
 		case caps_WorldTime:
 			return owner.world.getWorldInfo().getWorldTime();
 		case caps_MoonPhase:
-			return owner.world.getMoonPhase();
+			return owner.world.provider.getMoonPhase(owner.world.getWorldTime());
 		case caps_TextureEntity:
 			return owner;
 		}
@@ -274,7 +274,9 @@ public class EntityCapsLiving implements IModelCaps {
 			owner.motionZ = (Double)pArg[0];
 			return true;
 		case caps_motion:
-			owner.setVelocity((Double)pArg[0], (Double)pArg[1], (Double)pArg[2]);
+			owner.motionX = (Double)pArg[0];
+			owner.motionY = (Double)pArg[1];
+			owner.motionZ = (Double)pArg[2];
 			return true;
 		case caps_onGround:
 			owner.onGround = (Boolean)pArg[0];

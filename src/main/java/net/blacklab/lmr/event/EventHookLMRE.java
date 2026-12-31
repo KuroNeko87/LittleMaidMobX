@@ -1,6 +1,5 @@
 package net.blacklab.lmr.event;
 
-import net.blacklab.lib.vevent.SubscribeVEvent;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.api.event.EventLMRE;
 import net.blacklab.lmr.api.mode.UtilModeFarmer;
@@ -138,7 +137,7 @@ public class EventHookLMRE
 		return false;
 	}
 
-	@SubscribeVEvent
+	@SubscribeEvent
 	public void onItemPutChest(EventLMRE.ItemPutChestEvent event){
 		LittleMaidReengaged.Debug("HOOK");
 		EntityLittleMaid maid = event.maid;

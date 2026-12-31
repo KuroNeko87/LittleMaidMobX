@@ -9,18 +9,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import net.blacklab.lib.obj.Pair;
-import net.blacklab.lib.obj.SinglePair;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.FileList;
 
 public class SoundRegistry {
 
+	/** The look a voice belongs to. Color -1 means every color. */
+	private record VoiceKey(String texture, int color) {}
+
 	public static final String DEFAULT_TEXTURE_REGISTRATION_KEY = "!#DEFAULT#!";
 
 	// Sound→((テクスチャ名+色)+パス)の順．
-	private EnumMap<EnumSound, HashMap<Pair<String, Integer>, String>> registerMap;
+	private EnumMap<EnumSound, HashMap<VoiceKey, String>> registerMap;
 	// 実際の参照パス
 	private Map<String, List<String>> pathMap;
 
@@ -33,21 +34,21 @@ public class SoundRegistry {
 	private static SoundRegistry instR = new SoundRegistry();
 
 	private SoundRegistry() {
-		registerMap = new EnumMap<EnumSound, HashMap<Pair<String,Integer>,String>>(EnumSound.class);
+		registerMap = new EnumMap<EnumSound, HashMap<VoiceKey,String>>(EnumSound.class);
 		pathMap = new HashMap<String, List<String>>();
 		ratioMap = new HashMap<String, Float>();
 	}
 
 	public static void registerSoundName(EnumSound enumSound, String texture, Integer color, String name) {
 		// サウンド・ネームの登録
-		Map<Pair<String, Integer>, String> map = instR.registerMap.get(enumSound);
+		Map<VoiceKey, String> map = instR.registerMap.get(enumSound);
 		if (map == null) {
-			instR.registerMap.put(enumSound, new HashMap<Pair<String,Integer>, String>());
+			instR.registerMap.put(enumSound, new HashMap<VoiceKey, String>());
 			map = instR.registerMap.get(enumSound);
-		} else if (map.containsKey(new SinglePair(texture, color)) && !map.get(new SinglePair(texture, color)).equals("<P>")) {
+		} else if (map.containsKey(new VoiceKey(texture, color)) && !map.get(new VoiceKey(texture, color)).equals("<P>")) {
 			return;
 		}
-		map.put(new SinglePair<String, Integer>(texture, color), name.toLowerCase());
+		map.put(new VoiceKey(texture, color), name.toLowerCase());
 	}
 
 	public static void setLivingVoiceRatio(String name, Float ratio) {
@@ -65,15 +66,15 @@ public class SoundRegistry {
 	protected static void markTexVoiceReserved(String texture) {
 		instR.markedTexture.add(texture);
 		for (EnumSound enumSound: new ArrayList<EnumSound>(Arrays.asList(EnumSound.values()))) {
-			Map<Pair<String, Integer>, String> map = instR.registerMap.get(enumSound);
+			Map<VoiceKey, String> map = instR.registerMap.get(enumSound);
 			if (map == null) {
-				instR.registerMap.put(enumSound, new HashMap<Pair<String,Integer>, String>());
+				instR.registerMap.put(enumSound, new HashMap<VoiceKey, String>());
 				map = instR.registerMap.get(enumSound);
 			}
-			map.put(new SinglePair<String, Integer>(texture, -1), "<P>");
+			map.put(new VoiceKey(texture, -1), "<P>");
 
 			for (int i=0; i<16; i++) {
-				map.remove(new SinglePair<String, Integer>(texture, i));
+				map.remove(new VoiceKey(texture, i));
 			}
 		}
 	}
@@ -85,22 +86,22 @@ public class SoundRegistry {
 	protected static void copySoundsAdjust() {
 		for (EnumSound eSound: EnumSound.values()) {
 			int i = eSound.index;
-			Map<Pair<String, Integer>, String> srcMap = instR.registerMap.get(EnumSound.getEnumSound(i & 0xff0));
+			Map<VoiceKey, String> srcMap = instR.registerMap.get(EnumSound.getEnumSound(i & 0xff0));
 			if (srcMap == null) {
 				continue;
 			}
-			Map<Pair<String, Integer>, String> dstMap = instR.registerMap.get(eSound);
+			Map<VoiceKey, String> dstMap = instR.registerMap.get(eSound);
 			if (dstMap == null) {
-				instR.registerMap.put(eSound, new HashMap<Pair<String,Integer>, String>());
+				instR.registerMap.put(eSound, new HashMap<VoiceKey, String>());
 				dstMap = instR.registerMap.get(eSound);
 			}
 
-			for (Entry<Pair<String, Integer>, String> entryD: new HashMap<Pair<String, Integer>, String>(dstMap).entrySet()) {
+			for (Entry<VoiceKey, String> entryD: new HashMap<VoiceKey, String>(dstMap).entrySet()) {
 				if ("^".equals(entryD.getValue())) {
-					if (DEFAULT_TEXTURE_REGISTRATION_KEY.equals(entryD.getKey().getKey()) &&
-							entryD.getKey().getValue() == -1) {
-						for (Entry<Pair<String, Integer>, String> entryS: srcMap.entrySet()) {
-							if (!isTexVoiceMarked(entryS.getKey().getKey())) {
+					if (DEFAULT_TEXTURE_REGISTRATION_KEY.equals(entryD.getKey().texture()) &&
+							entryD.getKey().color() == -1) {
+						for (Entry<VoiceKey, String> entryS: srcMap.entrySet()) {
+							if (!isTexVoiceMarked(entryS.getKey().texture())) {
 								dstMap.put(entryS.getKey(), entryS.getValue());
 							}
 						}
@@ -114,7 +115,7 @@ public class SoundRegistry {
 
 	public static List<String> getRegisteredNamesList() {
 		List<String> retmap = new ArrayList<String>();
-		for (Map<Pair<String, Integer>, String> v: instR.registerMap.values()) {
+		for (Map<VoiceKey, String> v: instR.registerMap.values()) {
 			for (String f: v.values()) {
 				if (f!=null && !retmap.contains(f) && !f.endsWith("^") && !f.equals("<P>") && !f.isEmpty()) retmap.add(f);
 			}
@@ -134,36 +135,21 @@ public class SoundRegistry {
 	}
 
 	public static String getSoundRegisteredName(EnumSound sound, String texture, Integer color) {
-		HashMap<Pair<String, Integer>, String> tMap = instR.registerMap.get(sound);
-		Pair<String, Integer> value = new SinglePair<String, Integer>(null, 0);
-		if (tMap != null) {
-			for (Entry<Pair<String, Integer>, String> entry: tMap.entrySet()) {
-				if (entry.getValue() == null || entry.getValue().isEmpty()) {
-					continue;
-				}
-				if (entry.getKey().getKey().equals(texture) && entry.getKey().getValue() == color &&
-						value.getValue() < 3) {
-					LittleMaidReengaged.Debug("FOUND 3 %s", entry.getValue());
-					value.setKey(entry.getValue()).setValue(3);
-				}
-				if (entry.getKey().getKey().equals(texture) && entry.getKey().getValue() == -1 &&
-						value.getValue() < 2) {
-					LittleMaidReengaged.Debug("FOUND 2 %s", entry.getValue());
-					value.setKey(entry.getValue()).setValue(2);
-				}
-				if (entry.getKey().getKey().equals(DEFAULT_TEXTURE_REGISTRATION_KEY) && entry.getKey().getValue() == color &&
-						value.getValue() < 1) {
-					LittleMaidReengaged.Debug("FOUND 1 %s", entry.getValue());
-					value.setKey(entry.getValue()).setValue(1);
-				}
-				if (entry.getKey().getKey().equals(DEFAULT_TEXTURE_REGISTRATION_KEY) && entry.getKey().getValue() == -1 &&
-						value.getValue() == 0) {
-					LittleMaidReengaged.Debug("FOUND 0 %s", entry.getValue());
-					value.setKey(entry.getValue());
-				}
+		HashMap<VoiceKey, String> tMap = instR.registerMap.get(sound);
+		if (tMap == null) {
+			return null;
+		}
+		// The most exact match wins: look and color, look, color, default.
+		VoiceKey[] keys = {
+				new VoiceKey(texture, color), new VoiceKey(texture, -1),
+				new VoiceKey(DEFAULT_TEXTURE_REGISTRATION_KEY, color), new VoiceKey(DEFAULT_TEXTURE_REGISTRATION_KEY, -1)};
+		for (VoiceKey key: keys) {
+			String name = tMap.get(key);
+			if (name != null && !name.isEmpty()) {
+				return name;
 			}
 		}
-		return value.getKey();
+		return null;
 	}
 
 	public static boolean isSoundNameRegistered(String name) {

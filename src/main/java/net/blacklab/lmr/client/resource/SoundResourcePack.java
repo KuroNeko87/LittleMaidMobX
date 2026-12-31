@@ -30,21 +30,21 @@ public class SoundResourcePack implements IResourcePack {
 
 	@Override
 	public InputStream getInputStream(ResourceLocation par1ResourceLocation) throws IOException {
-		LittleMaidReengaged.Debug("GET STREAM %s", par1ResourceLocation.getResourcePath());
+		LittleMaidReengaged.Debug("GET STREAM %s", par1ResourceLocation.getPath());
 		InputStream inputstream = getResourceStream(par1ResourceLocation);
 //		if (inputstream != null) {
 		return inputstream;
 //		} else {
-//			throw new FileNotFoundException(par1ResourceLocation.getResourcePath());
+//			throw new FileNotFoundException(par1ResourceLocation.getPath());
 //		}
 	}
 
 	private InputStream getResourceStream(ResourceLocation resource) {
 		InputStream lis = null;
-		if (resource.getResourcePath().endsWith("sounds.json")) {
+		if (resource.getPath().endsWith("sounds.json")) {
 			return FileList.COMMON_CLASS_LOADER.getResourceAsStream("LittleMaidReengaged/sounds.json");
 		}
-		if (resource.getResourcePath().endsWith(".ogg")) {
+		if (resource.getPath().endsWith(".ogg")) {
 			lis = FileList.COMMON_CLASS_LOADER.getResourceAsStream(decodePathGetPath(resource));
 		}
 		return lis;
@@ -52,11 +52,11 @@ public class SoundResourcePack implements IResourcePack {
 
 	@Override
 	public boolean resourceExists(ResourceLocation resource) {
-		LittleMaidReengaged.Debug("RESOURCE CHECK %s", resource.getResourcePath());
-		if (resource.getResourcePath().endsWith("sounds.json")) {
+		LittleMaidReengaged.Debug("RESOURCE CHECK %s", resource.getPath());
+		if (resource.getPath().endsWith("sounds.json")) {
 			return true;
 		}
-		if (resource.getResourcePath().endsWith(".ogg")) {
+		if (resource.getPath().endsWith(".ogg")) {
 			String f = decodePathGetName(resource);
 			return SoundRegistry.isSoundNameRegistered(f) ? SoundRegistry.getPathListFromRegisteredName(f)!=null : false;
 		}
@@ -64,7 +64,7 @@ public class SoundResourcePack implements IResourcePack {
 	}
 
 	private String decodePathSplicePathStr(ResourceLocation rl) {
-		String path = rl.getResourcePath();
+		String path = rl.getPath();
 		Pattern pattern = Pattern.compile("^/*?sounds/(.+)\\.ogg");
 		Matcher matcher = pattern.matcher(path);
 		if (matcher.find()) {
@@ -105,7 +105,7 @@ public class SoundResourcePack implements IResourcePack {
 	public BufferedImage getPackImage() {// throws IOException {
 		try {
 			return ImageIO.read(DefaultResourcePack.class.getResourceAsStream("/"
-					+ (new ResourceLocation("pack.png")).getResourcePath()));
+					+ (new ResourceLocation("pack.png")).getPath()));
 		} catch (IOException e) {
 			e.printStackTrace();
 		}

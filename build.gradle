@@ -6,8 +6,6 @@ plugins {
 group = mod_group
 version = mod_version
 
-def portCompiles = port_compiles.toBoolean()
-
 base {
     archivesName = mod_name
 }
@@ -46,10 +44,24 @@ tasks.withType(JavaExec).configureEach {
     systemProperty 'foundation.loadsall', 'true'
 }
 
+processResources {
+    def values = [name: mod_name, version: mod_version]
+    inputs.properties values
+    filesMatching('mcmod.info') {
+        expand values
+    }
+}
+
+// -Pchecked=<folder> runs the content tests on an unpacked older JAR.
+def checked = findProperty('checked')
+
 test {
     useJUnitPlatform()
     systemProperty 'lmmx.java', java_version
     systemProperty 'lmmx.modId', mod_id
+    systemProperty 'lmmx.version', mod_version
+    systemProperty 'lmmx.classes', checked ?: sourceSets.main.output.classesDirs.asPath
+    systemProperty 'lmmx.resources', checked ?: sourceSets.main.output.resourcesDir.path
 }
 
 // ---------------------------------------------------------------- baseline
@@ -79,22 +91,3 @@ tasks.register('verifyBaseline') {
     }
 }
 check.dependsOn 'verifyBaseline'
-
-// ---------------------------------------------------------------- port progress
-
-// Compiles the mod and lists what is left to port. Never fails the build.
-tasks.register('portReport', JavaCompile) {
-    group = 'verification'
-    description = 'Lists the compile errors left in the historical sources.'
-    source = sourceSets.main.java
-    classpath = sourceSets.main.compileClasspath
-    destinationDirectory = layout.buildDirectory.dir('port-report')
-    options.failOnError = false
-    outputs.upToDateWhen { false }
-}
-
-if (!portCompiles) {
-    tasks.named('compileJava') { enabled = false }
-    tasks.named('jar') { enabled = false }
-    tasks.matching { it.name in ['reobfJar', 'remapJar'] }.configureEach { enabled = false }
-}

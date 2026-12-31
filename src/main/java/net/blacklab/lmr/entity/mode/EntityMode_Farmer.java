@@ -2,7 +2,7 @@ package net.blacklab.lmr.entity.mode;
 
 import java.util.Iterator;
 
-import net.blacklab.lib.minecraft.vector.VectorUtil;
+import net.blacklab.lmr.util.helper.SightHelper;
 import net.blacklab.lmr.achievements.AchievementsLMRE;
 import net.blacklab.lmr.api.mode.UtilModeFarmer;
 import net.blacklab.lmr.entity.EntityLittleMaid;
@@ -141,7 +141,7 @@ public class EntityMode_Farmer extends EntityModeBase {
 	public boolean checkBlock(int pMode, int px, int py, int pz) {
 		if (!super.checkBlock(pMode, px, py, pz)) return false;
 
-		if(!VectorUtil.canMoveThrough(owner, 0.9D, px + 0.5D, py + 1.9D, pz + 0.5D, py==MathHelper.floor(owner.posY-1D), true, false)) return false;
+		if(!SightHelper.canMoveThrough(owner, 0.9D, px + 0.5D, py + 1.9D, pz + 0.5D, py==MathHelper.floor(owner.posY-1D), true, false)) return false;
 		if(isUnfarmedLand(px,py,pz)) return true;
 		if(isFarmedLand(px,py,pz)){
 			/*耕地が見つかっても、

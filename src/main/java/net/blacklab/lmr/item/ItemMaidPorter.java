@@ -22,8 +22,8 @@ import net.minecraft.world.World;
 public class ItemMaidPorter extends Item {
 	public ItemMaidPorter() {
 		setMaxStackSize(1);
-		setUnlocalizedName(LittleMaidReengaged.DOMAIN + ":maidporter");
-		setRegistryName(getUnlocalizedName());
+		setTranslationKey(LittleMaidReengaged.DOMAIN + ":maidporter");
+		setRegistryName(getTranslationKey());
 	}
 
 	@Override

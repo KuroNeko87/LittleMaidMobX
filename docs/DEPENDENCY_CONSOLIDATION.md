@@ -4,12 +4,12 @@
 
 ## EBLib, class by class
 
-Nine of its 13 classes are used, on 84 lines in 14 files. **None is needed.**
+Nine of its 13 classes are used, on 84 lines in 14 files. **None is needed. All were replaced in P2.**
 
 | Class | Used methods | Purpose here | Replace with | Found |
 |---|---|---|---|---|
 | `FileClassUtil` | `getLinuxAntiDotName`, `getClassName`, `getParentDir`, `getFileName` | Paths while searching packs | `java.nio.file.Path` in the new scanner | |
-| `ConfigList` | `loadConfig`, `saveConfig`, `getBoolean`, `getInt`, `getFloat`, `setComment` | Settings file | Forge configuration. The old file is read once | Prints `SSS=<name>` to the log for each number. A wrong number stops the game |
+| `ConfigList` | `loadConfig`, `saveConfig`, `getBoolean`, `getInt`, `getFloat`, `setComment` | Settings file | `SettingsFile`, same file and format. Forge configuration comes with the presets in P3 | Prints `SSS=<name>` to the log for each number. A wrong number stops the game |
 | `ItemUtil` | `isHelm` | Is it a helmet? | One line | |
 | `VectorUtil` | `canMoveThrough` | Can she reach or see a spot? Archer, farmer | Own method with the game's ray trace | **Rounds the wrong way at negative coordinates**, LMMX-016 |
 | `VectorUtil` | `canBlockBeSeen` | Torch job | Own method | |

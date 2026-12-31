@@ -27,8 +27,8 @@ public class ItemTriggerRegisterKey extends Item {
 	public static final int RK_MAX_COUNT = 32;
 
 	public ItemTriggerRegisterKey() {
-		setUnlocalizedName(LittleMaidReengaged.DOMAIN + ":registerkey");
-		setRegistryName(getUnlocalizedName());
+		setTranslationKey(LittleMaidReengaged.DOMAIN + ":registerkey");
+		setRegistryName(getTranslationKey());
 		setCreativeTab(CreativeTabs.MISC);
 	}
 

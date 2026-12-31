@@ -24,8 +24,6 @@ import java.util.Map.Entry;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import net.blacklab.lib.minecraft.item.ItemUtil;
-import net.blacklab.lib.vevent.VEventBus;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.achievements.AchievementsLMRE;
 import net.blacklab.lmr.api.event.EventLMRE;
@@ -79,7 +77,6 @@ import net.blacklab.lmr.util.helper.OwnableEntityHelper;
 import net.blacklab.lmr.util.manager.EntityModeManager;
 import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityCreature;
@@ -145,6 +142,7 @@ import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biome.TempCategory;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 
@@ -887,12 +885,12 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			SoundEvent sEvent = SoundEvent.REGISTRY.getObject(new ResourceLocation(pName));
 			if (sEvent != null) {
 				if (world.isRemote)
-					LittleMaidReengaged.Debug("PLAYING SOUND EVENT-%s", sEvent.getSoundName().toString());
+					LittleMaidReengaged.Debug("PLAYING SOUND EVENT-%s", pName);
 				playSound(sEvent, 1, pitch);
 			} else if (world.isRemote) {
 				// ClientOnlyなダメ元
 				sEvent = new SoundEvent(new ResourceLocation(pName));
-				LittleMaidReengaged.Debug("PLAYING SOUND EVENT-%s", sEvent.getSoundName().toString());
+				LittleMaidReengaged.Debug("PLAYING SOUND EVENT-%s", pName);
 				try {
 					playSound(sEvent, 1, pitch);
 				} catch (Exception exception) {}
@@ -1086,6 +1084,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	}
 
 	@Override
+	@SideOnly(Side.CLIENT)
 	public void handleStatusUpdate(byte par1) {
 		// world.setEntityState(this, (byte))で指定されたアクションを実行
 		switch (par1) {
@@ -1838,7 +1837,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	{
 		super.updateAITasks();
 		tasks.onUpdateTasks();
-		getActiveModeClass().updateAITick(getMaidModeInt());
+		// A dying maid has no job. The error here also skipped the code that moves her.
+		if (isActiveModeClass()) {
+			getActiveModeClass().updateAITick(getMaidModeInt());
+		}
 	}
 
 	@Override
@@ -2210,7 +2212,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			// ClientサイドにおいてthePlayerが取得できるまでに時間がかかる？ので待機
 			// サーバーの方が先に起動するのでクライアント側が更新を受け取れない
 			if (firstload > 0) {
-				if (Minecraft.getMinecraft().world != null && Minecraft.getMinecraft().player != null) {
+				if (LittleMaidReengaged.proxy.getClientPlayer() != null) {
 					syncNet(EnumPacketMode.SERVER_REQUEST_MODEL, new byte[]{});
 					firstload = 0;
 				}
@@ -2329,9 +2331,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		isSwingInProgress = maidAvatar.isSwingInProgress = lmss.isSwingInProgress;
 
 		// 持ち物の確認
-		if (maidInventory.getTimesChanged() != timesInventoryChanged) {
+		if (maidInventory.getChangeCount() != timesInventoryChanged) {
 			onInventoryChanged();
-			timesInventoryChanged = maidInventory.getTimesChanged();
+			timesInventoryChanged = maidInventory.getChangeCount();
 		}
 
 		if (!world.isRemote) {
@@ -2448,7 +2450,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		// 死因を表示
 //		if (!world.isRemote) {
 			if (LittleMaidReengaged.cfg_DeathMessage && getMaidMasterEntity() != null) {
-				getMaidMasterEntity().sendMessage(new TextComponentTranslation("littleMaidMob.chat.text.death", CommonHelper.getDeadSource(par1DamageSource)));
+				getMaidMasterEntity().sendMessage(new TextComponentTranslation("littleMaidMob.chat.text.death", getDisplayName(), CommonHelper.getDeadSource(par1DamageSource)));
 			}
 //		}
 	}
@@ -3560,11 +3562,13 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	}
 
 	public void onWarp() {
-		getActiveModeClass().onWarp();
+		if (isActiveModeClass()) {
+			getActiveModeClass().onWarp();
+		}
 	}
 
 	public boolean isHeadMount(){
-		return ItemUtil.isHelm(maidInventory.armorInventory.get(3));
+		return ItemHelper.isHelmet(maidInventory.armorInventory.get(3));
 	}
 
 	/**
@@ -3620,7 +3624,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				flag = true;
 			}
 			getExperienceHandler().onLevelUp(currentLevel+1);
-			VEventBus.instance.post(new EventLMRE.MaidLevelUpEvent(this, getMaidLevel()));
+			MinecraftForge.EVENT_BUS.post(new EventLMRE.MaidLevelUpEvent(this, getMaidLevel()));
 		}
 	}
 

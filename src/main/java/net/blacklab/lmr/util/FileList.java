@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import net.blacklab.lib.classutil.FileClassUtil;
+import net.blacklab.lmr.util.helper.LoaderHelper;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.minecraftforge.fml.relauncher.FMLInjectionData;
 
@@ -51,7 +51,7 @@ public class FileList {
 	static {
 		Object[] injectionData = FMLInjectionData.data();
 		dirMinecraft = (File) FMLInjectionData.data()[6];
-		dirMinecraftPath = FileClassUtil.getLinuxAntiDotName(dirMinecraft.getAbsolutePath());
+		dirMinecraftPath = LoaderHelper.getLinuxAntiDotName(dirMinecraft.getAbsolutePath());
 		if (dirMinecraftPath.endsWith("/")) {
 			dirMinecraftPath = dirMinecraftPath.substring(0, dirMinecraftPath.lastIndexOf("/"));
 		}
@@ -60,7 +60,7 @@ public class FileList {
 		// 開発モード
 		if(DevMode.DEVMODE != DevMode.NOT_IN_DEV){
 			// Linux準拠の形式に変更
-			String dirProjectPath = FileClassUtil.getParentDir(dirMinecraftPath);
+			String dirProjectPath = LoaderHelper.getParentDir(dirMinecraftPath);
 			
 			String binPath = "";
 			String assetsPath = "";
@@ -79,7 +79,7 @@ public class FileList {
 
 			if (DevMode.DEVMODE == DevMode.DEVMODE_ECLIPSE) {
 				for(int i=0; i<DevMode.INCLUDEPROJECT.length; i++){
-					String c = FileClassUtil.getParentDir(dirProjectPath)+"/"+DevMode.INCLUDEPROJECT[i]+"/bin";
+					String c = LoaderHelper.getParentDir(dirProjectPath)+"/"+DevMode.INCLUDEPROJECT[i]+"/bin";
 					dirDevIncludeClasses.add(new File(c));
 				}
 			}

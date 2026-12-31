@@ -1,8 +1,6 @@
 package net.blacklab.lmr.util.helper;
 
 import net.blacklab.lmr.LittleMaidReengaged;
-import net.minecraft.item.Item;
-import scala.language;
 
 public class LoaderHelper {
 	
@@ -13,7 +11,7 @@ public class LoaderHelper {
 	 */
 	public static String getLinuxAntiDotName(String par1){
 		par1 = par1.replace("\\", "/").replace("/./", "/");
-		if(par1.endsWith("/.")) par1.substring(0, par1.lastIndexOf("/."));
+		if(par1.endsWith("/.")) par1 = par1.substring(0, par1.lastIndexOf("/."));
 		return par1;
 	}
 	
@@ -35,6 +33,17 @@ public class LoaderHelper {
 		if(path.startsWith("/")) path = path.substring(1);
 		if(path.endsWith(".class")) path = path.substring(0,path.lastIndexOf(".class"));
 		return path.replace("/", ".");
+	}
+
+	/** The folder above. The path must come from {@link #getLinuxAntiDotName}. */
+	public static String getParentDir(String path) {
+		if (path.endsWith("/.")) path = path.substring(0, path.length() - 1);
+		if (path.endsWith("/")) path = path.substring(0, path.length() - 1);
+		return path.substring(0, path.lastIndexOf('/'));
+	}
+
+	public static String getFileName(String path) {
+		return path.substring(path.lastIndexOf('/') + 1);
 	}
 
 }

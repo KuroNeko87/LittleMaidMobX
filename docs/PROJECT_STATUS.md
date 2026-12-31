@@ -8,7 +8,8 @@
 | P0b | Done, except the blocked items below |
 | P1 | Done locally. Nothing published |
 | GUI-0 | Done |
-| **P2** | **Waiting for approval** |
+| P2 | Done locally. Runs on Cleanroom 0.7.21, client and dedicated server |
+| **P2A-1** | **Next: maids and items are safe** |
 
 ## Blocked or left for later
 
@@ -24,6 +25,8 @@
 | 387 ReBirth changes | Sorted by their title only | When needed |
 | Reward setting of the CurseForge project | Only the maintainer can see it | P7S |
 
-## Known limits of this version
+## Known limits of 8.2.0-dev
 
-It makes no JAR. The old code needs EBLib and old Forge classes and does not compile yet: 104 errors, listed by `gradlew portReport`.
+**For testing only, not for a world you care about.** The faults that lose maids or change items are still in it: LMMX-001 to 006, 012 and 014. They are the work of P2A-1. Old texture packs are still purple (LMMX-030, P2A-3).
+
+Tested on Cleanroom 0.7.21 only, on Linux.

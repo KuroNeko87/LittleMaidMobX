@@ -21,7 +21,7 @@ public class OldZipTexturesWrapper implements IResourcePack {
 	@Override
 	public InputStream getInputStream(ResourceLocation arg0) throws IOException {
 		if(resourceExists(arg0)){
-			String key = arg0.getResourcePath();
+			String key = arg0.getPath();
 			if(key.startsWith("/")) key = key.substring(1);
 			return FileList.COMMON_CLASS_LOADER.getResourceAsStream(key);
 		}
@@ -51,7 +51,7 @@ public class OldZipTexturesWrapper implements IResourcePack {
 
 	@Override
 	public boolean resourceExists(ResourceLocation arg0) {
-		String key = arg0.getResourcePath();
+		String key = arg0.getPath();
 		if(key.startsWith("/")) key = key.substring(1);
 		return keys.contains(key);
 	}

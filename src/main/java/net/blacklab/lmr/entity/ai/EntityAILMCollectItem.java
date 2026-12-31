@@ -2,7 +2,6 @@ package net.blacklab.lmr.entity.ai;
 
 import java.util.List;
 
-import net.blacklab.lib.minecraft.vector.VectorUtil;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.helper.ItemHelper;
@@ -110,7 +109,7 @@ public class EntityAILMCollectItem extends EntityAIBase {
 	public boolean canEntityItemBeSeen(Entity entity) {
 		// アイテムの可視判定
 		return true;
-		//return VectorUtil.canMoveThrough(theMaid.getMaidActiveModeClass().owner, 0D, MathHelper.floor(entity.posX), MathHelper.floor(entity.posY), MathHelper.floor(entity.posZ), false, true, false);
+		//return SightHelper.canMoveThrough(theMaid.getMaidActiveModeClass().owner, 0D, MathHelper.floor(entity.posX), MathHelper.floor(entity.posY), MathHelper.floor(entity.posZ), false, true, false);
 	}
 
 }

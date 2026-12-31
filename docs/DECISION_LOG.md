@@ -21,6 +21,8 @@
 | D-P1-02 | 2026-12-31 | ReBirth and its Model Loader are reference only. **No code is copied** | Approved |
 | D-P1-03 | 2026-12-31 | The interface follows the 17 screenshots of the 1.20.1 version. Replaces the tab design | Approved |
 | D-P1-04 | 2026-12-31 | EBLib is replaced, not included | Done in P2 |
+| D-P2-01 | 2026-12-31 | P2 starts. Local commits only | Approved, done |
+| D-P2-02 | 2026-12-31 | Public repository: `KuroNeko87/LittleMaidMobX`. Each push needs approval | Recorded |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
 
 ## Open

@@ -126,7 +126,7 @@ public class ExperienceHandler {
 				theMaid.playSound("mob.ghast.death");
 				theMaid.playSound("dig.glass");
 				if (theMaid.getMaidMasterEntity() != null) {
-					theMaid.getMaidMasterEntity().sendMessage(new TextComponentTranslation("littleMaidMob.chat.text.timedeath", CommonHelper.getDeadSource(deadCause)));
+					theMaid.getMaidMasterEntity().sendMessage(new TextComponentTranslation("littleMaidMob.chat.text.timedeath", theMaid.getDisplayName(), CommonHelper.getDeadSource(deadCause)));
 				}
 			}
 

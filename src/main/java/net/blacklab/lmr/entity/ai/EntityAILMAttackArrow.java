@@ -1,6 +1,6 @@
 package net.blacklab.lmr.entity.ai;
 
-import net.blacklab.lib.minecraft.vector.VectorUtil;
+import net.blacklab.lmr.util.helper.SightHelper;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.IEntityLittleMaidAvatar;
@@ -56,7 +56,7 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 	public boolean shouldExecute() {
 		EntityLivingBase entityliving = fMaid.getAttackTarget();
 		boolean a = isExecutable();
-		if (a && !VectorUtil.canMoveThrough(
+		if (a && !SightHelper.canMoveThrough(
 				fMaid, fMaid.getEyeHeight(),
 				entityliving.posX, entityliving.posY+entityliving.getEyeHeight(), entityliving.posZ, false, true, false)) {
 			fMaid.setAttackTarget(null);
@@ -88,7 +88,7 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 //				if (stack != null && stack.getItem()==Items.arrow || TriggerSelect.checkWeapon(fMaid.getMaidMasterUUID(), "Arrow", stack)) {
 			// Cannot see
 			if (!fMaid.getEntitySenses().canSee(entityliving)/* &&
-				VectorUtil.canMoveThrough(
+				SightHelper.canMoveThrough(
 						fMaid, fMaid.getEyeHeight(),
 						fTarget.posX, fTarget.posY+fTarget.getEyeHeight(), fTarget.posZ, false, true, false)*/) {
 				return false;
@@ -144,7 +144,7 @@ public class EntityAILMAttackArrow extends EntityAIBase implements IEntityAI {
 		double lrange = 225D;
 		double ldist = fMaid.getDistanceSq(fTarget);
 		boolean lsee = fMaid.getEntitySenses().canSee(fTarget)/* &&
-				VectorUtil.canMoveThrough(
+				SightHelper.canMoveThrough(
 						fMaid, fMaid.getEyeHeight(),
 						fTarget.posX, fTarget.posY+fTarget.getEyeHeight(), fTarget.posZ, false, true, false)*/;
 

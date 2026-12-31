@@ -28,8 +28,8 @@ public class ItemMaidSpawnEgg extends Item
 	{
 		setHasSubtypes(true);
 		setCreativeTab(CreativeTabs.MISC);
-		setUnlocalizedName(LittleMaidReengaged.DOMAIN + ":spawn_littlemaid_egg");
-		setRegistryName(getUnlocalizedName());
+		setTranslationKey(LittleMaidReengaged.DOMAIN + ":spawn_littlemaid_egg");
+		setRegistryName(getTranslationKey());
 	}
 
 	@Override
@@ -93,7 +93,9 @@ public class ItemMaidSpawnEgg extends Item
 	@Override
 	public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items)
 	{
-		items.add(new ItemStack(this, 1));
+		if (isInCreativeTab(tab)) {
+			items.add(new ItemStack(this, 1));
+		}
 	}
 
 }

@@ -23,7 +23,7 @@ import java.util.zip.ZipInputStream;
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
 import org.apache.logging.log4j.Level;
 
-import net.blacklab.lib.classutil.FileClassUtil;
+import net.blacklab.lmr.util.helper.LoaderHelper;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.maidmodel.TextureBox;
 import net.blacklab.lmr.util.EnumSound;
@@ -88,8 +88,8 @@ public class SoundLoader {
 				searchZip(t, Charset.forName("UTF-8"));
 			}
 			if (t.getName().endsWith(".ogg")) {
-				String c1 = FileClassUtil.getLinuxAntiDotName(t.getAbsolutePath());
-				String c2 = FileClassUtil.getLinuxAntiDotName(FileList.dirMods.getAbsolutePath());
+				String c1 = LoaderHelper.getLinuxAntiDotName(t.getAbsolutePath());
+				String c2 = LoaderHelper.getLinuxAntiDotName(FileList.dirMods.getAbsolutePath());
 				String p = c1.substring(c2.length());
 				if (p.startsWith("/")) {
 					p = p.substring(1);
@@ -120,7 +120,7 @@ public class SoundLoader {
 	}
 
 	private void searchZip(File f, Charset charset) {
-		String zipname = FileClassUtil.getFileName(FileClassUtil.getLinuxAntiDotName(f.getAbsolutePath()));
+		String zipname = LoaderHelper.getFileName(LoaderHelper.getLinuxAntiDotName(f.getAbsolutePath()));
 		if (zipname.endsWith(".zip")) {
 			zipname = zipname.substring(0, zipname.length()-4);
 		}
@@ -129,7 +129,7 @@ public class SoundLoader {
 			ZipInputStream zipInputStream = new ZipInputStream(inputStream, charset);
 			ZipEntry entry;
 			while ((entry = zipInputStream.getNextEntry()) != null) {
-				String fName = FileClassUtil.getFileName(entry.getName());
+				String fName = LoaderHelper.getFileName(entry.getName());
 				Matcher matcher = CFG_FILE_PATTERN.matcher(fName);
 				if (matcher.find()) {
 					String cfgName = matcher.group(1);

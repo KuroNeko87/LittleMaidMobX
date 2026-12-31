@@ -7,7 +7,6 @@ import com.mojang.authlib.GameProfile;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.minecraft.block.BlockHorizontal;
-import net.minecraft.client.Minecraft;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
@@ -31,34 +30,18 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.Vec3d;
+import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 
 public class CommonHelper {
 
 	public static final boolean isClient;
-	public static final Minecraft mc;
 
 	static {
-		Minecraft lm = null;
-		try {
-			lm =  Minecraft.getMinecraft();// ModLoader.getMinecraftInstance();
-		} catch (Exception e) {
-//			e.printStackTrace();
-		} catch (Error e) {
-//			e.printStackTrace();
-		}
-		mc = lm;
-		isClient = mc != null;
+		isClient = FMLLaunchHandler.side().isClient();
 	}
 
 	public static UUID getPlayerUUID(EntityPlayer par1EntityPlayer) {
 		return par1EntityPlayer.getUniqueID();
-	}
-
-	/**
-	 * 現在の実行環境がローカルかどうかを判定する。
-	 */
-	public static boolean isLocalPlay() {
-		return isClient && mc.isIntegratedServerRunning();
 	}
 
 	/**
@@ -175,7 +158,7 @@ public class CommonHelper {
 					pEntity.posX, pEntity.posY + pEntity.getEyeHeight(), pEntity.posZ);
 	//		Vec3 lvpos = pEntity.getPosition(pDelta).addVector(0D, pEntity.getEyeHeight(), 0D);
 			Vec3d lvlook = pEntity.getLook(pDelta);
-			Vec3d lvview = lvpos.addVector(lvlook.x * pRange, lvlook.y * pRange, lvlook.z * pRange);
+			Vec3d lvview = lvpos.add(lvlook.x * pRange, lvlook.y * pRange, lvlook.z * pRange);
 			Entity ltarget = null;
 			List llist = pEntity.world.getEntitiesWithinAABBExcludingEntity(pEntity, pEntity.getEntityBoundingBox().expand(lvlook.x * pRange, lvlook.y * pRange, lvlook.z * pRange).grow(pExpand, pExpand, pExpand));
 			double ltdistance = pRange * pRange;
