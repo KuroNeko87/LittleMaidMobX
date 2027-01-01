@@ -14,6 +14,7 @@ import net.blacklab.lmr.network.EnumPacketMode;
 import net.blacklab.lmr.network.LMRNetwork;
 import net.blacklab.lmr.network.MaidList;
 import net.blacklab.lmr.registry.MaidState;
+import net.blacklab.lmr.rules.Rule;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -43,6 +44,7 @@ public class GuiMaidManager extends GuiBrowser<MaidList.Entry> {
 	private List<MaidList.Entry> maids = Collections.emptyList();
 	private final List<MaidList.Entry> arriving = new ArrayList<>();
 	private final MaidDoll doll;
+	private final CreaturePictures creatures = new CreaturePictures();
 	private boolean complete;
 	private boolean mayCall;
 	private boolean farOrders;
@@ -307,6 +309,7 @@ public class GuiMaidManager extends GuiBrowser<MaidList.Entry> {
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 		doll.nextFrame();
+		creatures.nextFrame();
 		Entity lookedAt = mc.getRenderManager().pointedEntity;
 		mc.getRenderManager().pointedEntity = null;
 		try {
@@ -339,6 +342,12 @@ public class GuiMaidManager extends GuiBrowser<MaidList.Entry> {
 			drawAction(maid, x, y, 2, mouseX, mouseY, new ItemStack(Items.ENDER_PEARL));
 		}
 
+		String creature = maid.creature().isEmpty() || !Rule.CREATURES.isOnHere() ? "" : CreaturePictures.nameOf(maid.creature());
+		if (!creature.isEmpty() && !creatures.cannotShow(creature)) {
+			creatures.draw(creature, x, y, PICTURE, height, listTop, listTop + listHeight, 18);
+			GlStateManager.disableLighting();
+			return;
+		}
 		TextureBox look = MaidDoll.box(maid.look());
 		if (!look.isBroken() && doll.dress(look, look.hasColor(maid.color(), true) ? maid.color() : 12, MaidDoll.NOTHING, null, "default")) {
 			doll.draw(x + PICTURE / 2F, y + height - 2, PICTURE - 2, height - 4, 20F, 0F, partialTicks);

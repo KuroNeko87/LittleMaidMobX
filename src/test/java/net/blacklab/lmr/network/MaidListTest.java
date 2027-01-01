@@ -17,7 +17,7 @@ import net.minecraft.util.math.BlockPos;
 class MaidListTest {
 
 	private static MaidList.Entry maid(String name, String look) {
-		return new MaidList.Entry(UUID.randomUUID(), name, MaidState.NOT_FOUND, look, 15, "Farmer", 2, true, false, 17.5F, 20F, -1, "the_nether",
+		return new MaidList.Entry(UUID.randomUUID(), name, MaidState.NOT_FOUND, look, "somemod:cat", 15, "Farmer", 2, true, false, 17.5F, 20F, -1, "the_nether",
 				new BlockPos(-3000, 70, 12345), 7200, true);
 	}
 

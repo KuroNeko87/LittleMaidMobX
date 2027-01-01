@@ -4,6 +4,24 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## P3A: Old worlds
+
+Two worlds were made with the old mods themselves, 23 maids each with jobs, looks, armour, effects, enchanted and named items, and opened here. First with time standing still, so that every field can be compared, then living, saved and opened again, in Classic and in Enhanced.
+
+| Change | Why | Tested |
+|---|---|---|
+| **The items of Firis's Patch stay, and maids in them come out again.** Maid Souvenir and Maid Carry hold a maid: use them on the ground. Maid Sugar turns an animal that was a maid back into her, and her into the animal. Spawn egg and contract work. The baton and the sugar box are only kept. None of them can be crafted | The game deletes items it does not know, and the maids in them with them (LMMX-074) | Game: chest with eight items; maids from souvenir, carry, egg, contract and sheep |
+| A dropped item with a maid in it does not burn and does not disappear. Those from Firis's Patch stay, too | Same. Firis protects them with a kind of entity that does not exist here (LMMX-075) | Game: kept |
+| Villagers who sold maid contracts become librarians and keep what they sell | The game deleted them because of their unknown profession (LMMX-075) | Game: kept |
+| **She keeps her job when her world is loaded**, whatever she holds. Another thing in her hand still gives her another job | After loading, everything in her hand counted as new: a cook from Firis's Patch who held a sword became a fencer (LMMX-076) | Game: 20 of 23 changed before, none now |
+| `EntityLittleMaid.hire(player)`: the contract of the cake, moved into its own function | The contract item needs it, too | Game |
+
+**Not taken over:** `MODETRIGGER` and `WaitMotion` of Firis's Patch. The first is a copy of its settings in each maid, the second the pose of the moment.
+
+**Going back:** 8.0.1.66 reads these worlds, all 23 maids. **Firis's Patch does not:** it deletes every maid whose job it does not know, 7 of 28 in the test. Its items are its own code; ours only share names and saved data, and use pictures of this mod and of the game.
+
+**Looks of creatures, the rest of the trial:** she sits while she rides, her lead is drawn, and the Maid Manager shows the creature. Tested in the game with Grimoire of Gaia, witch and zombie, in boats and minecarts.
+
 ## P3B: Extras for Enhanced
 
 All of them were approved in D-ADD-01. Each has its own switch and does nothing in Classic.
@@ -32,7 +50,7 @@ All of them were approved in D-ADD-01. Each has its own switch and does nothing 
 | Very large creatures are drawn smaller, at most 2.2 blocks high | A maid as large as a ghast would hide everything | Game: ender dragon |
 | Pictures in the list of creatures have their real colours | They had the colour of the text beside them | Game |
 
-**Not in the trial:** she stands while she rides, a lead is not drawn, and the Maid Manager shows her own look. Armour and weapons are only seen on creatures that can show them.
+**Not in the trial:** riding, leads and the Maid Manager, done in P3A. Armour and weapons are only seen on creatures that can show them.
 
 ## P3: Classic and Enhanced
 

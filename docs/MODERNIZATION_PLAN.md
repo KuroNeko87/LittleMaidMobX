@@ -17,7 +17,7 @@ Order: maids and items first, then servers and multiplayer, then packs, then com
 | GUI-4, done | Maid Manager screen | Opens and searches without loading a chunk, proven by a counter |
 | P3, done | Presets and settings | Every setting documented and tested |
 | P3B, done | Approved ideas for Enhanced: BL-12 to 17 | Each has its own switch, does nothing in Classic, and passes a test |
-| P3A | Old worlds upgrade | 8.0.1.66 and Firis: 23 of 23 maids, every field |
+| P3A, done | Old worlds upgrade | 8.0.1.66 and Firis: 23 of 23 maids, every field |
 | MF-4, MF-5 | Difficult packs, speed | Result recorded for every pack |
 | GUI-5 | Addon API | One example addon builds against it |
 | P4 | Automatic tests complete | All of the above run with one command |

@@ -317,3 +317,15 @@ littleMaidMob.chat.manager.camenotall=Maids who came: %s. Could not come: %s
 littleMaidMob.chat.manager.cannot=%s cannot come: no safe place here, or she is riding, on a lead or on strike
 key.categories.littlemaidmobx=LittleMaidMobX
 key.littlemaidmobx.manager=Maid Manager
+
+# From worlds of Firis's Patch
+item.lmreengaged:maid_souvenir.name=Maid Souvenir
+item.lmreengaged:maid_carry.name=Maid Carry
+item.lmreengaged:maid_sugar.name=Maid Sugar
+item.lmreengaged:maid_spawn_egg.name=Little Maid Spawn Egg (Firis)
+item.lmreengaged:maid_contract.name=Maid Contract
+item.lmreengaged:maid_stick.name=Maid Baton
+tile.lmreengaged:sugar_box.name=Sugar Box
+littleMaidMob.firis.inside=A maid is in here. Use it on the ground to let her out
+littleMaidMob.firis.kept=Kept from Firis's Patch
+littleMaidMob.firis.stays=She cannot come out here. The item was not used

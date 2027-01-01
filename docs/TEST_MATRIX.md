@@ -7,7 +7,7 @@ A test counts only after it has failed once on the old behaviour. The column "Or
 | ID | Test | Issue | Original |
 |---|---|---|---|
 | REG-001 | Maid within the spawn area, restart | LMMX-001 | Loses both maids near the spawn. **Now passes**, game: three restarts |
-| REG-002 | World with one maid per job, 23 maids, opened after an upgrade | LMMX-002 | Firis loses 5. **Now passes**, game: 16 of 16 from 8.0.1.66 and all 11 that survived in Firis |
+| REG-002 | World with one maid per job, 23 maids, opened after an upgrade | LMMX-002 | Firis loses 5. **Now passes**, game: **23 of 23 from 8.0.1.66 and 23 of 23 from Firis, every field**, in Classic and Enhanced, opened twice |
 | REG-003 | Hired maid with the job `Escorter` | LMMX-003 | Firis loses her. **Now passes**, game |
 | REG-004 | Armour with texture number -1, and armour read early | LMMX-004 | Loses her. **Now passes**, game, client and server |
 | REG-005 | Another mod asks for potion effects while she loads | LMMX-005 | Loses every maid. **Now passes**, game |
@@ -20,7 +20,7 @@ A test counts only after it has failed once on the old behaviour. The column "Or
 | REG-031 | Unload and reload the chunk 100 times | All | Not run. **Now passes**, game: nothing changed |
 | REG-032 | Nether and End, there and back, with and without her | All | Same. **Now passes**, game: five trips to the Nether and one to the End, 23 of 23 |
 | REG-033 | Owner leaves and returns; owner never returns | All | Server: maids stay. **Now passes**, game: owner never there |
-| REG-034 | Pick up with Carry On, place, restart in between | All | Not run. **Now passes**, with a simulation that saves and removes her as such mods do. **Carry On itself is still to do, P3A** |
+| REG-034 | Pick up with Carry On, place, restart in between | All | Not run. **Now passes**, with a simulation that saves and removes her as such mods do. **Carry On itself is still to do:** its file for 1.12.2 was not at hand in P3A |
 | REG-035 | Stop the game while she is cooking, storing, dying, reviving | All | Not run. **Now passes**, game: server killed five times while running, once while a maid waited for revival. Cooking, brewing, farming and storing: stopped and started again in P2A-4, nothing lost |
 | REG-036 | Same maid loaded twice: one copy is kept aside, reported, never deleted silently | All | Second copy removed without a word. **Now passes**, game: the game itself refuses it while the first is loaded. After a recovery, the old copy goes into a file |
 | REG-038 | Items of a missing mod, items with wrong or taken slots | LMMX-035 | Deleted. **Now passes**, unit and game |
@@ -99,6 +99,10 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | AI-014 | Every target setting against real creatures: first, back, never, not hand to hand, no bow, stay away; calm and aggressive | LMMX-071. **Now passes**, game: 11 pens |
 | P3B-T1 | Totem, shield, hotbar, sorting, breeder and guard, each in Classic and in Enhanced | **Passes**, game |
 | P3B-T2 | All old jobs with the new ones present | **Passes**, game: same results as before |
+| P3A-T1 | Maids in items and animals of Firis's Patch come out with their data | LMMX-074. Old: lost with the items. **Now passes**, game |
+| P3A-T2 | Dropped maid and contract villager of Firis's Patch | LMMX-075. Old: deleted. **Now passes**, game |
+| P3A-T3 | Job after loading | LMMX-076. Old: 20 of 23 changed. **Now passes**, game |
+| P3A-T4 | Back in 8.0.1.66 | 23 of 23, game. Back in Firis's Patch: 7 of 28 deleted, not repairable here |
 
 ## Packs
 

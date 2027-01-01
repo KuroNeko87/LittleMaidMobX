@@ -1443,6 +1443,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	}
 
 
+	/** What was in her hands when she was loaded, until that changes. */
+	private ItemStack[] handsWhenLoaded;
+
 	/** One part of her saved data. If it fails, the others are not affected. */
 	private boolean savePart(String name, Runnable part) {
 		try {
@@ -1615,6 +1618,8 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		});
 		complete &= savePart("riding", () -> readRiding(tag));
 		complete &= savePart("equipment", () -> {
+			// Loading is no reason for another job, whatever she holds.
+			handsWhenLoaded = new ItemStack[] { getHandSlotForModeChange().copy(), maidInventory.getStackInSlot(InventoryLittleMaid.handInventoryOffset + 1).copy() };
 			onInventoryChanged();
 			isWildSaved = tag.getBoolean("isWildSaved");
 		});
@@ -2869,9 +2874,13 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public void onInventoryChanged() {
 		checkClockMaid();
 		checkHeadMount();
+		if (handsWhenLoaded != null && !(ItemStack.areItemStacksEqual(getHandSlotForModeChange(), handsWhenLoaded[0])
+				&& ItemStack.areItemStacksEqual(maidInventory.getStackInSlot(InventoryLittleMaid.handInventoryOffset + 1), handsWhenLoaded[1]))) {
+			handsWhenLoaded = null;
+		}
 		// A farmer who puts away her harvest stays at the chest until she is done.
 		boolean storing = getMaidModeInt() == EntityMode_Basic.mmode_FarmPorter && UtilModeFarmer.isHoe(this, getHandSlotForModeChange());
-		if (getActiveModeClass() != null && !getHandSlotForModeChange().isEmpty() && !storing)
+		if (handsWhenLoaded == null && getActiveModeClass() != null && !getHandSlotForModeChange().isEmpty() && !storing)
 			if (maidInventory.isChanged(InventoryLittleMaid.handInventoryOffset) ||
 					maidInventory.isChanged(InventoryLittleMaid.handInventoryOffset + 1)) {
 				setMaidModeAuto(getMaidMasterEntity());
@@ -3406,28 +3415,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 						deathTime = 0;
 						if (!world.isRemote) {
-							AchievementsLMRE.grantAdvancement(par1EntityPlayer, "contract");
-							setContract(true);
-							OwnableEntityHelper.setOwner(this, CommonHelper.getPlayerUUID(par1EntityPlayer));
-							if (Rule.FIRST_SLOTS.isOn()) {
-								maidInventory.setProtectedSlots(0x1ff);
-								LMRNetwork.sendProtectedSlots(this, par1EntityPlayer);
-							}
-							setHealth(20);
-							setMaidMode("Escorter");
-							setMaidWait(false);
-							setFreedom(false);
-							setPlayingRole(0);
-							playLittleMaidSound(EnumSound.getCake, true);
-//							playLittleMaidSound(LMM_EnumSound.getCake, true);
-//							playTameEffect(true);
-							world.setEntityState(this, (byte)7);
-							// 契約記念日と、初期契約期間
-							maidContractLimit = (24000 * 7);
-							maidAnniversary = world.getTotalWorldTime();
-							// テクスチャのアップデート:いらん？
-//							LMM_Net.sendToAllEClient(this, new byte[] {LMM_Net.LMN_Client_UpdateTexture, 0, 0, 0, 0});
-
+							hire(par1EntityPlayer);
 						}
 						return true;
 					}
@@ -3445,6 +3433,29 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		}
 
 		return false;
+	}
+
+	/** A new contract of seven days. Costs nothing by itself. */
+	public void hire(EntityPlayer player) {
+		AchievementsLMRE.grantAdvancement(player, "contract");
+		setContract(true);
+		OwnableEntityHelper.setOwner(this, CommonHelper.getPlayerUUID(player));
+		if (Rule.FIRST_SLOTS.isOn()) {
+			maidInventory.setProtectedSlots(0x1ff);
+			LMRNetwork.sendProtectedSlots(this, player);
+		}
+		setHealth(20);
+		setMaidMode("Escorter");
+		setMaidWait(false);
+		setFreedom(false);
+		setPlayingRole(0);
+		playLittleMaidSound(EnumSound.getCake, true);
+//							playLittleMaidSound(LMM_EnumSound.getCake, true);
+//							playTameEffect(true);
+		world.setEntityState(this, (byte)7);
+		// 契約記念日と、初期契約期間
+		maidContractLimit = (24000 * 7);
+		maidAnniversary = world.getTotalWorldTime();
 	}
 
 	/**

@@ -406,6 +406,8 @@ public class RenderLittleMaid extends RenderModelMulti {
 		EntityLittleMaid lmm = (EntityLittleMaid)par1EntityLiving;
 
 		if (CreatureLook.draw(lmm, par2, par4, par6, par8, par9)) {
+			// The creature is not on the lead, she is.
+			renderLeash(lmm, par2, par4, par6, par8, par9);
 			return;
 		}
 		fcaps = lmm.maidCaps;

@@ -1,5 +1,6 @@
 package net.blacklab.lmr.client.renderer;
 
+import java.lang.reflect.Field;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -19,6 +20,7 @@ import net.minecraft.entity.IRangedAttackMob;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
 
 /**
  * A maid who looks like a creature of the game or of another mod. That mod draws her itself: it gets a creature of its own
@@ -32,7 +34,17 @@ public final class CreatureLook {
 	private static final Map<EntityLittleMaid, EntityLiving> actors = new WeakHashMap<>();
 	private static final Set<String> failed = new HashSet<>();
 
+	private static final Field VEHICLE = ReflectionHelper.findField(Entity.class, "ridingEntity", "field_184239_as");
+
 	private CreatureLook() {}
+
+	private static void setVehicle(Entity rider, Entity vehicle) {
+		try {
+			VEHICLE.set(rider, vehicle);
+		} catch (IllegalAccessException e) {
+			throw new IllegalStateException(e);
+		}
+	}
 
 	/** False if she has to be drawn as a maid: no such look, its mod is missing, or it does not work. */
 	public static boolean draw(EntityLittleMaid maid, double x, double y, double z, float yaw, float partialTicks) {
@@ -53,7 +65,13 @@ public final class CreatureLook {
 			GlStateManager.pushMatrix();
 			GlStateManager.translate(x, y, z);
 			GlStateManager.scale(scale, scale, scale);
-			render.doRender(actor, 0D, 0D, 0D, yaw, partialTicks);
+			// So that it sits. It is not really there, nobody else knows this rider.
+			setVehicle(actor, maid.getRidingEntity());
+			try {
+				render.doRender(actor, 0D, 0D, 0D, yaw, partialTicks);
+			} finally {
+				setVehicle(actor, null);
+			}
 			GlStateManager.popMatrix();
 		});
 		if (error != null) {

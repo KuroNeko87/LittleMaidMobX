@@ -92,6 +92,9 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-070 | Idle farmers slow down the server | Looks for water 162 times per block | Run: 60 idle maids, 27 ms per tick | AI-013 | P2A-4 | **Fixed in P2A-4**: 5 ms |
 | LMMX-071 | The friend/foe setting of wild wolves and ocelots does nothing | An animal without owner counts as another player's pet | Read and run | AI-014 | GUI-3 | **Fixed in GUI-3** |
 | LMMX-073 | Models of packs converted for LittleMaidReBirth are missing | They ask for the class names of that mod | Log of the first manual session, run | PACK-001 | After GUI-4 | **Fixed.** 90 looks of MultiModelSet instead of 3 |
+| LMMX-074 | Items of Firis's Patch are deleted with the maids in them | Unknown items | Run: 8 items, 2 maids | P3A-T1 | P3A | **Fixed in P3A** |
+| LMMX-075 | Dropped maids and contract villagers of Firis's Patch are deleted | Unknown entity and profession | Run: both gone | P3A-T2 | P3A | **Fixed in P3A** |
+| LMMX-076 | Maids change their job because the world was loaded | Everything in her hand counts as new after loading | Run: 20 of 23 | P3A-T3 | P3A | **Fixed in P3A** |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced

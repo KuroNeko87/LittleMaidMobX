@@ -67,7 +67,7 @@ public final class MaidManager {
 		EntityLittleMaid maid = find(record);
 		String dimension = dimensionName(record.dimension);
 		if (maid != null) {
-			return new MaidList.Entry(record.maid, maid.getName(), record.state, maid.getModelNameMain(), maid.getColor(),
+			return new MaidList.Entry(record.maid, maid.getName(), record.state, maid.getModelNameMain(), maid.getCreature(), maid.getColor(),
 					maid.getMaidModeString(maid.getMaidModeInt()), maid.getMovement(), maid.isMaidWait(), !maid.isContractEX(),
 					maid.getHealth(), maid.getMaxHealth(), record.dimension, dimension, new BlockPos(maid), 0, false);
 		}
@@ -77,7 +77,7 @@ public final class MaidManager {
 				: Rule.GUARD.isOn() && last.getCompoundTag("lmmx").getBoolean("guard") ? EntityLittleMaid.MOVE_GUARD : EntityLittleMaid.MOVE_FREEDOM;
 		long ticks = Math.max(0, player.world.getTotalWorldTime() - record.seen);
 		MaidState state = record.state == MaidState.LOADED ? MaidState.UNLOADED : record.state;
-		return new MaidList.Entry(record.maid, record.name, state, record.look, record.color, last.getString("Mode"), movement,
+		return new MaidList.Entry(record.maid, record.name, state, record.look, last.getCompoundTag("lmmx").getString("creature"), record.color, last.getString("Mode"), movement,
 				record.order == MaidRecord.NO_ORDER ? last.getBoolean("Wait") : record.order == MaidRecord.WAIT, last.hasKey("LimitCount") && last.getInteger("LimitCount") <= 0, record.health, 0F,
 				record.dimension, dimension, record.position, (int) Math.min(Integer.MAX_VALUE, Math.max(1, ticks / 20)),
 				record.order != MaidRecord.NO_ORDER);

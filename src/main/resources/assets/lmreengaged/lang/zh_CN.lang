@@ -332,3 +332,15 @@ littleMaidMob.chat.manager.camenotall=%s 个女仆来了，%s 个不能来
 littleMaidMob.chat.manager.cannot=%s 不能来：这里没有安全的位置，或者她在骑乘、被拴住或罢工
 key.categories.littlemaidmobx=LittleMaidMobX
 key.littlemaidmobx.manager=女仆管理
+
+# From worlds of Firis's Patch
+item.lmreengaged:maid_souvenir.name=女仆纪念品
+item.lmreengaged:maid_carry.name=女仆携带器
+item.lmreengaged:maid_sugar.name=女仆糖
+item.lmreengaged:maid_spawn_egg.name=小女仆刷怪蛋（Firis）
+item.lmreengaged:maid_contract.name=女仆契约书
+item.lmreengaged:maid_stick.name=女仆指挥棒
+tile.lmreengaged:sugar_box.name=砂糖盒
+littleMaidMob.firis.inside=里面有一位女仆。对地面使用即可放她出来
+littleMaidMob.firis.kept=保留自 Firis 补丁的物品
+littleMaidMob.firis.stays=她无法在这里出来，物品没有被消耗

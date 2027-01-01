@@ -17,12 +17,16 @@
 | `lmreengaged:MAID_EXP`, `EXP_BOOST` | Yes | Yes | Both | same |
 | `homeX/Y/Z`, `homeWorld` | Yes | Yes | Both | same |
 | Items: spawn egg, register key, porter | Yes | Missing | Keep | same |
-| Items: six Firis items and the sugar box | - | Yes | Keep the IDs, behaviour decided after testing | same |
+| Items: six Firis items and the sugar box | - | Yes | Yes. Maids in them come out. Baton and sugar box are only kept | same |
+| Dropped items with a maid, villagers selling contracts | - | Yes | Changed once into an ordinary item and a librarian | As those |
+| `MODETRIGGER`, `WaitMotion` | - | Yes | No: copy of its settings, pose of the moment | - |
 | Friend/foe files | `config/littleMaidMob_<uuid>.iff` | same | Once per world | World data |
 | Items that cannot be read | - | - | Kept as they are | Unchanged, until their mod is back |
 | Cause of death | Kind and whole attacker | - | Kind | Kind |
 
-New fields go into one group, `lmmx`. Now: `generation`, rises with each recovery, `unread`, her complete data from a load in which something failed, `voice`, `aggressive` and `protectedSlots`. The target settings of all players are in `data/lmmx_targets.dat` of the world. Later: saved command. A world opened again in 8.0.1.66 simply ignores the group, and that version has all the old faults.
+New fields go into one group, `lmmx`. Now: `generation`, rises with each recovery, `unread`, her complete data from a load in which something failed, `voice`, `creature`, `aggressive`, `guard` and `protectedSlots`. In the registry, `Order` is what her owner said while she was away. The target settings of all players are in `data/lmmx_targets.dat` of the world. Later: saved command. A world opened again in 8.0.1.66 simply ignores the group, and that version has all the old faults. Tested: all 23 maids are there.
+
+**Worlds opened here must not go back to Firis's Patch.** It deletes maids with the job names of 8.0.1.66, for example everyone who just follows you. Make a backup before the first start; the game does not do it by itself.
 
 ## Files of the world
 
@@ -38,6 +42,8 @@ New fields go into one group, `lmmx`. Now: `generation`, rises with each recover
 | FIX-A23 | 23 maids from the 8.0.1.66 save code: 21 jobs, one with armour, one with a missing pack | Exists. In Firis: **18 of 23 survive** |
 | FIX-A1 | One maid at the world spawn | Exists. The original never finishes loading |
 | FIX-F23 | The same 23 from Firis | Exists |
+| FIX-A23F | 23 maids with items, armour, effects and looks, and a chest with egg, key and porter, made by 8.0.1.66. It cannot run on a server, so the one missing function was added to a private copy. Its save code is unchanged | P3A: **23 of 23, every field** |
+| FIX-F23F | The same from Firis's Patch 058, unchanged, with its items, a maid who is a sheep, a dropped maid and a contract villager | P3A: **23 of 23, every field**, 3 maids from items and animals |
 | FIX-X | 23 maids with full items, enchantments, effects, modded armour and an item of a missing mod | Made by the test script |
 
 Each fault gets a test that **fails with the old code first**.

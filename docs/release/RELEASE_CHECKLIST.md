@@ -4,7 +4,7 @@ Publication always needs the maintainer's approval.
 
 - [ ] All priority 1 issues closed, each with a test that failed before the fix
 - [ ] Dedicated server and client pass on every supported Cleanroom version
-- [ ] Both test worlds upgrade: 23 of 23 maids, nothing lost
+- [x] Both test worlds upgrade: 23 of 23 maids, nothing lost
 - [ ] No class of another project in the JAR. Sources table complete
 - [ ] JAR manifest checked: name, ID, version, no missing entries
 - [ ] Built twice from a fresh clone with the same hash

@@ -21,7 +21,8 @@
 | P3 | Done. Classic and Enhanced, settings screen, rules for servers |
 | Trial | Done. Maids may look like creatures of other mods |
 | P3B | Done. Totem, shield, hotbar, sorting, breeder, guard |
-| **P3A** | **Next: old worlds upgrade. Needs approval** |
+| P3A | Done. Worlds of 8.0.1.66 and of Firis's Patch: 23 of 23 maids each, every field |
+| **MF-4, MF-5** | **Next: difficult packs, speed. Needs approval** |
 
 ## Blocked or left for later
 

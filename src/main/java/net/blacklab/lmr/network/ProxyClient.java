@@ -1,5 +1,6 @@
 package net.blacklab.lmr.network;
 
+import net.minecraft.item.Item;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
@@ -59,6 +60,9 @@ public class ProxyClient extends ProxyCommon
 						"inventory"));
 
 		ModelLoader.setCustomModelResourceLocation(LittleMaidReengaged.maidTotem, 0, new ModelResourceLocation(ItemMaidTotem.NAME, "inventory"));
+		for (Item item : LittleMaidReengaged.fromFiris) {
+			ModelLoader.setCustomModelResourceLocation(item, 0, new ModelResourceLocation(item.getRegistryName(), "inventory"));
+		}
 		String porter_modelName_A = LittleMaidReengaged.DOMAIN + ":maidporter_0";
 		String porter_modelName_B = LittleMaidReengaged.DOMAIN + ":maidporter_1";
 //		ModelLoader.addVariantName(LittleMaidReengaged.maidPorter, LittleMaidReengaged.DOMAIN + ":maidporter_0", LittleMaidReengaged.DOMAIN + ":maidporter_1");

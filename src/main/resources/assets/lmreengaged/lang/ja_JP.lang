@@ -300,3 +300,15 @@ littleMaidMob.chat.manager.camenotall=%s人のメイドが来ました。%s人�
 littleMaidMob.chat.manager.cannot=%sは来られません（安全な場所がない、騎乗中、リード、ストライキ）
 key.categories.littlemaidmobx=LittleMaidMobX
 key.littlemaidmobx.manager=メイド管理
+
+# From worlds of Firis's Patch
+item.lmreengaged:maid_souvenir.name=メイドの土産
+item.lmreengaged:maid_carry.name=メイドキャリー
+item.lmreengaged:maid_sugar.name=メイドシュガー
+item.lmreengaged:maid_spawn_egg.name=リトルメイドのスポーンエッグ（Firis版）
+item.lmreengaged:maid_contract.name=メイドの契約書
+item.lmreengaged:maid_stick.name=メイド棒
+tile.lmreengaged:sugar_box.name=シュガーボックス
+littleMaidMob.firis.inside=中にメイドがいます。地面に使うと出てきます
+littleMaidMob.firis.kept=Firisパッチのアイテムです
+littleMaidMob.firis.stays=ここでは出てこられません。アイテムは使われていません

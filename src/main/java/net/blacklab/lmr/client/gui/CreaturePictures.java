@@ -16,7 +16,10 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
+import net.minecraftforge.fml.common.registry.EntityEntry;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 /** Small pictures of creatures in a list. One that cannot be drawn is not tried again. */
 class CreaturePictures {
@@ -27,6 +30,16 @@ class CreaturePictures {
 	/** Creatures of other mods can be slow to make: one in each frame. */
 	void nextFrame() {
 		mayCreate = true;
+	}
+
+	/** The name for an id such as "minecraft:cow". Empty if its mod is missing. */
+	static String nameOf(String id) {
+		EntityEntry entry = ForgeRegistries.ENTITIES.getValue(new ResourceLocation(id));
+		return entry != null && IFF.creatures().get(entry.getName()) == entry ? entry.getName() : "";
+	}
+
+	boolean cannotShow(String name) {
+		return made.containsKey(name) && made.get(name) == null;
 	}
 
 	private EntityLivingBase creature(String name) {

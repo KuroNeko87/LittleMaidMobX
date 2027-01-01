@@ -31,10 +31,11 @@ public final class MaidList {
 
 	/**
 	 * @param secondsAgo since she was seen there. 0 if she is in the world now
+	 * @param creature her look as a creature, or empty
 	 * @param movement as in EntityLittleMaid
 	 * @param ordered she does not know yet whether she shall wait, because she is away
 	 */
-	public record Entry(UUID maid, String name, MaidState state, String look, int color, String job, int movement, boolean waiting, boolean strike,
+	public record Entry(UUID maid, String name, MaidState state, String look, String creature, int color, String job, int movement, boolean waiting, boolean strike,
 			float health, float maxHealth, int dimension, String dimensionName, BlockPos position, int secondsAgo, boolean ordered) {}
 
 	private MaidList() {}
@@ -72,6 +73,7 @@ public final class MaidList {
 			out.writeUTF(shorten(entry.name(), MAX_NAME));
 			out.writeByte(entry.state().ordinal());
 			out.writeUTF(shorten(entry.look(), MAX_LOOK));
+			out.writeUTF(shorten(entry.creature(), MAX_NAME));
 			out.writeByte(entry.color());
 			out.writeUTF(shorten(entry.job(), MAX_NAME));
 			out.writeByte(entry.movement() | (entry.waiting() ? 4 : 0) | (entry.strike() ? 8 : 0) | (entry.ordered() ? 16 : 0));
@@ -96,10 +98,11 @@ public final class MaidList {
 				String name = in.readUTF();
 				MaidState state = MaidState.values()[in.readUnsignedByte()];
 				String look = in.readUTF();
+				String creature = in.readUTF();
 				int color = in.readByte();
 				String job = in.readUTF();
 				int flags = in.readByte();
-				entries.add(new Entry(maid, name, state, look, color, job, flags & 3, (flags & 4) != 0, (flags & 8) != 0,
+				entries.add(new Entry(maid, name, state, look, creature, color, job, flags & 3, (flags & 4) != 0, (flags & 8) != 0,
 						in.readFloat(), in.readFloat(), in.readInt(), in.readUTF(), BlockPos.fromLong(in.readLong()), in.readInt(), (flags & 16) != 0));
 			}
 		} catch (IOException | IndexOutOfBoundsException e) {

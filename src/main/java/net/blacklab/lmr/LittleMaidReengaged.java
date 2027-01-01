@@ -1,5 +1,10 @@
 package net.blacklab.lmr;
 
+import net.minecraft.item.ItemBlock;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.Block;
+import net.blacklab.lmr.registry.FirisWorlds;
+import net.blacklab.lmr.item.ItemFromFiris;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -148,6 +153,9 @@ public class LittleMaidReengaged {
 	public static ItemMaidPorter maidPorter;
 	public static ItemMaidTotem maidTotem;
 
+	/** The items of Firis's Patch, and its sugar box. */
+	public static final List<Item> fromFiris = new ArrayList<>();
+
 	/** For problems a player or server owner should see. {@link #Debug} is for developers. */
 	public static final Logger LOGGER = LogManager.getLogger(NAME);
 
@@ -293,7 +301,15 @@ public class LittleMaidReengaged {
 		maidTotem = new ItemMaidTotem();
 		ForgeRegistries.ITEMS.register(maidTotem);
 		ForgeRegistries.RECIPES.register(new ItemMaidTotem.Recipe(maidTotem, "dgd", "gag", "dgd", 'd', "gemDiamond", 'g', "ingotGold", 'a', Items.GOLDEN_APPLE));
-		
+
+		Block sugarBox = new Block(Material.PISTON).setHardness(5).setResistance(20).setLightLevel(1)
+				.setRegistryName(DOMAIN, "sugar_box").setTranslationKey(DOMAIN + ":sugar_box");
+		ForgeRegistries.BLOCKS.register(sugarBox);
+		fromFiris.add(new ItemBlock(sugarBox).setRegistryName(sugarBox.getRegistryName()));
+		for (ItemFromFiris.Kind kind : ItemFromFiris.Kind.values()) {
+			fromFiris.add(new ItemFromFiris(kind));
+		}
+		fromFiris.forEach(ForgeRegistries.ITEMS::register);
 
 		// アイテムスロット更新用のパケット
 		LMRNetwork.init(DOMAIN);
@@ -311,6 +327,8 @@ public class LittleMaidReengaged {
 
 		MinecraftForge.EVENT_BUS.register(new EventHookLMRE());
 		MinecraftForge.EVENT_BUS.register(new RegistryEvents());
+		MinecraftForge.EVENT_BUS.register(new FirisWorlds());
+		FirisWorlds.register();
 	}
 
 	// public static ProxyClient.CountThread countThread;
