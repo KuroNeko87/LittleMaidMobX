@@ -115,6 +115,7 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | PACK-005 | Voices with other files in the folder, wrong capitals, missing sounds | Pass, game. Not heard |
 | PACK-006 | A model that fails while it is drawn: that model is replaced and reported, the game goes on | Old: the game ends. **Now passes**, game |
 | PACK-007 | F3+T: pictures and voices are still there | Old: voices gone. **Now passes**, game |
+| PACK-009 | Models of 1.5.1 and 1.6.4: Elsa5, Maia, ymntSet | Old: client stops or default look. **Now passes**, game and unit |
 | PACK-008 | Armour of the built-in looks, in the world and in the list | Same picture as before the change |
 
 ## Setup

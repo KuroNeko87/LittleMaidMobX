@@ -230,6 +230,38 @@ class PackTest {
 		assertFalse(text.contains("mmmlibx"));
 	}
 
+	/** A model of 1.6.4 that asks for the cosine and for a cross product by the short names of that time. */
+	@Test
+	void shortNamesOfOldGamesLeadToTheirFunctionsToday() throws Exception {
+		ClassWriter out = new ClassWriter(0);
+		out.visit(Opcodes.V1_6, Opcodes.ACC_PUBLIC, "OldModel", null, "java/lang/Object", null);
+		MethodVisitor method = out.visitMethod(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "test", "()D", null, null);
+		method.visitCode();
+		for (double[] vector : new double[][] {{2, 0, 0}, {0, 3, 0}}) {
+			for (double value : vector) {
+				method.visitLdcInsn(value);
+			}
+			method.visitMethodInsn(Opcodes.INVOKESTATIC, "atc", "a", "(DDD)Latc;", false);
+		}
+		method.visitMethodInsn(Opcodes.INVOKEVIRTUAL, "atc", "c", "(Latc;)Latc;", false);
+		method.visitFieldInsn(Opcodes.GETFIELD, "atc", "e", "D");
+		method.visitInsn(Opcodes.FCONST_0);
+		method.visitMethodInsn(Opcodes.INVOKESTATIC, "ls", "b", "(F)F", false);
+		method.visitInsn(Opcodes.F2D);
+		method.visitInsn(Opcodes.DADD);
+		method.visitInsn(Opcodes.DRETURN);
+		method.visitMaxs(8, 0);
+		method.visitEnd();
+		out.visitEnd();
+		byte[] code = PackClassLoader.rename(out.toByteArray());
+		Class<?> model = new ClassLoader(getClass().getClassLoader()) {
+			Class<?> define() {
+				return defineClass("OldModel", code, 0, code.length);
+			}
+		}.define();
+		assertEquals(7D, model.getMethod("test").invoke(null));
+	}
+
 	@Test
 	void classesInAPackAreRecognisedByTheirAddress() throws IOException {
 		for (String name : List.of("plain.zip", "with space #1 100%.zip", "\u30E1\u30A4\u30C9.zip")) {
@@ -254,6 +286,9 @@ class PackTest {
 	void everyNewNameExists() {
 		for (String name : PackClassLoader.names().values()) {
 			assertNotNull(getClass().getResource("/" + name + ".class"), name);
+		}
+		for (String function : PackClassLoader.calls().values()) {
+			assertNotNull(PackClassLoader.descriptor(function), function);
 		}
 		assertTrue(PackClassLoader.isShortName("bfj"));
 		assertFalse(PackClassLoader.isShortName("Foo"));

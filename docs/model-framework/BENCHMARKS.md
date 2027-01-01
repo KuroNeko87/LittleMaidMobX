@@ -21,6 +21,26 @@ On Forge with Java 8, 8.0.1.66 with its converter gives the same result.
 - Firis's result is the mark to beat. **All 165 looks must work with our own loader**, plus the 6 that crash.
 - The 6 crashes have three causes: calls to obfuscated 1.6 names such as `ls` and `of`, one class of the old mod (`LMM_EntityCaps`), and no protection while drawing.
 
+## Ours (MF-5)
+
+38 packs, same computer, two runs.
+
+| | |
+|---|---|
+| Reading all packs | 47 to 86 ms |
+| Making all models, three sizes each | 710 to 789 ms |
+| Looks drawn | 231 of 231 |
+
+100 waiting maids in view, mean of ten seconds:
+
+| | Server, per tick | Drawing, per frame |
+|---|---|---|
+| No maids | 1.0 to 1.2 ms | 2.4 to 2.6 ms |
+| 100 maids, one look | 3.9 to 4.6 ms | 7.6 to 8.6 ms |
+| 100 maids, 100 different models | 3.3 to 4.1 ms | 13.9 to 15.3 ms |
+
+80 snapshots of the running game: the drawing time is spent in the graphics driver, and the server waits most of the time.
+
 ## Not measured
 
 - LMLibrary's kept list on a second start

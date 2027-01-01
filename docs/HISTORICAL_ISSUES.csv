@@ -70,5 +70,5 @@ Japanese wiki,littleMaidMob pages,Cook burns wooden tools as fuel,Limitation,Pro
 Japanese wiki,littleMaidMob pages,Fuel lost while cooking with a full inventory,Historical report,"Likely LMMX-042, fixed in P2A-1",Reproduced with finished food,P2A-1
 Japanese wiki,littleMaidMob pages,Armour or colour shown only after an update,Historical report,,Not tried,P2A-2
 Japanese wiki,littleMaidMob pages,Healer and torch layer keep working while she waits,Intended,Keep,Read,P2A-4
-Japanese wiki,littleMaidMob pages,The ymntSet pack does not load,Compatibility,"One look drawn, eight need MF-4",See PACK_COMPATIBILITY if included,P2A-3
+Japanese wiki,littleMaidMob pages,The ymntSet pack does not load,Compatibility,"Fixed in MF-4, eight looks",See PACK_COMPATIBILITY if included,P2A-3
 Japanese wiki,blog,MORU voice pack: the readme inside the folder stops Firis from loading it,Defect,Fixed in P2A-3: other files are ignored,Read,P2A-3

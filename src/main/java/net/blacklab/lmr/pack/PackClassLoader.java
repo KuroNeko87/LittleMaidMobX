@@ -4,17 +4,24 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.lang.reflect.Method;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.blacklab.lmr.pack.old.OldGame;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.Remapper;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
 
 /**
  * Loads the classes of one pack and gives old names their present ones. Classes outside of packs are never touched.
@@ -25,6 +32,9 @@ final class PackClassLoader extends ClassLoader {
 	private static final Map<String, String> NAMES = new HashMap<>();
 	/** Methods and fields: "class name" and the name today. */
 	private static final Map<String, String> MEMBERS = new HashMap<>();
+
+	/** "class name" of a function or field, and the function of {@link OldGame} that is called instead. */
+	private static final Map<String, String> CALLS = new HashMap<>();
 
 	static {
 		registerAsParallelCapable();
@@ -114,8 +124,11 @@ final class PackClassLoader extends ClassLoader {
 	}
 
 	static byte[] rename(byte[] code) {
+		ClassReader in = new ClassReader(code);
+		ClassNode content = new ClassNode();
+		in.accept(content, ClassReader.SKIP_CODE);
 		ClassWriter out = new ClassWriter(0);
-		new ClassReader(code).accept(new ClassRemapper(out, new Remapper() {
+		ClassVisitor names = new ClassRemapper(out, new Remapper() {
 			@Override
 			public String map(String name) {
 				return NAMES.getOrDefault(name, name);
@@ -123,15 +136,87 @@ final class PackClassLoader extends ClassLoader {
 
 			@Override
 			public String mapMethodName(String owner, String name, String descriptor) {
-				return MEMBERS.getOrDefault(owner + " " + name, name);
+				return member(owner, name, descriptor);
 			}
 
 			@Override
 			public String mapFieldName(String owner, String name, String descriptor) {
-				return MEMBERS.getOrDefault(owner + " " + name, name);
+				for (FieldNode own : content.fields) {
+					if (owner.equals(content.name) && own.name.equals(name)) {
+						return name;
+					}
+				}
+				return member(owner, name, descriptor);
 			}
-		}), 0);
+
+			/** What a class got from an old class has the name of its own class in front of it. */
+			private String member(String owner, String name, String descriptor) {
+				String now = MEMBERS.get(owner + " " + name + descriptor);
+				if (now == null) {
+					now = MEMBERS.get(owner + " " + name);
+				}
+				return now == null && owner.equals(content.name) && content.superName != null ? member(content.superName, name, descriptor)
+						: now == null ? name : now;
+			}
+		});
+		in.accept(new ClassVisitor(Opcodes.ASM9, names) {
+			@Override
+			public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+				return new CallVisitor(super.visitMethod(access, name, descriptor, signature, exceptions));
+			}
+		}, 0);
 		return out.toByteArray();
+	}
+
+	/** The functions there have different names, and take more general kinds than the old call may say. */
+	static String descriptor(String function) {
+		for (Method method : OldGame.class.getDeclaredMethods()) {
+			if (method.getName().equals(function)) {
+				return Type.getMethodDescriptor(method);
+			}
+		}
+		throw new IllegalStateException("No function " + function);
+	}
+
+	/** Leads calls to functions that are gone or different today to {@link OldGame}. */
+	private static final class CallVisitor extends MethodVisitor {
+
+		CallVisitor(MethodVisitor next) {
+			super(Opcodes.ASM9, next);
+		}
+
+		private void call(String function) {
+			super.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(OldGame.class), function, descriptor(function), false);
+		}
+
+		@Override
+		public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
+			String function = CALLS.get(owner + " " + name + descriptor);
+			if (function == null) {
+				super.visitMethodInsn(opcode, owner, name, descriptor, isInterface);
+			} else {
+				call(function);
+			}
+		}
+
+		@Override
+		public void visitFieldInsn(int opcode, String owner, String name, String descriptor) {
+			String function = opcode == Opcodes.GETFIELD ? CALLS.get(owner + " " + name) : null;
+			if (function == null) {
+				super.visitFieldInsn(opcode, owner, name, descriptor);
+			} else {
+				call(function);
+			}
+		}
+
+		@Override
+		public void visitTypeInsn(int opcode, String type) {
+			super.visitTypeInsn(opcode, type);
+			String function = opcode == Opcodes.CHECKCAST ? CALLS.get(type + " cast") : null;
+			if (function != null) {
+				call(function);
+			}
+		}
 	}
 
 	private static void readNames() {
@@ -145,6 +230,8 @@ final class PackClassLoader extends ClassLoader {
 				}
 				if (part.length == 2) {
 					NAMES.put(part[0], part[1]);
+				} else if (part.length == 4 && part[2].equals("->")) {
+					CALLS.put(part[0] + " " + part[1], part[3]);
 				} else if (part.length == 3) {
 					MEMBERS.put(part[0] + " " + part[1], part[2]);
 				}
@@ -152,6 +239,11 @@ final class PackClassLoader extends ClassLoader {
 		} catch (IOException e) {
 			throw new IllegalStateException(file + " cannot be read", e);
 		}
+	}
+
+	/** For tests. */
+	static Map<String, String> calls() {
+		return CALLS;
 	}
 
 	/** For tests. */

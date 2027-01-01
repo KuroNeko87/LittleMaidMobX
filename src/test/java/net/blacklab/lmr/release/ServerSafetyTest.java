@@ -32,7 +32,7 @@ class ServerSafetyTest {
 	/** Drawing code. Servers load the model classes too, but never call these methods. */
 	private static final List<String> CLIENT_CODE = List.of(
 			"net/blacklab/lmr/client/", "net/blacklab/lmr/network/ProxyClient", "net/blacklab/lmr/entity/renderfactory/",
-			"net/blacklab/lmr/entity/maidmodel/", "net/blacklab/lmr/util/helper/RendererHelper");
+			"net/blacklab/lmr/entity/maidmodel/", "net/blacklab/lmr/pack/old/", "net/blacklab/lmr/util/helper/RendererHelper");
 
 	private final Map<String, ClassNode> game = new HashMap<>();
 

@@ -14,7 +14,7 @@ MMM_ModelBaseNihil net/blacklab/lmr/entity/maidmodel/ModelBaseNihil
 mmmlibx/lib/multiModel/model/mc162/ModelBaseNihil net/blacklab/lmr/entity/maidmodel/ModelBaseNihil
 MMM_ModelBaseSolo net/blacklab/lmr/entity/maidmodel/ModelBaseSolo
 mmmlibx/lib/multiModel/model/mc162/ModelBaseSolo net/blacklab/lmr/entity/maidmodel/ModelBaseSolo
-MMM_ModelBox net/blacklab/lmr/entity/maidmodel/ModelBox
+MMM_ModelBox net/blacklab/lmr/pack/old/OldBox
 mmmlibx/lib/multiModel/model/mc162/ModelBox net/blacklab/lmr/entity/maidmodel/ModelBox
 MMM_ModelBoxBase net/blacklab/lmr/entity/maidmodel/ModelBoxBase
 mmmlibx/lib/multiModel/model/mc162/ModelBoxBase net/blacklab/lmr/entity/maidmodel/ModelBoxBase
@@ -94,3 +94,79 @@ net/sistr/littlemaidmodelloader/entity/EntityLittleMaid net/blacklab/lmr/entity/
 # Parts of the game that such packs use: old class, old name, name in the running game.
 net/sistr/littlemaidmodelloader/maidmodel/ModelBoxBase$TexturedQuad flipFace func_78235_a
 net/sistr/littlemaidmodelloader/entity/EntityLittleMaid aN field_70761_aq
+
+# Minecraft 1.6.4 under its short names. "a b -> c": instead of b in a, call the function c of pack/old/OldGame.
+ls a(F)F -> sin
+ls b(F)F -> cos
+ls c(F)F -> sqrt
+of net/minecraft/entity/EntityLivingBase
+of an()Ljava/lang/String; -> name
+og net/minecraft/entity/EntityLivingBase
+ye net/minecraft/item/ItemStack
+ye cast -> orNull
+LMM_EntityLittleMaid aN -> bodyYaw
+bcu net/blacklab/lmr/pack/old/OldPart
+bcu f rotateAngleX
+bcu g rotateAngleY
+bcu h rotateAngleZ
+atc net/blacklab/lmr/pack/old/OldVector
+atc c x
+atc d y
+atc e z
+atc a(DDD)Latc; of
+atc a(Latc;)Latc; to
+atc a()Latc; normalize
+atc c(Latc;)Latc; cross
+bcf net/blacklab/lmr/pack/old/OldVertex
+bcf a place
+bcf b u
+bcf c v
+bcf a(FF)Lbcf; at
+bbs net/blacklab/lmr/pack/old/OldFace
+bfq net/blacklab/lmr/pack/old/OldTessellator
+bfq b(I)V start
+bfq b(FFF)V normal
+bfq a(DDDDD)V corner
+bfq a()I draw
+
+# Minecraft 1.5.1, and the maid model of that time.
+kx a(F)F -> sin
+kx b(F)F -> cos
+kx c(F)F -> sqrt
+ng net/minecraft/entity/EntityLivingBase
+ng ac -> ticksExisted
+ng k -> entityId
+ng y -> motionY
+mp net/minecraft/entity/Entity
+bce net/blacklab/lmr/entity/maidmodel/ModelBase
+bdj net/blacklab/lmr/entity/maidmodel/ModelRenderer
+LMM_ModelLittleMaid net/blacklab/lmr/pack/old/OldMaidModel
+LMM_ModelLittleMaid c bipedHead
+LMM_ModelLittleMaid e bipedBody
+LMM_ModelLittleMaid f bipedRightArm
+LMM_ModelLittleMaid g bipedLeftArm
+LMM_ModelLittleMaid h bipedRightLeg
+LMM_ModelLittleMaid i bipedLeftLeg
+LMM_ModelLittleMaid l heldLeft
+LMM_ModelLittleMaid m heldRight
+LMM_ModelLittleMaid n isSneak
+LMM_ModelLittleMaid o aimedBow
+LMM_ModelLittleMaid p onGround
+LMM_ModelLittleMaid q isRiding
+LMM_ModelLittleMaid t textureWidth
+LMM_ModelLittleMaid u textureHeight
+LMM_ModelLittleMaid a(Lng;FFF)V living
+LMM_ModelLittleMaid a(FFFFFFLmp;)V angles
+MMM_ModelRenderer c rotationPointX
+MMM_ModelRenderer d rotationPointY
+MMM_ModelRenderer e rotationPointZ
+MMM_ModelRenderer f rotateAngleX
+MMM_ModelRenderer g rotateAngleY
+MMM_ModelRenderer h rotateAngleZ
+MMM_ModelRenderer i mirror
+MMM_ModelRenderer a(Lbdj;)V addChild
+MMM_ModelRenderer a(FFF)V -> setRotationPoint
+MMM_ModelRenderer setRotationPointLM(FFF)LMMM_ModelRenderer; -> setRotationPointLM
+MMM_ModelRenderer a(FFFIIIF)V -> addBox
+MMM_ModelRenderer setMirror(Z)V -> setMirror
+MMM_IModelCaps getCapsValueFloat(I[Ljava/lang/Object;)F -> capsFloat

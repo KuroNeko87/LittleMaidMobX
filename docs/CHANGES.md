@@ -4,6 +4,19 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## MF-4 and MF-5: Difficult packs, and speed
+
+| Change | Why | Tested |
+|---|---|---|
+| **Models made for Minecraft 1.5.1 and 1.6.4 work as they are.** Elsa5, Maia and ymntSet (Angel, ChibiNeko, DogAngel, Tenshi, Utsuho, Yomu, DressYukari) show their own models. 231 looks of 39 packs are drawn, none fails; 219 before | They call the game by the short names of their time, such as `ls.b` for the cosine. Other classes have these names today (LMMX-023) | Game: every look of every pack. These packs also looked at: standing, waiting, armour |
+| How: each old call leads to a small function of our own that does the same today. The list is a text file, `packs/old-names.txt`. No pack is changed and nothing of the old game is included | A new old pack needs new lines, not new code | Unit: every entry leads to something that exists, and a model of that time gives the right numbers |
+| Old meanings are kept: no item is "null", the vector between two points goes the old way round, and a maid with the Elsa5 model named Dinnerbone stands on her head | Otherwise hats disappear and light comes from the wrong side | Game |
+| One line in the log says how long the packs took | To see it on other computers | Game |
+
+**Not supported: models for ModchuLib**, the "MultiModel" classes in MultiModel_DefaultModelSet. They need a second complete mod that none of these packs contains. The version of MultiModelSet converted for LittleMaidReBirth works.
+
+**Not built: on-demand creation of models, and a kept index of packs.** Both were planned for speed, and the measurements say they are not needed: 38 packs are read in 0.05 to 0.09 seconds, and all their models made in 0.7 to 0.8. See [BENCHMARKS](model-framework/BENCHMARKS.md).
+
 ## P3A: Old worlds
 
 Two worlds were made with the old mods themselves, 23 maids each with jobs, looks, armour, effects, enchanted and named items, and opened here. First with time standing still, so that every field can be compared, then living, saved and opened again, in Classic and in Enhanced.

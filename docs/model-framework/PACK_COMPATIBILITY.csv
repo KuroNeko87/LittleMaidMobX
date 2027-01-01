@@ -1,23 +1,23 @@
 pack,kind,model classes,pictures,sounds,8.0.1.66,8.0.1.66 with converter,Firis 9.3.8,our milestone,our result
 LMM_PP_SLM+DRS+AM+NCP.zip,Models and textures,1,33,0,Nothing found,Nothing found,1 look drawn,MF-2,1 look drawn
-MultiModelSet_v1_6_2-1_8-22c.zip,Textures plus ModchuLib code,0,1259,0,Nothing found,Nothing found,"3 looks drawn, 4 looks stop the client: NoSuchMethodError: 'float ls.b(float)'","Later, licence check first (BL-09)","2 looks drawn, 30 models missing: in no pack of this collection"
+MultiModelSet_v1_6_2-1_8-22c.zip,Textures plus ModchuLib code,0,1259,0,Nothing found,Nothing found,"3 looks drawn, 4 looks stop the client: NoSuchMethodError: 'float ls.b(float)'",Not supported (MF-4),"2 looks drawn, 30 models missing: in no pack of this collection"
 LittleMaidModelProject-9.3.3.fp.053.zip,"Project files, not a pack",0,1,0,Nothing to load,Nothing to load,Nothing to load,-,Nothing to load
-MultiModel_DefaultModelSet_v1_6_2-1_8-22f.zip,Textures plus ModchuLib code,0,39,0,"Same names as the built-in looks, no result of its own","Same names as the built-in looks, no result of its own","Same names as the built-in looks, no result of its own","Later, licence check first (BL-09)","Same names as the built-in looks, which are used"
-littleMaidMob-Elsa5-164-kai-1.zip,Models and textures,1,37,0,Nothing found,Nothing found,2 looks stop the client: ClassNotFoundException: of,MF-4,2 looks drawn with the Elsa5 model of voms-Beverly. Alone: default look (MF-4)
+MultiModel_DefaultModelSet_v1_6_2-1_8-22f.zip,Textures plus ModchuLib code,0,39,0,"Same names as the built-in looks, no result of its own","Same names as the built-in looks, no result of its own","Same names as the built-in looks, no result of its own",Not supported (MF-4),"Same names as the built-in looks, which are used"
+littleMaidMob-Elsa5-164-kai-1.zip,Models and textures,1,37,0,Nothing found,Nothing found,2 looks stop the client: ClassNotFoundException: of,"MF-4, done",2 looks drawn
 littleMaidMob-KemonoMdl1.6.2a.zip,Models and textures,8,48,0,Nothing found,Nothing found,3 looks drawn,MF-2,3 looks drawn
-littleMaidMobX-voms-Beverly-1710-v0.zip,Models and textures,3,57,0,Nothing found,Nothing found,"2 looks drawn, 1 look stops the client: ClassNotFoundException: of",MF-4,3 looks drawn
+littleMaidMobX-voms-Beverly-1710-v0.zip,Models and textures,3,57,0,Nothing found,Nothing found,"2 looks drawn, 1 look stops the client: ClassNotFoundException: of","MF-4, done",3 looks drawn
 littleMaidMob-AdachiRei-v1.1.zip,Models and textures,1,2,0,Nothing found,Nothing found,1 look drawn,MF-2,1 look drawn
 littleMaidMob-CMMModelPack-v1.1.zip,Models and textures,18,25,0,Nothing found,Nothing found,18 looks drawn,MF-2,18 looks drawn
 littleMaidMob-DefaultPallette-Maid Ver2.2.zip,Textures,0,55,0,Nothing found,Nothing found,3 looks drawn,MF-1,3 looks drawn
 littleMaidMob-HanaukyoMaidTeam_mdltex_v3.zip,Textures,0,23,0,1 look without picture (purple and black),1 look without picture (purple and black),1 look drawn,MF-1,1 look drawn
-littleMaidMob-KMExtend1.16v1.zip,Models and textures,18,175,0,Nothing found,Nothing found,Nothing found,MF-4,"17 looks drawn, 1 model missing: in no pack of this collection"
-littleMaidMob-KMTex1.2.1.zip,Textures,0,55,0,Nothing found,Nothing found,Nothing found,MF-4 (needs KMExtend),3 looks drawn
+littleMaidMob-KMExtend1.16v1.zip,Models and textures,18,175,0,Nothing found,Nothing found,Nothing found,"MF-4, done","17 looks drawn, 1 model missing: in no pack of this collection"
+littleMaidMob-KMTex1.2.1.zip,Textures,0,55,0,Nothing found,Nothing found,Nothing found,"MF-4, done (needs KMExtend)",3 looks drawn
 littleMaidMob-Kadokawa_mtex_v1.zip,Textures,0,33,0,11 looks without picture (purple and black),11 looks without picture (purple and black),11 looks drawn,MF-1,11 looks drawn
 littleMaidMob-Keion_ver4.zip,Textures,0,5,0,1 look without picture (purple and black),1 look without picture (purple and black),1 look drawn,MF-1,1 look drawn
 littleMaidMob-KemonoMdl1.6.2d.zip,Models and textures,10,124,0,Nothing found,Nothing found,7 looks drawn,MF-2,10 looks drawn
-littleMaidMob-MKPack_v0.2.1.zip,Models and textures,2,23,0,Nothing found,Nothing found,Nothing found,MF-4,2 looks drawn
+littleMaidMob-MKPack_v0.2.1.zip,Models and textures,2,23,0,Nothing found,Nothing found,Nothing found,"MF-4, done",2 looks drawn
 littleMaidMob-MadokaMagica_mtex_v4_n.zip,Textures,0,7,0,Nothing found,Nothing found,1 look drawn,MF-1,1 look drawn
-littleMaidMob-Maia-151v0.zip,Models and textures,1,36,0,Nothing found,Nothing found,Nothing found,MF-4,"1 model not usable (old game names or a missing class, MF-4)"
+littleMaidMob-Maia-151v0.zip,Models and textures,1,36,0,Nothing found,Nothing found,Nothing found,"MF-4, done","2 looks drawn, also with armour"
 littleMaidMob-Misaka2.zip,Textures,0,14,0,4 looks without picture (purple and black),4 looks without picture (purple and black),4 looks drawn,MF-1,4 looks drawn
 littleMaidMob-MisakaS.zip,Textures,0,21,0,4 looks without picture (purple and black),4 looks without picture (purple and black),4 looks drawn,MF-1,"4 looks drawn, 1 model missing: in no pack of this collection"
 littleMaidMob-Nyaruko.zip,Textures,0,43,0,1 look without picture (purple and black),1 look without picture (purple and black),1 look drawn,MF-1,"1 look drawn, 1 model missing: in no pack of this collection"
@@ -33,7 +33,7 @@ littleMaidMob-littlePorters-1_6_2-v1.1.zip,Models and textures,1,48,0,Nothing fo
 littleMaidMob-mobgirls.zip,Textures,0,68,0,Nothing found,Nothing found,2 looks drawn,MF-1,2 looks drawn
 littleMaidMob-toaru.zip,Textures,0,18,0,1 look without picture (purple and black),1 look without picture (purple and black),1 look drawn,MF-1,1 look drawn
 littleMaidMob-vocaloid_mdltex_v6r1.zip,Textures,0,93,0,8 looks without picture (purple and black),8 looks without picture (purple and black),8 looks drawn,MF-1,8 looks drawn
-littleMaidMob-ymntSet_164-kai-1.zip,Models and textures,9,221,0,Nothing found,1 look stops the client: NoSuchMethodError: 'float net.minecraft.network.play.client.CPacketRecipeInfo.b(,Nothing found,MF-4,"5 looks replaced by the default look (needs old game names, MF-4), 3 models not usable (old game names or a missing class, MF-4)"
+littleMaidMob-ymntSet_164-kai-1.zip,Models and textures,9,221,0,Nothing found,1 look stops the client: NoSuchMethodError: 'float net.minecraft.network.play.client.CPacketRecipeInfo.b(,Nothing found,"MF-4, done",8 looks drawn. Model chrno has no pictures in the pack
 littleMaidMobX-ColorsWorks-Maid.zip,Textures,0,149,0,Nothing found,Nothing found,4 looks drawn,MF-1,7 looks drawn
 littleMaidMob_Is-the-Order-a-LittleMaid_1.0.zip,Models and textures,4,65,0,Nothing found,Nothing found,7 looks drawn,MF-2,7 looks drawn
 littleMaidMob_cDM_2.1.zip,Models and textures,3,26,0,Nothing found,Nothing found,1 look drawn,MF-2,1 look drawn

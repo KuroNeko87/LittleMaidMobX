@@ -22,7 +22,8 @@
 | Trial | Done. Maids may look like creatures of other mods |
 | P3B | Done. Totem, shield, hotbar, sorting, breeder, guard |
 | P3A | Done. Worlds of 8.0.1.66 and of Firis's Patch: 23 of 23 maids each, every field |
-| **MF-4, MF-5** | **Next: difficult packs, speed. Needs approval** |
+| MF-4, MF-5 | Done. Packs of 1.5.1 and 1.6.4 work, 231 of 231 looks. Speed measured, no changes needed |
+| **GUI-5** | **Next: addon API. Needs approval** |
 
 ## Blocked or left for later
 
@@ -41,7 +42,7 @@
 
 **For testing. Make a backup of the world first.**
 
-- Models that call the game by its short names of 1.6 show the default look: five looks of ymntSet, and Maia. MF-4. The versions of these packs converted for LittleMaidReBirth work.
+- Models for ModchuLib do not work.
 - Packs for ModchuLib do not load their models (BL-09).
 - A maid is known to the registry after her area has been loaded once with this version.
 - A recovered maid is as she was at her last copy, up to one minute before she was last seen.

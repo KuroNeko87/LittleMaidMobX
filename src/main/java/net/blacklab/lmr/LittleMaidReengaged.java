@@ -185,8 +185,11 @@ public class LittleMaidReengaged {
 				mods.add(mod.getSource());
 			}
 		}
+		long start = System.nanoTime();
 		PackLibrary.load(evt.getSourceFile(), mods, FileList.dirMinecraft, evt.getModConfigurationDirectory());
+		long read = System.nanoTime();
 		ModelManager.instance.loadTextures();
+		LOGGER.info("{} packs read in {} ms, models made in {} ms", PackLibrary.packs().size() - 1, (read - start) / 1_000_000, (System.nanoTime() - read) / 1_000_000);
 		// ロード
 		if (CommonHelper.isClient) {
 			// テクスチャパックの構築
