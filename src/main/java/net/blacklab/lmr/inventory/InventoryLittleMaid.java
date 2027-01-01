@@ -459,7 +459,7 @@ public class InventoryLittleMaid extends InventoryPlayer {
 		// 調理可能アイテムを返す
 		for (int i = 0; i < entityLittleMaid.maidInventory.getSizeInventory(); i++) {
 			if (isItemSmelting(i) && i != currentItem) {
-				ItemStack mi = mainInventory.get(i);
+				ItemStack mi = getStackInSlot(i);
 				if (mi.getMaxDamage() > 0 && mi.getItemDamage() == 0) {
 					// 修復レシピ対策
 					continue;
@@ -476,9 +476,9 @@ public class InventoryLittleMaid extends InventoryPlayer {
 		// flag = true: 攻撃・デバフ系、 false: 回復・補助系
 		// potionID: 要求ポーションのID
 		for (int j = 0; j < getSizeInventory(); j++) {
-			if (!mainInventory.get(j).isEmpty()
-					&& mainInventory.get(j).getItem() instanceof ItemPotion) {
-				ItemStack is = mainInventory.get(j);
+			if (!getStackInSlot(j).isEmpty()
+					&& getStackInSlot(j).getItem() instanceof ItemPotion) {
+				ItemStack is = getStackInSlot(j);
 				List list = PotionUtils.getEffectsFromStack(is);
 				nextPotion: if (list != null) {
 					PotionEffect potioneffect;

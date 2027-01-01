@@ -106,6 +106,8 @@ public class LittleMaidReengaged {
 	public static boolean cfg_checkOwnerName = false;
 	/** Client: her inventory looks as her model pack wants it. */
 	public static boolean cfg_packInventory = false;
+	/** She comes to her owner if she cannot walk to him. */
+	public static boolean cfg_teleport = true;
 	// @MLProp(info="Enable LMM SpawnEgg Recipe. ")
 	public static boolean cfg_enableSpawnEgg = true;
 
@@ -232,6 +234,7 @@ public class LittleMaidReengaged {
 		cfg_isFixedWildMaid = cfg.getBoolean("isFixedWildMaid", false);
 		cfg.setComment("ModelPackInventory", "If 'true', her inventory uses the picture of her model pack, if it has one.");
 		cfg_packInventory = cfg.getBoolean("ModelPackInventory", false);
+		cfg_teleport = cfg.getBoolean("TeleportToOwner", true);
 		cfg_voiceRate = cfg.getFloat("voiceRate", 0.2f);
 		cfg.setComment("voiceRate", "Ratio of playing non-force sound");
 

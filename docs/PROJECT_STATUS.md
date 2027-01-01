@@ -1,6 +1,6 @@
 # Status
 
-31 December 2026
+1 January 2027
 
 | Milestone | Status |
 |---|---|
@@ -13,7 +13,8 @@
 | P2A-2 | Done. Only her owner can change a maid. Works on servers and in local network games |
 | GUI-1 | Done. New main screen |
 | P2A-3 | Done. Texture, model and voice packs load |
-| **P2A-4** | **Next: jobs, doors, rails, teleport** |
+| P2A-4 | Done. Every job passes its test. Doors, rails, teleport, home |
+| **GUI-2** | **Next: model, armour and sound browsers** |
 
 ## Blocked or left for later
 
@@ -21,7 +22,7 @@
 |---|---|---|
 | Sound heard by a person | Test computer has no sound card | First manual session |
 | Speed with a real graphics card | Same | First manual session |
-| Speed of farmers, cooks and other searching jobs | Needs a repeatable test farm | P2A-4 |
+| Rewards for levels | Saved and loaded, not tested one by one | P4 |
 | Old forum civa.jp | Not reachable, only search summaries read | Open |
 | LMLibrary licence | No request sent yet | Maintainer |
 | 564 Firis changes | Sorted automatically, **not reviewed**. Each is read when its subsystem is worked on | P2A |

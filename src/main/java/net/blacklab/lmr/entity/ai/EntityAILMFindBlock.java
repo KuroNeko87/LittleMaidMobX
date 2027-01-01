@@ -159,7 +159,9 @@ public class EntityAILMFindBlock extends EntityAIBase implements IEntityAI {
 
 	@Override
 	public void resetTask() {
-		theMaid.getMaidActiveModeClass().resetBlock(theMaid.maidMode);
+		if (theMaid.getMaidActiveModeClass() != null) {
+			theMaid.getMaidActiveModeClass().resetBlock(theMaid.maidMode);
+		}
 	}
 
 	@Override

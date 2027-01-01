@@ -24,8 +24,18 @@ The time per drawn frame stayed between 1.8 and 3.6 ms in every case.
 - 50 maids are no problem for a normal computer. The target of 100 maids is realistic.
 - Firis's fencers cost less while fighting. Why was not examined.
 
+## Jobs that search for blocks (P2A-4)
+
+60 idle maids, 20 each of farmers, cooks and brewers, on a grass field. Server time per tick:
+
+| Before | After |
+|---|---|
+| 27 ms | 5 ms |
+
+Nearly all of it was the farmers' search for water.
+
 ## Not measured
 
-Farmers, cooks and other jobs that search for blocks; crowded farms; many different models; real graphics cards; other mods.
+Large working farms; many different models; real graphics cards; other mods.
 
 An earlier run without any maids in it, caused by a cut-off command, was thrown away.

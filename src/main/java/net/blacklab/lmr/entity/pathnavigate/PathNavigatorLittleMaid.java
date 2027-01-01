@@ -22,6 +22,7 @@ public class PathNavigatorLittleMaid extends PathNavigateGround {
 	protected PathFinder getPathFinder() {
 		nodeProcessor = new MaidMoveNodeProcessor();
 		nodeProcessor.setCanEnterDoors(true);
+		nodeProcessor.setCanOpenDoors(true);
 		return new PathFinder(nodeProcessor);
 	}
 

@@ -21,7 +21,7 @@ A test counts only after it has failed once on the old behaviour. The column "Or
 | REG-032 | Nether and End, there and back, with and without her | All | Same. **Now passes**, game: five trips to the Nether and one to the End, 23 of 23 |
 | REG-033 | Owner leaves and returns; owner never returns | All | Server: maids stay. **Now passes**, game: owner never there |
 | REG-034 | Pick up with Carry On, place, restart in between | All | Not run. **Now passes**, with a simulation that saves and removes her as such mods do. **Carry On itself is still to do, P3A** |
-| REG-035 | Stop the game while she is cooking, storing, dying, reviving | All | Not run. **Now passes**, game: server killed five times while running, once while a maid waited for revival. Cooking and storing: P2A-4 |
+| REG-035 | Stop the game while she is cooking, storing, dying, reviving | All | Not run. **Now passes**, game: server killed five times while running, once while a maid waited for revival. Cooking, brewing, farming and storing: stopped and started again in P2A-4, nothing lost |
 | REG-036 | Same maid loaded twice: one copy is kept aside, reported, never deleted silently | All | Second copy removed without a word. **Now passes**, game: the game itself refuses it while the first is loaded. After a recovery, the old copy goes into a file |
 | REG-038 | Items of a missing mod, items with wrong or taken slots | LMMX-035 | Deleted. **Now passes**, unit and game |
 | REG-039 | Quit while she rides on the player, enter again | LMMX-036 | Loses her. **Now passes**, game |
@@ -79,12 +79,14 @@ NET tests use a dedicated server with two real game clients, or a local network 
 
 | ID | Test | Issue |
 |---|---|---|
-| REG-016 | Archer and farmer at x and z below zero | LMMX-016 |
-| AI-001 | Teleport: safe spot, not while working, not across dimensions | LMMX-024 |
-| AI-002 | Open doors, village doors at night, rails | LMMX-025 |
-| AI-003 | Set a home, move, save, load: the home is the same | LMMX-044 |
-| AI-010 | One test per job, from tool to result to storing | - |
-| AI-011 | Protected slots are never stored, burned or given away | - |
+| REG-016 | Archer and farmer at x and z below zero | LMMX-016. **Now passes**, game: the whole course of AI-010 |
+| AI-001 | Teleport: safe spot, not while working, not across dimensions | LMMX-024. **Now passes**, game: open field, walled in, lava around the owner, waiting, on a lead, free, owner in the air |
+| AI-002 | Open doors, village doors at night, rails | LMMX-025. **Now passes**, game: wooden door open and closed, open iron door, rails, rails in a gap, village at night |
+| AI-003 | Set a home, move, save, load: the home is the same | LMMX-044. **Now passes**, game, also through the Nether |
+| AI-010 | One test per job, from tool to result to storing | LMMX-063 to 068. **Now passes**, game: every job in one course of 36 maids, also below zero, and with a restart in the middle of the work |
+| AI-012 | Friends of her victim fight back | LMMX-069. **Now passes**, game: wolves, zombie pigmen, melee and bow |
+| AI-013 | 60 idle farmers, cooks and brewers | LMMX-070. **Now passes**, game: 5 ms per tick |
+| AI-011 | Protected slots are never stored, burned or given away | With GUI-3, which brings the protected slots |
 
 ## Packs
 

@@ -1,8 +1,11 @@
 package net.blacklab.lmr.entity.mode;
 
+import java.util.UUID;
+
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.achievements.AchievementsLMRE;
 import net.blacklab.lmr.entity.EntityLittleMaid;
+import net.blacklab.lmr.entity.ai.EntityAILMDefuse;
 import net.blacklab.lmr.entity.ai.EntityAILMNearestAttackableTarget;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.helper.ItemHelper;
@@ -31,6 +34,10 @@ public class EntityMode_Shearer extends EntityModeBase {
 
 	public int timeSinceIgnited;
 	public int lastTimeSinceIgnited;
+	private Entity triedSheep;
+	private int triedSince;
+	private UUID unreachable;
+	private int unreachableUntil;
 
 
 	public EntityMode_Shearer(EntityLittleMaid pEntity) {
@@ -79,6 +86,7 @@ public class EntityMode_Shearer extends EntityModeBase {
 
 		ltasks[0].addTask(1, owner.aiSwiming);
 		ltasks[0].addTask(2, owner.getAISit());
+		ltasks[0].addTask(3, new EntityAILMDefuse(owner));
 //		ltasks[0].addTask(3, owner.aiJumpTo);
 		ltasks[0].addTask(4, owner.aiAttack);
 		ltasks[0].addTask(5, owner.aiPanic);
@@ -88,14 +96,16 @@ public class EntityMode_Shearer extends EntityModeBase {
 //		ltasks[0].addTask(7, pentitylittlemaid.aiCloseDoor);
 //		ltasks[0].addTask(8, pentitylittlemaid.aiOpenDoor);
 //		ltasks[0].addTask(9, pentitylittlemaid.aiCollectItem);
+		ltasks[0].addTask(3, owner.aiTeleport);
 		ltasks[0].addTask(10, owner.aiFollow);
+		ltasks[0].addTask(10, owner.aiGoHome);
+		ltasks[0].addTask(41, owner.aiOpenDoor);
 //		ltasks[0].addTask(11, new EntityAILeapAtTarget(pentitylittlemaid, 0.3F));
 		ltasks[0].addTask(11, owner.aiWander);
 		ltasks[0].addTask(12, new EntityAIWatchClosest(owner, EntityLivingBase.class, 10F));
 		ltasks[0].addTask(12, new EntityAILookIdle(owner));
 
 		ltasks[1].addTask(1, new EntityAILMNearestAttackableTarget(owner, EntityCreeper.class, 0, true));
-		ltasks[1].addTask(2, new EntityAILMNearestAttackableTarget(owner, EntityTNTPrimed.class, 0, true));
 		ltasks[1].addTask(3, new EntityAILMNearestAttackableTarget(owner, EntitySheep.class, 0, true));
 
 		owner.addMaidMode(ltasks, "Ripper", mmode_Ripper);
@@ -106,7 +116,6 @@ public class EntityMode_Shearer extends EntityModeBase {
 		ltasks2[0] = ltasks[0];
 		ltasks2[1] = new EntityAITasks(owner.aiProfiler);
 		ltasks2[1].addTask(1, new EntityAILMNearestAttackableTarget(owner, EntityCreeper.class, 0, true));
-		ltasks2[1].addTask(2, new EntityAILMNearestAttackableTarget(owner, EntityTNTPrimed.class, 0, true));
 
 		owner.addMaidMode(ltasks2, "TNT-D", mmode_TNTD);
 
@@ -122,8 +131,28 @@ public class EntityMode_Shearer extends EntityModeBase {
 
 	}
 
+	/** A sheep behind a fence kept her standing there for ever. After ten seconds she looks for others. */
+	private void giveUpUnreachable() {
+		Entity target = owner.getAttackTarget();
+		if (target == null || target != triedSheep) {
+			triedSheep = target;
+			triedSince = owner.ticksExisted;
+		} else if (target instanceof EntitySheep && owner.ticksExisted - triedSince > 200) {
+			unreachable = target.getUniqueID();
+			unreachableUntil = owner.ticksExisted + 600;
+			triedSheep = null;
+			owner.setAttackTarget(null);
+		}
+		if (unreachable != null && owner.ticksExisted > unreachableUntil) {
+			unreachable = null;
+		}
+	}
+
 	@Override
 	public void updateAITick(int pMode) {
+		if (pMode == mmode_Ripper) {
+			giveUpUnreachable();
+		}
 		ItemStack litemstack = owner.maidInventory.getCurrentItem();
 		if (!litemstack.isEmpty()
 				&& (owner.getAttackTarget() instanceof EntityCreeper/* || owner.getAttackTarget().getClass().isAssignableFrom(EntityTNTPrimed.class)*/)) {
@@ -324,7 +353,7 @@ public class EntityMode_Shearer extends EntityModeBase {
 		case mmode_Ripper :
 			if (pEntity instanceof EntitySheep) {
 				EntitySheep les = (EntitySheep)pEntity;
-				if (!les.getSheared() && !les.isChild()) {
+				if (!les.getSheared() && !les.isChild() && !les.getUniqueID().equals(unreachable)) {
 					return true;
 				}
 			}

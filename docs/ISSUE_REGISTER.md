@@ -61,7 +61,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | ID | Problem | Cause | Evidence | Test | Milestone | Status |
 |---|---|---|---|---|---|---|
 | LMMX-013 | **Every player's default skin changes** | The JAR contains its own `entity/steve.png` | Read, matches five reports | REG-013 | P2 | **Fixed in P2** |
-| LMMX-016 | Archer and farmer misjudge the way at negative coordinates | Rounds toward zero | Read | REG-016 | P2A-4 | **Fixed in P2.** Check in the game in P2A-4 |
+| LMMX-016 | Archer and farmer misjudge the way at negative coordinates | Rounds toward zero | Read | REG-016 | P2A-4 | **Fixed in P2.** Checked in the game in P2A-4 |
 | LMMX-017 | Only one listener receives the mod's events | Loop returns after the first | Read | REG-017 | P2A-1 | **Fixed in P2.** Own test since P2A-1 |
 | LMMX-021 | Shown as `entity.LittleMaid.name` | Name in code and language file differ | Run | REG-021 | P2 | **Fixed in P2** |
 | LMMX-022 | Spawn egg appears in every creative tab | Tab not checked | Read, two reports | REG-022 | P2 | **Fixed in P2** |
@@ -78,10 +78,18 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-034 | "Your outOfWorld was killed by" | Her name was missing from the message | Run | REG-021 | P2 | **Fixed in P2** |
 | LMMX-055 | Items in her inventory show no name under the mouse | The screen never asks for it, needed since 1.12 | Run. Player report | GUI-T1 | GUI-1 | **Fixed in GUI-1** |
 | LMMX-056 | Grey boxes instead of arrows for changing the model | Old form of a method, never called | Run | GUI-T1 | GUI-1 | **Fixed in GUI-1** |
-| LMMX-024 | Maids stay behind instead of teleporting | Not in this version | Run: 40 blocks | AI-001 | P2A-4 | Open |
-| LMMX-025 | Maids stuck at doors and on rails | Path search | Reported; Verclene fixes exist | AI-002 | P2A-4 | Open |
-| LMMX-044 | Her home is wherever she was when the world was saved | Saves her position instead of her home | Read | AI-003 | P2A-4 | Open |
-| LMMX-045 | No experience from the furnace when she takes everything | Asks for the experience after the stack is empty | Read | AI-010 | P2A-4 | Open. Changes the balance, needs a decision |
+| LMMX-024 | Maids stay behind instead of teleporting | Not in this version | Run: 40 blocks | AI-001 | P2A-4 | **Fixed in P2A-4** |
+| LMMX-025 | Maids stuck at doors and on rails | Path search | Run: five cases | AI-002 | P2A-4 | **Fixed in P2A-4** |
+| LMMX-044 | Her home is wherever she was when the world was saved | Saves her position instead of her home | Run | AI-003 | P2A-4 | **Fixed in P2A-4** |
+| LMMX-045 | No experience from the furnace when she takes everything | Asks for the experience after the stack is empty | Read | AI-010 | - | Open. Changes the balance, waits for D-AI-03 |
+| LMMX-063 | **Server crash when the item in her hand changes while she is busy** at a chest or furnace | The job is removed before its task ends | Run | AI-010 | P2A-4 | **Fixed in P2A-4** |
+| LMMX-064 | **Server crash when a maid with shears is near lit TNT** | TNT is treated as a living enemy | Run | AI-010 | P2A-4 | **Fixed in P2A-4** |
+| LMMX-065 | A brewer without a stand freezes for good and fills the log, 26,000 lines a minute | Works at a block that was never found | Run | AI-010 | P2A-4 | **Fixed in P2A-4** |
+| LMMX-066 | A brewer leaves potions unfinished or in the stand, and wastes fuel | Stops when her last blaze powder is in the stand. Takes bottles out while they brew | Run | AI-010 | P2A-4 | **Fixed in P2A-4** |
+| LMMX-067 | A full farmer stores one stack, then goes back to the field | Her job is chosen again after every stack | Run | AI-010 | P2A-4 | **Fixed in P2A-4** |
+| LMMX-068 | A shearer stands at a fence for ever | No limit for a sheep she cannot reach | Run | AI-010 | P2A-4 | **Fixed in P2A-4** |
+| LMMX-069 | Wolves and zombie pigmen do not help their friends against her | They attack her stand-in player | Run, `9d546e0` | AI-012 | P2A-4 | **Fixed in P2A-4** |
+| LMMX-070 | Idle farmers slow down the server | Looks for water 162 times per block | Run: 60 idle maids, 27 ms per tick | AI-013 | P2A-4 | **Fixed in P2A-4**: 5 ms |
 
 ## Not reproduced
 

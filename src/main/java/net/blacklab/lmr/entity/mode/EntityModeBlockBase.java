@@ -42,8 +42,10 @@ public abstract class EntityModeBlockBase extends EntityModeBase {
 	public boolean overlooksBlock(int pMode) {
 		if (owner.isTilePos()) {
 			owner.setTilePos(0);
+			return true;
 		}
-		return true;
+		// Nothing found. Without this answer she "worked" at a block that does not exist.
+		return false;
 	}
 
 

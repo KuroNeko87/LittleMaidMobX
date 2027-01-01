@@ -31,6 +31,7 @@ import net.blacklab.lmr.api.item.IItemSpecialSugar;
 import net.blacklab.lmr.client.entity.EntityLittleMaidAvatarSP;
 import net.blacklab.lmr.client.sound.SoundLoader;
 import net.blacklab.lmr.client.sound.SoundRegistry;
+import net.blacklab.lmr.api.mode.UtilModeFarmer;
 import net.blacklab.lmr.entity.ai.EntityAILMAttackArrow;
 import net.blacklab.lmr.entity.ai.EntityAILMAttackOnCollide;
 import net.blacklab.lmr.entity.ai.EntityAILMAvoidPlayer;
@@ -44,6 +45,7 @@ import net.blacklab.lmr.entity.ai.EntityAILMOpenDoor;
 import net.blacklab.lmr.entity.ai.EntityAILMRestrictOpenDoor;
 import net.blacklab.lmr.entity.ai.EntityAILMRestrictRain;
 import net.blacklab.lmr.entity.ai.EntityAILMSwimming;
+import net.blacklab.lmr.entity.ai.EntityAILMTeleport;
 import net.blacklab.lmr.entity.ai.EntityAILMTracerMove;
 import net.blacklab.lmr.entity.ai.EntityAILMWait;
 import net.blacklab.lmr.entity.ai.EntityAILMWander;
@@ -57,6 +59,7 @@ import net.blacklab.lmr.entity.maidmodel.ModelConfigCompound;
 import net.blacklab.lmr.entity.maidmodel.TextureBox;
 import net.blacklab.lmr.entity.maidmodel.TextureBoxBase;
 import net.blacklab.lmr.entity.mode.EntityModeBase;
+import net.blacklab.lmr.entity.mode.EntityMode_Basic;
 import net.blacklab.lmr.entity.mode.EntityMode_Playing;
 import net.blacklab.lmr.entity.pathnavigate.PathNavigatorLittleMaid;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
@@ -86,6 +89,7 @@ import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.ai.EntityAILeapAtTarget;
 import net.minecraft.entity.ai.EntityAILookIdle;
+import net.minecraft.entity.ai.EntityAIMoveTowardsRestriction;
 import net.minecraft.entity.ai.EntityAIPanic;
 import net.minecraft.entity.ai.EntityAITasks;
 import net.minecraft.entity.ai.EntityAITasks.EntityAITaskEntry;
@@ -213,6 +217,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 	public InventoryLittleMaid maidInventory;
 	private int timesInventoryChanged;
+	private int nextErrorReport;
 	/** Null until she is in the world, see {@link #prepareAvatar}. */
 	public EntityPlayer maidAvatar;
 	/** Eight blocks, as for a chest. */
@@ -312,6 +317,8 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public EntityAILMRestrictOpenDoor aiCloseDoor;
 	public EntityAILMAvoidPlayer aiAvoidPlayer;
 	public EntityAILMFollowOwner aiFollow;
+	public EntityAILMTeleport aiTeleport;
+	public EntityAIBase aiGoHome;
 	public EntityAILMAttackOnCollide aiAttack;
 	public EntityAILMAttackArrow aiShooting;
 	public EntityAILMCollectItem aiCollectItem;
@@ -599,6 +606,13 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		aiPanic = new EntityAIPanic(this, 2.0F);
 		aiTracer = new EntityAILMTracerMove(this);
 		aiSit = new EntityAILMWait(this);
+		aiTeleport = new EntityAILMTeleport(this);
+		aiGoHome = new EntityAIMoveTowardsRestriction(this, 1.0D) {
+			@Override
+			public boolean shouldExecute() {
+				return isFreedom() && !isTracer() && !isMaidWaitEx() && super.shouldExecute();
+			}
+		};
 
 		aiWatchClosest = new EntityAILMWatchClosest(this, EntityLivingBase.class, 10F);
 
@@ -613,7 +627,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		// default
 		ltasks[0].addTask(1, aiSwiming);
 		ltasks[0].addTask(2, aiSit);
-//		ltasks[0].addTask(3, aiJumpTo);
+		ltasks[0].addTask(3, aiTeleport);
 		ltasks[0].addTask(4, aiFindBlock);
 		ltasks[0].addTask(5, aiAttack);
 		ltasks[0].addTask(6, aiShooting);
@@ -627,6 +641,8 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		// 移動用AI
 		ltasks[0].addTask(30, aiTracer);
 		ltasks[0].addTask(31, aiFollow);
+		// Only a free maid has a home.
+		ltasks[0].addTask(31, aiGoHome);
 		ltasks[0].addTask(32, aiWander);
 		ltasks[0].addTask(33, new EntityAILeapAtTarget(this, 0.3F));
 		// Mutexの影響しない特殊行動
@@ -1354,9 +1370,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		});
 		savePart("home", () -> {
 			tag.setTag("prevtarget", new NBTTagCompound());
-			tag.setInteger("homeX", getPosition().getX());
-			tag.setInteger("homeY", getPosition().getY());
-			tag.setInteger("homeZ", getPosition().getZ());
+			BlockPos home = isFreedom() && hasHome() ? getHomePosition() : getPosition();
+			tag.setInteger("homeX", home.getX());
+			tag.setInteger("homeY", home.getY());
+			tag.setInteger("homeZ", home.getZ());
 			tag.setInteger("homeWorld", homeWorld);
 		});
 		savePart("experience", () -> {
@@ -1411,8 +1428,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		});
 		complete &= savePart("contract", () -> readContract(tag));
 		complete &= savePart("home", () -> {
-			setHomePosAndDistance(new BlockPos(tag.getInteger("homeX"), tag.getInteger("homeY"), tag.getInteger("homeZ")), (int) getMaximumHomeDistance());
-			homeWorld = tag.getInteger("homeWorld");
+			if (isFreedom() && tag.hasKey("homeX")) {
+				setHomePosAndDistance(new BlockPos(tag.getInteger("homeX"), tag.getInteger("homeY"), tag.getInteger("homeZ")), (int) getMaximumHomeDistance());
+				homeWorld = tag.getInteger("homeWorld");
+			}
 		});
 		complete &= savePart("work", () -> {
 			NBTTagCompound tiles = tag.getCompoundTag("Tiles");
@@ -2109,7 +2128,11 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		try {
 			super.onLivingUpdate();
 		} catch (NullPointerException exception) {
-			exception.printStackTrace();
+			// She goes on, but this must not fill the log: it can happen on every tick.
+			if (ticksExisted >= nextErrorReport) {
+				nextErrorReport = ticksExisted + 1200;
+				LittleMaidReengaged.LOGGER.error("{} ({}) could not act. Further errors of hers are left out for a minute", this, getMaidModeString(), exception);
+			}
 		}
 
 		((PathNavigateGround)navigator).setCanSwim(true);
@@ -2334,6 +2357,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			lf = registerTick.isEnable();
 			if (getMaidFlags(dataWatch_Flags_Register) != lf) {
 				setMaidFlags(lf, dataWatch_Flags_Register);
+			}
+			if (isFreedom() && homeWorld != dimension) {
+				// She has come through a portal. Her old home is in the other world.
+				setHomePosAndDistance(getPosition(), (int) getMaximumHomeDistance());
 			}
 			// 拗ねる
 			if (!isContractEX() && !isFreedom()) {
@@ -2614,7 +2641,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public void onInventoryChanged() {
 		checkClockMaid();
 		checkHeadMount();
-		if (getActiveModeClass() != null && !getHandSlotForModeChange().isEmpty())
+		// A farmer who puts away her harvest stays at the chest until she is done.
+		boolean storing = getMaidModeInt() == EntityMode_Basic.mmode_FarmPorter && UtilModeFarmer.isHoe(this, getHandSlotForModeChange());
+		if (getActiveModeClass() != null && !getHandSlotForModeChange().isEmpty() && !storing)
 			if (maidInventory.isChanged(InventoryLittleMaid.handInventoryOffset) ||
 					maidInventory.isChanged(InventoryLittleMaid.handInventoryOffset + 1)) {
 				setMaidModeAuto(getMaidMasterEntity());
@@ -3190,7 +3219,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		boolean lflag = false;
 		int orgnMode = getMaidModeInt();
 
-		setActiveModeClass(null);
+		// The present job stays until the new one is known: its tasks are ended by it.
 		for (int li = 0; li < maidEntityModeList.size() && !lflag; li++) {
 			lflag = maidEntityModeList.get(li).changeMode(par1EntityPlayer);
 			if (lflag) {

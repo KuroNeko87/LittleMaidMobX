@@ -58,7 +58,9 @@ public class EntityMode_Pharmacist extends EntityModeBlockBase {
 	public boolean changeMode(EntityPlayer pentityplayer) {
 		ItemStack litemstack = owner.getHandSlotForModeChange();
 		if (!litemstack.isEmpty()) {
-			if (isTriggerItem(mmode_Pharmacist, litemstack) && owner.maidInventory.getInventorySlotContainItem(Items.BLAZE_POWDER) >= 0) {
+			if (isTriggerItem(mmode_Pharmacist, litemstack) && (owner.maidInventory.getInventorySlotContainItem(Items.BLAZE_POWDER) >= 0
+					// Her last powder may already be in the stand, where it is enough for twenty potions.
+					|| owner.getMaidModeInt() == mmode_Pharmacist)) {
 				owner.setMaidMode("Pharmacist");
 				if (pentityplayer != null) {
 					AchievementsLMRE.grantAdvancement(pentityplayer, "pharmacist");
@@ -160,7 +162,7 @@ public class EntityMode_Pharmacist extends EntityModeBlockBase {
 		}
 
 		// 世界のメイドから
-		checkWorldMaid(ltile);
+		if (checkWorldMaid(ltile)) return false;
 		// 使用していた蒸留器ならそこで終了
 		if (owner.isUsingTile(ltile)) return true;
 
@@ -175,6 +177,9 @@ public class EntityMode_Pharmacist extends EntityModeBlockBase {
 
 	@Override
 	public boolean executeBlock(int pMode, int px, int py, int pz) {
+		if (!(owner.maidTileEntity instanceof TileEntityBrewingStand)) {
+			return false;
+		}
 		TileEntityBrewingStand ltile = (TileEntityBrewingStand)owner.maidTileEntity;
 		if (owner.world.getTileEntity(new BlockPos(px, py, pz)) != ltile) {
 			return false;
@@ -206,7 +211,12 @@ public class EntityMode_Pharmacist extends EntityModeBlockBase {
 					}
 					lflag = true;
 				} else {
-					return false;
+					boolean bottles = !ltile.getStackInSlot(0).isEmpty() || !ltile.getStackInSlot(1).isEmpty() || !ltile.getStackInSlot(2).isEmpty();
+					if (!bottles) {
+						return false;
+					}
+					// No fuel for another one. What is done is taken along.
+					inventryPos = owner.maidInventory.getSizeInventory();
 				}
 			}
 
@@ -226,7 +236,8 @@ public class EntityMode_Pharmacist extends EntityModeBlockBase {
 				}
 			}
 			// 完成品
-			if (!lflag && inventryPos >= owner.maidInventory.getSizeInventory()) {
+			// Taking the bottles out while they brew started it again and again, until the fuel was gone.
+			if (!lflag && ltile.getField(0) <= 0 && inventryPos >= owner.maidInventory.getSizeInventory()) {
 				// ポーションの回収
 				LittleMaidReengaged.Debug("Complete.");
 				for (int li = 0; li < 3 && !lflag; li ++) {

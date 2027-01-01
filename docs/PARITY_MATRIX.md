@@ -10,15 +10,15 @@ Everything 8.0.1.66 can do. "Checked" means seen in the running original. "Runs"
 | Fencer | `EntityMode_Fencer` | Yes | P2A-4 | Runs |
 | Bloodsucker | `EntityMode_Fencer` | Yes | P2A-4 | Runs |
 | Archer | `EntityMode_Archer` | Yes | P2A-4 | Runs |
-| Shearer, TNT-D | `EntityMode_Shearer` | Shearing yes | P2A-4 | Shearing runs |
-| Cooking | `EntityMode_Cooking` | No | P2A-4 | Ported, not tested |
-| Healer | `EntityMode_Healer` | No | P2A-4 | Ported, not tested |
-| Pharmacist | `EntityMode_Pharmacist` | No | P2A-4 | Ported, not tested |
-| Torch layer | `EntityMode_TorchLayer` | No | P2A-4 | Ported, not tested |
-| Farmer, porter | `EntityMode_Farmer`, `EntityMode_Basic` | Stores in chests | P2A-4 | Ported, not tested |
-| Bookshelf job | `EntityMode_BookDecorder` | No | P2A-4 | Ported, not tested |
-| Snowball fights | `EntityMode_Playing` | No | P2A-4 | Ported, not tested |
-| Wait, follow, free, Tracer | `EntityLittleMaid`, `EntityAILMTracerMove` | Free and follow | P2A-4 | Ported, not tested |
+| Shearer, TNT-D | `EntityMode_Shearer` | Shearing yes | P2A-4 | Runs |
+| Cooking | `EntityMode_Cooking` | No | P2A-4 | Runs |
+| Healer | `EntityMode_Healer` | No | P2A-4 | Runs |
+| Pharmacist | `EntityMode_Pharmacist` | No | P2A-4 | Runs |
+| Torch layer | `EntityMode_TorchLayer` | No | P2A-4 | Runs |
+| Farmer, porter | `EntityMode_Farmer`, `EntityMode_Basic` | Stores in chests | P2A-4 | Runs |
+| Commands from a book and quill | `EntityMode_BookDecorder` | No | P2A-4 | Not a job. Only the command for her dominant hand does anything, already in 8.0.1.66. Left as it is, the look is chosen on her screen |
+| Snowball fights | `EntityMode_Playing` | No | P2A-4 | Runs |
+| Wait, follow, free, Tracer | `EntityLittleMaid`, `EntityAILMTracerMove` | Free and follow | P2A-4 | Runs |
 | Contract, sugar, strike | `EntityLittleMaid` | Eats sugar | P2A-1 | Eats sugar |
 | Revival | `EntityMode_DeathWait` | No | P2A-1 | Runs |
 | Levels and boost | `ExperienceUtil`, screen | Shown | P2A-4 | Saved and loaded. Rewards not tested |

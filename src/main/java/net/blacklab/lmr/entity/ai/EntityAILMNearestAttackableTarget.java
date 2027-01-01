@@ -71,6 +71,8 @@ public class EntityAILMNearestAttackableTarget<T extends EntityLivingBase> exten
 			// 自分中心にソート
 			theNearestAttackableTargetSorter.setEntity(theMaid);
 		}
+		// Some jobs ask for things that do not live, such as lit TNT. They cannot be attacked.
+		llist.removeIf(found -> !EntityLivingBase.class.isInstance(found));
 		Collections.sort(llist, theNearestAttackableTargetSorter);
 		Iterator<T> nearEntityCollectionsIterator = llist.iterator();
 		while (nearEntityCollectionsIterator.hasNext()) {

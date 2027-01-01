@@ -2,6 +2,7 @@ package net.blacklab.lmr.entity.mode;
 
 import java.util.Iterator;
 
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.blacklab.lmr.util.helper.SightHelper;
 import net.blacklab.lmr.achievements.AchievementsLMRE;
 import net.blacklab.lmr.api.mode.UtilModeFarmer;
@@ -141,27 +142,36 @@ public class EntityMode_Farmer extends EntityModeBase {
 	public boolean checkBlock(int pMode, int px, int py, int pz) {
 		if (!super.checkBlock(pMode, px, py, pz)) return false;
 
-		if(!SightHelper.canMoveThrough(owner, 0.9D, px + 0.5D, py + 1.9D, pz + 0.5D, py==MathHelper.floor(owner.posY-1D), true, false)) return false;
-		if(isUnfarmedLand(px,py,pz)) return true;
-		if(isFarmedLand(px,py,pz)){
-			/*耕地が見つかっても、
-			 * ①周りに未耕作の地域がある場合はtrueを返さない
-			 * ②種を持っていない場合もfalse
-			 */
-/*
-			int p=WATER_RADIUS*3;
-			for(int az=-p;az<=p;az++){
-				for(int ax=-p;ax<=p;ax++){
-					if(isUnfarmedLand(px+ax,py,pz+az)) return false;
-				}
-			}
-*/
-			if(getHadSeedIndex()==-1)
-				return false;
+		// The cheap questions first: this runs for some nine hundred blocks at a time.
+		boolean crop = isCropGrown(px, py, pz);
+		boolean plantable = !crop && isFarmedLand(px, py, pz) && getHadSeedIndex() != -1;
+		boolean tillable = !crop && !plantable && isTillable(px, py, pz) && !isKnownDry(px, py, pz);
+		if (!crop && !plantable && !tillable) {
+			return false;
+		}
+		if (!SightHelper.canMoveThrough(owner, 0.9D, px + 0.5D, py + 1.9D, pz + 0.5D, py == MathHelper.floor(owner.posY - 1D), true, false)) {
+			return false;
+		}
+		if (!tillable) {
 			return true;
 		}
-		if(isCropGrown(px,py,pz)) return true;
+		if (isBlockWatered(px, py, pz)) {
+			return true;
+		}
+		dryLand.add(new BlockPos(px, py, pz).toLong());
 		return false;
+	}
+
+	/** Ground without water nearby, remembered for two seconds so that she does not look for water again at every block. */
+	private final LongOpenHashSet dryLand = new LongOpenHashSet();
+	private int dryLandSince;
+
+	private boolean isKnownDry(int x, int y, int z) {
+		if (owner.ticksExisted < dryLandSince || owner.ticksExisted - dryLandSince >= 40) {
+			dryLand.clear();
+			dryLandSince = owner.ticksExisted;
+		}
+		return dryLand.contains(new BlockPos(x, y, z).toLong());
 	}
 
 	@Override
@@ -258,9 +268,13 @@ public class EntityMode_Farmer extends EntityModeBase {
 	protected boolean isUnfarmedLand(int x, int y, int z){
 		//耕されておらず、直上が空気ブロック
 		//近くに水があるときにとりあえず耕す用
+		return isTillable(x, y, z) && isBlockWatered(x, y, z);
+	}
+
+	private boolean isTillable(int x, int y, int z) {
 		Block b = owner.world.getBlockState(new BlockPos(x,y,z)).getBlock();
 		return (Block.isEqualTo(b, Blocks.DIRT)||Block.isEqualTo(b, Blocks.GRASS))&&
-				owner.world.isAirBlock(new BlockPos(x,y+1,z)) && isBlockWatered(x, y, z);
+				owner.world.isAirBlock(new BlockPos(x,y+1,z));
 	}
 
 	protected boolean isFarmedLand(int x, int y, int z){

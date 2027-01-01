@@ -1,5 +1,7 @@
 package net.blacklab.lmr.event;
 
+import net.minecraftforge.event.entity.living.LivingSetAttackTargetEvent;
+import net.minecraft.entity.EntityLiving;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.api.event.EventLMRE;
 import net.blacklab.lmr.api.mode.UtilModeFarmer;
@@ -137,6 +139,16 @@ public class EventHookLMRE
 			if(event.maidStackIndex <= 13 && UtilModeFarmer.isSeed(maid.getMaidMasterUUID(), stack.getItem()) || UtilModeFarmer.isHoe(maid, stack)){
 				event.setCanceled(true);
 			}
+		}
+	}
+
+	/** She strikes through a stand-in player. Whoever wants to fight back, or helps a friend, must turn on her and not on it. */
+	@SubscribeEvent
+	public void onTargetStandIn(LivingSetAttackTargetEvent event) {
+		if (event.getTarget() instanceof EntityLittleMaidAvatarMP && event.getEntityLiving() instanceof EntityLiving) {
+			EntityLittleMaid maid = ((EntityLittleMaidAvatarMP) event.getTarget()).avatar;
+			EntityLiving mob = (EntityLiving) event.getEntityLiving();
+			mob.setAttackTarget(maid == mob || maid == null || maid.isDead ? null : maid);
 		}
 	}
 }

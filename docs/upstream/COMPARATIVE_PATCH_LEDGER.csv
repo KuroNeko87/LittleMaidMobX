@@ -81,7 +81,7 @@ a53e1a8,2019-11-27,firis,かまど材料アイテム判定修正,Cook swaps fuel
 6fef9c4,2020-01-26,firis,農家メイドさんの範囲外ブロックの管理処理を追加,農家メイドさんの範囲外ブロックの管理処理を追加,Behaviour,Automatically classified,Not decided,CHECK against the baseline during P2A,No,No,,,AI,P2A-4,,9,LMR non-commercial
 b7c51de,2020-01-30,firis,農家メイドさんの判定修正,Farmer reports success wrongly,AI,Manually reviewed,Applicable,ADOPT,No,No,,,AI: farmer,P2A-4,,0,LMR non-commercial
 8a11b68,2020-03-07,firis,弓兵メイドさんの矢の判定を変更,弓兵メイドさんの矢の判定を変更,Behaviour,Automatically classified,Not decided,CHECK against the baseline during P2A,No,No,,,AI,P2A-4,,0,LMR non-commercial
-9d546e0,2020-03-20,firis,リンクするMobを攻撃した際にターゲット以外から攻撃を受けない問題を修正,Neutral mobs that call for help ignore the maid,Combat,Manually reviewed,Applicable,ADOPT,No,No,,,AI: fencer against linked mobs,P2A-4,,17,LMR non-commercial
+9d546e0,2020-03-20,firis,リンクするMobを攻撃した際にターゲット以外から攻撃を受けない問題を修正,Neutral mobs that call for help ignore the maid,Combat,Manually reviewed,Applicable,ADOPT,"Yes, own code",Yes,P2A-4,LMMX-069,AI-012,P2A-4,,17,LMR non-commercial
 1a1ad30,2020-03-20,firis,夜間に村と認識された扉をメイドさんが通れない問題に対応,Maids blocked by village doors at night,AI,Manually reviewed,Applicable,ADOPT,No,No,,LMMX-025,AI: doors,P2A-4,,0,LMR non-commercial
 ac49a5c,2020-03-20,firis,メイドモードの初期化タイミングをpreInitからinitへ変更,メイドモードの初期化タイミングをpreInitからinitへ変更,Behaviour,Automatically classified,Not decided,CHECK against the baseline during P2A,No,No,,,AI,P2A-4,,0,LMR non-commercial
 428228f,2020-03-21,firis,毛刈りメイドさんに運び屋モード追加,毛刈りメイドさんに運び屋モード追加,Behaviour,Automatically classified,Not decided,CHECK against the baseline during P2A,No,No,,,AI,P2A-4,,18,LMR non-commercial

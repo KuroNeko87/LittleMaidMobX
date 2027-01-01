@@ -15,20 +15,12 @@ public class EntityAILMRestrictOpenDoor extends EntityAIRestrictOpenDoor {
 			theMaid = (EntityLittleMaid) p_i1651_1_;
 	}
 
+	/**
+	 * Villagers stay behind the doors of their village at night. A maid stayed there too, and could not follow her owner.
+	 */
 	@Override
-	public void startExecuting() {
-		// TODO 自動生成されたメソッド・スタブ
-		if(theMaid==null) return;
-		if(theMaid.isInWater()) return;
-		super.startExecuting();
-	}
-
-	@Override
-	public void resetTask() {
-		// TODO 自動生成されたメソッド・スタブ
-		if(theMaid==null) return;
-		if(theMaid.isInWater()) return;
-		super.resetTask();
+	public boolean shouldExecute() {
+		return false;
 	}
 
 }

@@ -4,6 +4,30 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## P2A-4: Jobs, doors, rails, teleport
+
+| Change | Why | Tested |
+|---|---|---|
+| **She comes to you if she cannot walk to you.** At 12 blocks, if she gets no nearer for two seconds, or at 24 blocks. She appears two or three blocks beside you, on solid ground, never in lava, water or a wall. Not while she waits, works, fights, rides, is on a lead or is free, and not while you are in the air. Can be switched off with `TeleportToOwner` | 8.0.1.66 had no teleport: 40 blocks away meant lost (LMMX-024) | Game: eight cases, before and after |
+| **Maids walk over rails and through doors**, also open iron doors | The game keeps creatures off rails, and its path search did not know that she can open doors. It also takes the upper half of an open door for a closed one (LMMX-025) | Game: stuck in all five cases before, none now |
+| She leaves a village house at night | The rule for villagers, who stay inside after dark, was applied to her too (LMMX-025) | Game |
+| **A free maid keeps her home** when the world is saved, and walks back if something takes her away. Behind a portal, the place of arrival is her new home | Her position was saved as her home, so it moved with every save (LMMX-044). A home in another dimension cannot be reached | Game: moved 52 blocks away, server stopped on her way, went on after the restart. Nether and back |
+| **No more server crash when the item in her hand changes while she is busy** at a chest, furnace or stand | Her job was taken away before its work was ended (LMMX-063) | Game: crash before, none now |
+| **No more server crash when a maid with shears is near lit TNT.** She now walks to it and cuts it | TNT was handed to the code for living enemies (LMMX-064) | Game: crash before, now cut in time |
+| A brewer, cook or farmer who finds nothing to do goes on with her life | She "worked" at a block that does not exist, froze for good and wrote about 26,000 lines a minute into the log (LMMX-065) | Game |
+| An error while she acts is logged at most once a minute per maid | Same. The disk could fill up | Game, read |
+| **A brewer finishes her potions with a single blaze powder** and takes them out. She no longer touches bottles while they brew | Her last powder is in the stand, where it is enough for twenty potions, but she took its absence for the end of the job. Taking the bottles out and putting them back started the same potion again and wasted the fuel (LMMX-066) | Game: water to night vision, with one powder and with three |
+| A full farmer stores her whole harvest, and keeps hoe and seeds | The first empty slot sent her back to the field (LMMX-067) | Game: 17 stacks |
+| A shearer gives up a sheep she cannot reach after ten seconds and looks for others for half a minute | One sheep behind a fence kept her standing there for ever (LMMX-068) | Game |
+| **Friends of an animal or zombie pigman she hits now fight back** | They turned on the stand-in player with which she strikes, and nobody can hit that. She could beat a whole pack of wolves unharmed (LMMX-069). Cause found by firis, own code. **Wolves and zombie pigmen are more dangerous for her than before** | Game: before, four wolves did nothing. Now they bite |
+| **Farmers cost far less time.** She asks the cheap questions first and remembers dry ground for two seconds | For each block in sight she looked for water at 162 others (LMMX-070). New water is noticed up to two seconds later. What she chooses is unchanged | Game: 60 idle farmers, cooks and brewers took 27 ms per tick, now 5 |
+| Cooks and brewers see what is in her hands | Only her bag was searched | Game |
+| Two lines per tick about her enemy are gone from the log | Left over from looking for an error | Game |
+
+**Found and not changed, because it would change the balance:** the cook's missing experience (D-AI-03) and sugar with a boost (D-AI-04).
+
+**For addon authors:** `EntityModeBase.overlooksBlock` of block jobs returns `false` when nothing was found. New tasks: `EntityAILMTeleport`, `EntityAILMDefuse`.
+
 ## P2A-3: Model, texture and voice packs load
 
 | Change | Why | Tested |

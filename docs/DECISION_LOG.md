@@ -32,6 +32,8 @@
 | D-P2-09 | 2026-12-31 | Project images come from the maintainer's pixel branding kit and are used unchanged, with the content credentials they contain | Approved |
 | D-P2-10 | 2026-12-31 | GUI-1 starts | Approved, done |
 | D-P2-11 | 2026-12-31 | P2A-3 starts | Approved, done |
+| D-P2-12 | 2026-12-31 | P2A-4 starts | Approved, done |
+| D-P0-16 | 2026-12-31 | The gallery of the project page shows character: group pictures, silly close-ups and details from real games, not only orderly screenshots | Approved. Used in P7S |
 | D-MP-01 | 2026-12-31 | Only her owner may put a lead on a hired maid | Approved, done |
 | D-ADD-01 | 2026-12-31 | From the two addons: refilling the hotbar, sorting chests, breeding, guarding, a totem, "call all maids", blocking with a shield. All only in Enhanced. The totem is modelled on the Totem of Undying, has its own recipe, rather expensive, with diamonds: golden apple, 4 gold ingots, 4 diamonds (approved for now) | Approved. Built after P3, which brings the presets. "Call all maids" comes with GUI-4 |
 | D-P1-06 | 2026-12-31 | The ReBirth change list is included with the original titles, unchanged | Approved, done |
@@ -47,5 +49,7 @@
 | D-GUI-04 | Commands from the Maid Manager to far maids | Both presets: loaded maids in the same dimension. Unloaded maids: Enhanced only, done when she loads |
 | D-GUI-05 | Key for the Maid Manager | None set at first, because M is used by map mods |
 | D-AI-03 | Should a cook earn the furnace experience she misses today (LMMX-045)? | Yes, in both presets: it was intended |
+| D-AI-04 | With a boost, 8.0.1.66 never eats more than one piece of sugar at a time, because of a mistaken minimum (`353efce`). Correct it? | Not in Classic. Enhanced: yes, with the presets in P3 |
+| D-AI-05 | Maids can hurt tamed animals and maids of other players (`2742ebd`). Forbid it? | Yes, in both presets, unless player fights are allowed on the server |
 | D-AI-01 | Fighting: protect herself, then you, then others; share targets | Enhanced only |
 | D-AI-02 | Swords, shears and bows of maids whose owner is in creative mode never wear out | Keep |
