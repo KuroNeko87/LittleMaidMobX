@@ -36,7 +36,7 @@
 | D-P2-14 | 2027-01-01 | GUI-3 starts | Approved, done. Until the presets come in P3, it uses the Classic side of D-GUI-02 and D-GUI-03: redstone for Tracer, no slot protected at first |
 | D-P2-15 | 2027-01-01 | GUI-4 starts | Approved, done. "Call all" leaves free maids at home unless Shift is held. `CallMaids` is on until the presets come in P3 |
 | D-P9-01 | 2027-01-01 | 8.2.0 is frozen and released from `main`. Work for regular Forge goes into the branch `1.12.2-forge` | Approved |
-| D-P7-01 | 2027-01-01 | The guide is in `docs/guide` of the repository. The wiki of GitHub stays empty | Done while the maintainer was away. Can be copied there at any time |
+| D-P7-01 | 2027-01-01 | The guide is in `docs/guide` of the repository. The wiki of GitHub stays empty (until D-P9-02) | Done while the maintainer was away. Can be copied there at any time |
 | D-P5-01 | 2027-01-01 | Chests and drawers of other mods only by name, only in Enhanced, with a setting | Done while the maintainer was away. Can be taken back without a trace in any world |
 | D-MF-05 | 2027-01-01 | ModchuLib supplied for testing; work goes on through the plan without a question for each step | BL-09 done as an optional connection. Releases, tags, changes of gameplay and new required mods still need approval each time |
 | D-MF-04 | 2027-01-01 | MF-4 and MF-5 start | Approved, done. ModchuLib stays unsupported. No index and no on-demand creation: measured, not needed |
@@ -50,6 +50,7 @@
 | D-ADD-01 | 2026-12-31 | From the two addons: refilling the hotbar, sorting chests, breeding, guarding, a totem, "call all maids", blocking with a shield. All only in Enhanced. The totem is modelled on the Totem of Undying, has its own recipe, rather expensive, with diamonds: golden apple, 4 gold ingots, 4 diamonds (approved for now) | Approved. Built after P3, which brings the presets. "Call all maids" comes with GUI-4 |
 | D-P1-06 | 2026-12-31 | The ReBirth change list is included with the original titles, unchanged | Approved, done |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
+| D-P9-02 | 2027-01-01 | The wiki of GitHub has the full reference for players, the guide stays as the short version. Whoever changes what players notice changes both | Wanted by the maintainer: jobs, how to get them and what they do |
 
 ## Open
 

@@ -8,7 +8,8 @@ This is an **unofficial continuation** of LittleMaidReengaged 8.0.1.66 for [Clea
 
 **Version 8.2.0:** [download](https://github.com/KuroNeko87/LittleMaidMobX/releases). It runs on Cleanroom, in single-player and on servers, and the known faults that lost maids or items are fixed. Only its owner can change a maid, old texture, model and voice packs load again, and every job works. New screens make it easy to choose her look, armour and voice, whom she fights, and what she keeps for herself. The Maid Manager lists all your maids and can call them to you. Play it as it was, or with more comfort: [Classic or Enhanced](docs/SETTINGS.md). Make a backup before you open an old world. A version for regular Forge 1.12.2 is being made in the branch `1.12.2-forge`. The 2019 release and older versions are on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/littlemaidmobx).
 
-**[Guide](docs/guide/README.md):** hiring, jobs, screens, packs, servers.
+**[Wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki):** every job, item, level and setting in detail.
+**[Guide](docs/guide/README.md):** the short version, with every download of the source.
 
 <p align="center"><img src="docs/guide/images/maids.png" alt="Three maids in front of a field, a fourth is hoeing" width="520"></p>
 

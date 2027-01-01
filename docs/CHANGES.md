@@ -8,6 +8,7 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 | Change | Why | Tested |
 |---|---|---|
+| The [wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki) describes every job, item, level, setting and command. README links to it. Nothing changes in the mod | The guide says what one needs at first, but not everything one may want to know | Every statement compared with the code of 8.2.0, all links checked |
 | The banner of the CurseForge page is in `docs/images`. Nothing changes in the mod | The page needs an address for it | Opened |
 
 ## 8.2.0
