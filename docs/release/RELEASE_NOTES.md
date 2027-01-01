@@ -12,6 +12,7 @@
 Both do the same. Worlds can be moved between them, and players of both can meet on one server.
 
 - **Heads stay on.** Models like Chloe2 and Beverly7 had theirs on the ground beside them.
+- **Stef stands up again** after sneaking. She tipped over a little more with every frame until she had sunk into the ground.
 - **More packs work:** those made for the first version of the ReBirth loader.
 - **Creative mode has a tab LittleMaidMobX** with the spawn egg, the Trigger Item Registerer and the Maid's Totem.
 
