@@ -104,7 +104,7 @@ Kept open, with what was tried. "Both" means Forge with Java 8 and Cleanroom 0.7
 | LMMX-027 | Crash on picking up items | Same runs: plain and enchanted items, arrows, experience | No crash |
 | LMMX-028 | Maximum health drops to one or two hearts | Not tried | - |
 | LMMX-029 | Crash with Avatar Mod 2 and BetterPortals | Not tried | Tested only if someone reports it again |
-| LMMX-054 | The game stops while leaving a world. Seen twice by us, never reported | Seen in two of the long client runs on the slow test computer. Then four long runs and twelve times leaving and coming back | Not seen again. Watch it in the first manual session |
+| LMMX-054 | The game stops while leaving a single-player world. Seen four times by us, never reported | Caught once with a list of what every thread does. The server of the world had already ended by itself, because its player had left. The client was waiting, without a limit, for an answer from it | **Not our code.** The original game waits like this, read in its code. It depends on timing. The world is saved before. No fix here: changing how the game ends is not a maid mod's business |
 
 ## Notes for testers
 

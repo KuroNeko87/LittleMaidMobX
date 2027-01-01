@@ -7,12 +7,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
 
-import org.lwjgl.opengl.GL11;
 
-import net.blacklab.lmr.client.entity.EntityLittleMaidForTexSelect;
-import net.blacklab.lmr.client.renderer.ModelGuard;
 import net.blacklab.lmr.entity.EntityLittleMaid;
-import net.blacklab.lmr.entity.maidmodel.ModelMultiBase;
 import net.blacklab.lmr.entity.maidmodel.TextureBox;
 import net.blacklab.lmr.network.EnumPacketMode;
 import net.blacklab.lmr.pack.PackFile;
@@ -20,14 +16,11 @@ import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.Entity;
 import net.minecraft.init.Items;
 import net.minecraft.item.EnumDyeColor;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.TextFormatting;
 
@@ -41,19 +34,16 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 	private static final int NAME = 12;
 	private static final int SIDE = 84;
 	private static final String[] MATERIALS = new String[ModelManager.armorFilenamePrefix.length + 1];
-	private static final TextureBox NOTHING = new TextureBox();
 
 	static {
 		MATERIALS[0] = "default";
 		System.arraycopy(ModelManager.armorFilenamePrefix, 0, MATERIALS, 1, MATERIALS.length - 1);
-		NOTHING.models = new ModelMultiBase[3];
 	}
 
 	private final EntityLittleMaid maid;
 	/** One bit for each colour the player has a dye for. */
 	private final int dyes;
-	private final EntityLittleMaidForTexSelect doll;
-	private final PreviewTextures pictures = new PreviewTextures();
+	private final MaidDoll doll;
 
 	private boolean armor;
 	/** Feet, legs, chest, head or all. */
@@ -75,8 +65,7 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 			String name = maid.getModelNameArmor(i);
 			pieceArmor[i] = name.equals(commonArmor) ? null : name;
 		}
-		doll = new EntityLittleMaidForTexSelect(maid.world);
-		doll.setContract(maid.isContract());
+		doll = new MaidDoll(maid.world, maid.isContract());
 	}
 
 	// ------------------------------------------------------------------ the list
@@ -294,7 +283,7 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		pictures.nextFrame();
+		doll.nextFrame();
 		// Her name is shown above what the player looks at.
 		Entity lookedAt = mc.getRenderManager().pointedEntity;
 		mc.getRenderManager().pointedEntity = null;
@@ -317,7 +306,7 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 			return;
 		}
 		int columns = armor ? MATERIALS.length : 16;
-		TextureBox look = armor ? box(body) : null;
+		TextureBox look = armor ? MaidDoll.box(body) : null;
 		int lookColor = armor ? colorFor(look) : 0;
 		for (int i = 0; i < columns; i++) {
 			boolean has = armor ? hasMaterial(box, i) : box.hasColor(i, maid.isContract());
@@ -331,86 +320,18 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 			} else if (overCell) {
 				drawRect(left, y + NAME, left + cell, bottom - 1, 0xFF505050);
 			}
-			if (armor) {
-				// On her, because a few floating plates say little.
-				dress(look, lookColor, box, null, MATERIALS[i]);
-			} else {
-				dress(box, i, NOTHING, null, "default");
-			}
-			if (!pictures.ready(needed())) {
+			// Armour on her, because a few floating plates say little.
+			if (!(armor ? doll.dress(look, lookColor, box, null, MATERIALS[i]) : doll.dress(box, i, MaidDoll.NOTHING, null, "default"))) {
 				drawCenteredString(fontRenderer, "...", left + cell / 2, y + NAME + cell - 8, 0x606060);
 				continue;
 			}
-			drawDoll(left + cell / 2F, bottom - 3, cell, rowHeight() - NAME - 4, 30F, 0F, partialTicks);
+			doll.draw(left + cell / 2F, bottom - 3, cell, rowHeight() - NAME - 4, 30F, 0F, partialTicks);
 			if (!armor && !mayHave(i)) {
 				// In front of her.
 				GlStateManager.disableDepth();
 				drawRect(left, y + NAME, left + cell, bottom - 1, 0x70000000);
 				GlStateManager.enableDepth();
 			}
-		}
-	}
-
-	private List<ResourceLocation> needed() {
-		List<ResourceLocation> all = new ArrayList<>();
-		for (int i = 0; i < 5; i++) {
-			all.addAll(Arrays.asList(doll.getTextures(i)));
-		}
-		return all;
-	}
-
-	private void dress(TextureBox look, int lookColor, TextureBox common, TextureBox[] pieces, String armorMaterial) {
-		doll.textureData.textureBox = new TextureBox[] {look, common};
-		for (int i = 0; i < 4; i++) {
-			doll.textureData.pieceBox[i] = pieces == null ? null : pieces[i];
-			for (int kind = 1; kind < 5; kind++) {
-				doll.textureData.textures[kind][i] = null;
-			}
-		}
-		doll.textureData.textures[0][0] = doll.textureData.textures[0][1] = null;
-		doll.setColor(lookColor);
-		doll.modeArmor = common != NOTHING;
-		doll.setTextureNames(armorMaterial);
-	}
-
-	/** Her feet are at (x, y). She is as large as the space allows, but small models do not become giants. */
-	private void drawDoll(float x, float y, int maxWidth, int maxHeight, float turn, float look, float partialTicks) {
-		TextureBox box = (TextureBox) doll.textureData.textureBox[0];
-		float height = 1.35F;
-		if (box != NOTHING) {
-			height = MathHelper.clamp(box.getHeight(doll.textureData.entityCaps), 1F, 6F);
-		}
-		float scale = Math.min(maxHeight / (height * 1.15F), maxWidth / 0.8F);
-		GlStateManager.pushMatrix();
-		GlStateManager.translate(x, y, 100F);
-		GlStateManager.scale(scale, -scale, scale);
-		GlStateManager.enableRescaleNormal();
-		GlStateManager.enableColorMaterial();
-		GlStateManager.enableDepth();
-		GlStateManager.color(1F, 1F, 1F, 1F);
-		GlStateManager.pushMatrix();
-		GlStateManager.rotate(-15F, 0F, 1F, 0F);
-		RenderHelper.enableStandardItemLighting();
-		GlStateManager.popMatrix();
-		doll.renderYawOffset = doll.prevRenderYawOffset = turn;
-		doll.rotationYawHead = doll.prevRotationYawHead = turn + look;
-		doll.rotationPitch = doll.prevRotationPitch = 0F;
-		OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240F, 240F);
-		mc.getRenderManager().setRenderShadow(false);
-		try {
-			mc.getRenderManager().renderEntity(doll, 0D, 0D, 0D, 0F, partialTicks, false);
-		} finally {
-			mc.getRenderManager().setRenderShadow(true);
-			RenderHelper.disableStandardItemLighting();
-			GlStateManager.popMatrix();
-			GlStateManager.disableRescaleNormal();
-			GlStateManager.disableBlend();
-			GlStateManager.enableAlpha();
-			GlStateManager.setActiveTexture(OpenGlHelper.lightmapTexUnit);
-			GlStateManager.disableTexture2D();
-			GlStateManager.setActiveTexture(OpenGlHelper.defaultTexUnit);
-			GlStateManager.enableTexture2D();
-			GlStateManager.color(1F, 1F, 1F, 1F);
 		}
 	}
 
@@ -425,16 +346,15 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 		int bottom = Math.min(listTop + 150, listTop + listHeight);
 		drawRect(left, listTop - 4, right, bottom, 0xFFC6C6C6);
 		drawRect(left + 3, listTop - 1, right - 3, bottom - 3, 0xFF000000);
-		TextureBox look = box(body);
+		TextureBox look = MaidDoll.box(body);
 		TextureBox[] pieces = new TextureBox[4];
 		for (int i = 0; i < 4; i++) {
-			pieces[i] = pieceArmor[i] == null ? null : box(pieceArmor[i]);
+			pieces[i] = pieceArmor[i] == null ? null : MaidDoll.box(pieceArmor[i]);
 		}
-		dress(look, colorFor(look), armor ? box(commonArmor) : NOTHING, armor ? pieces : null, material);
-		if (pictures.ready(needed())) {
+		if (doll.dress(look, colorFor(look), armor ? MaidDoll.box(commonArmor) : MaidDoll.NOTHING, armor ? pieces : null, material)) {
 			float middle = (left + right) / 2F;
 			float turn = MathHelper.clamp((mouseX - middle) / 3F, -40F, 40F);
-			drawDoll(middle, bottom - 14, right - left - 10, bottom - listTop - 24, -turn, -turn / 3F, partialTicks);
+			doll.draw(middle, bottom - 14, right - left - 10, bottom - listTop - 24, -turn, -turn / 3F, partialTicks);
 		}
 		drawCenteredString(fontRenderer, fontRenderer.trimStringToWidth(armor ? armorOf(piece) : body, right - left - 8), (left + right) / 2, bottom - 12, 0xFFFFFF);
 	}
@@ -444,14 +364,9 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 		return look.hasColor(color, maid.isContract()) ? color : 12;
 	}
 
-	private static TextureBox box(String name) {
-		TextureBox box = ModelManager.instance.getTextureBox(name);
-		return box != null ? box : ModelManager.instance.getTextureBox("default_" + ModelManager.defaultModelName);
-	}
-
 	@Override
 	public void onGuiClosed() {
 		super.onGuiClosed();
-		pictures.releaseAll();
+		doll.close();
 	}
 }

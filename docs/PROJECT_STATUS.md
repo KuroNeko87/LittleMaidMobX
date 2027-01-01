@@ -16,7 +16,9 @@
 | P2A-4 | Done. Every job passes its test. Doors, rails, teleport, home |
 | GUI-2 | Done. Screens for look, armour and voice |
 | GUI-3 | Done. Movement, temper, whom she fights, protected slots |
-| **GUI-4** | **Next: Maid Manager and "call all maids"** |
+| GUI-4 | Done. Maid Manager and "call all maids" |
+| First manual session | **Next, by the maintainer** |
+| P3 | After that: presets Classic and Enhanced |
 
 ## Blocked or left for later
 
@@ -39,9 +41,12 @@
 - Packs for ModchuLib do not load their models (BL-09).
 - A maid is known to the registry after her area has been loaded once with this version.
 - A recovered maid is as she was at her last copy, up to one minute before she was last seen.
-- `/lmmx` answers in English only until the Maid Manager exists.
+- `/lmmx` answers in English only.
+- The Maid Manager gives no orders to maids who are far away or in another dimension.
 
-Tested on Cleanroom 0.7.21 only, on Linux.
+Tested on Cleanroom 0.7.21 only, on Linux. The build with its unit tests also passes on Windows.
+
+Rarely, the game can freeze while leaving a single-player world. This is the game's own fault and comes after the world is saved, see LMMX-054.
 
 ## Seen in the platform, not in this mod
 

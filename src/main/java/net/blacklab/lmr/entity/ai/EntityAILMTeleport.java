@@ -85,6 +85,16 @@ public class EntityAILMTeleport extends EntityAIBase {
 		nearestSq = Double.MAX_VALUE;
 	}
 
+	/** He called her: at once and from anywhere in this dimension, if there is a safe place. */
+	public boolean bringTo(EntityPlayer owner) {
+		target = findPlace(owner);
+		if (target == null) {
+			return false;
+		}
+		startExecuting();
+		return true;
+	}
+
 	/** Two or three blocks beside him, if possible where he can see it. */
 	private BlockPos findPlace(EntityPlayer owner) {
 		BlockPos middle = new BlockPos(owner.posX, owner.getEntityBoundingBox().minY + 0.5D, owner.posZ);

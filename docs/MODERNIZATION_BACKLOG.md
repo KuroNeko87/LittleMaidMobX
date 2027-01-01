@@ -10,7 +10,7 @@ Nothing here is promised. Each needs a decision first, unless it says approved.
 | BL-04 | Salary box, automatic pay | Less clicking | Medium | Enhanced |
 | BL-05 | Teleport between dimensions | Maids keep up | Medium | Enhanced, registry |
 | BL-06 | Any block on her head | Fun | Small | |
-| BL-07 | Groups in the Maid Manager | Many maids | Medium | GUI-4 |
+| BL-07 | Groups in the Maid Manager | Many maids | Medium | Later |
 | BL-08 | Cushions to sit on (the old Zabuton addon) | Asked for by players | Medium | Licence check |
 | BL-09 | ModchuLib packs | Two more packs | Large | Licence check |
 | BL-10 | Resource packs that change maid textures | Asked for by pack makers | Small | MF-1 |
@@ -21,4 +21,4 @@ Nothing here is promised. Each needs a decision first, unless it says approved.
 | BL-15 | Guarding a place, walking a route | Bases | Medium | GUI-3. **Approved, D-ADD-01** |
 | BL-16 | A totem for maids: in her inventory it saves her life once and is used up, like the Totem of Undying | Fewer lost maids | Small | Enhanced. **Approved, D-ADD-01.** Own item with its own picture. Recipe: a golden apple in the middle, 4 gold ingots at its sides, 4 diamonds in the corners. Good for now, may change after play testing |
 | BL-17 | Blocking with a shield | Fights | Medium | Enhanced. **Approved, D-ADD-01** |
-| BL-18 | "Call all maids" in the Maid Manager, loaded maids only | Finding everyone | Small | GUI-4, Enhanced. **Approved, D-ADD-01** |
+| BL-18 | "Call all maids" in the Maid Manager, loaded maids only | Finding everyone | Small | GUI-4. **Done**, with the setting `CallMaids` |

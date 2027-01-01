@@ -1,5 +1,6 @@
 package net.blacklab.lmr.network;
 
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,6 +10,7 @@ import java.util.UUID;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
+import net.blacklab.lmr.registry.MaidManager;
 import net.blacklab.lmr.registry.TargetSettings;
 import net.blacklab.lmr.util.IFF;
 import net.blacklab.lmr.util.helper.CommonHelper;
@@ -247,9 +249,26 @@ public class LMRNetwork {
 				sendToClient(EnumPacketMode.CLIENT_TARGETS, sender, part);
 			}
 			break;
+		case SERVER_REQUEST_MAIDS:
+			MaidManager.sendList(sender);
+			break;
+		case SERVER_MAID_ACTION:
+			if (contents.length == 17) {
+				ByteBuffer wish = ByteBuffer.wrap(contents);
+				int action = wish.get();
+				MaidManager.act(sender, new UUID(wish.getLong(), wish.getLong()), action);
+			}
+			break;
 		default:
 			break;
 		}
+	}
+
+	/** @param maid null for all */
+	public static void sendMaidAction(int action, UUID maid) {
+		ByteBuffer wish = ByteBuffer.allocate(17).put((byte) action);
+		wish.putLong(maid == null ? 0 : maid.getMostSignificantBits()).putLong(maid == null ? 0 : maid.getLeastSignificantBits());
+		sendToServer(EnumPacketMode.SERVER_MAID_ACTION, wish.array());
 	}
 
 	public static void sendProtectedSlots(EntityLittleMaid maid, EntityPlayer owner) {

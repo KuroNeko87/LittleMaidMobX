@@ -70,6 +70,12 @@ Operators only, by command, never from the screen: `/lmmx maid info`, `list-miss
 
 Every action goes to the server with the maid's UUID and is checked there: owner, state, distance, dimension, preset. A saved command is checked again when it runs, and only the newest is kept.
 
+## As built in GUI-4
+
+- Calling works for loaded maids in the owner's dimension, near or far. Everything for unloaded maids waits for Enhanced.
+- The list is sent in parts below 1,000 bytes instead of pages of 20, because names can be long and a message may have 1,024. The search is done by the client and needs the whole list.
+- The preview is the picture in the list. There is no second page with details: everything fits into the row.
+
 ## Size
 
 The saved copy is about 2 to 6 KB per maid with a full inventory, an estimate to be measured. Names and values are limited. The list is sent in pages of 20, without the saved copies.

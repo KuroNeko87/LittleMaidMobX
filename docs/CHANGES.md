@@ -4,6 +4,23 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## GUI-4: Maid Manager
+
+| Change | Why | Tested |
+|---|---|---|
+| **New screen: a list of all your maids**, with picture, name, job, health, dimension, place and distance. It can be searched. The book on the right of her screen opens it, or a key | Players could not tell a lost maid from one far away. Follows the reference. The list behind it has existed since P2A-1 (ADR-0010) | Game: near, far away, in the Nether, dead. English and Japanese, small and normal window |
+| The list says what is known, not what one hopes: "far away" with the time she was last seen, "missing", "taken away", "dead". Dead maids are hidden until you ask for them | A list that calls everybody alive does not help anyone who looks for a maid | Game, also after leaving and coming back |
+| **Three buttons for each maid:** open her inventory (within 8 blocks, as by hand), wait or go on, and call her | Design. A button that cannot work now is grey and says why | Game: each of them, and each reason |
+| **Call all** brings every maid in this dimension who waits or follows you. With Shift also the free ones, who follow you afterwards | D-ADD-01. A free maid has a home and work, so she is only fetched if you mean it | Game: a free farmer stays at home, and comes with Shift |
+| A called maid appears beside you on safe ground, by the rules of P2A-4. She does not come on strike, on a lead or while riding, and not if there is no safe place. The chat says how many came | Calling her must never hurt or lose her | Game: lava, owner in the air, strike, lead |
+| Calling can be switched off: `CallMaids` | Some packs want the way home to matter. On until the presets come in P3, then decided for Classic | Read |
+| **The list never loads a chunk or a dimension.** That is why a maid who is far away cannot be called yet | Opening a list must not wake up half the world (ADR-0010, D-GUI-04) | Game: counted, 0 chunks and 0 dimensions, also after a restart |
+| A server sends a player only his own maids, in small parts, and checks every command again | NET-007, and messages have a size limit | Unit, and game: a stranger, another owner's maid, unknown and broken commands |
+| The list asks for news every two seconds while it is open | Maids move. 300 maids cost about 1.2 ms for each request | Game |
+| The key has no default | M is used by map mods (D-GUI-05) | Game |
+
+**For addon authors:** new are `MaidManager`, `MaidList` and `MaidDoll`, which draws a maid in a list. `EntityAILMTeleport.bringTo` moves her to her owner by the same safe rules.
+
 ## GUI-3: Movement, temper, whom she fights, protected slots
 
 | Change | Why | Tested |

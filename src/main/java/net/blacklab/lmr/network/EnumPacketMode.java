@@ -7,8 +7,14 @@ public enum EnumPacketMode {
 	SERVER_CHANGE_TARGETS	(0x00, false,  true, false),
 	/** The player's screen asks for his list. */
 	SERVER_REQUEST_TARGETS	(0x01, false,  true, false),
+	/** The player's Maid Manager asks for his maids. */
+	SERVER_REQUEST_MAIDS	(0x02, false,  true, false),
 	/** A part of his list. See TargetList. */
 	CLIENT_TARGETS			(0x03, false, false,  true),
+	/** A part of the list of his maids. See MaidList. */
+	CLIENT_MAIDS			(0x04, false, false,  true),
+	/** What he wants from one of his maids or from all. Action, UUID of the maid. See MaidList. */
+	SERVER_MAID_ACTION		(0x05, false,  true, false),
 
 	/** She died. */
 	CLIENT_ONDEATH			(0x12,  true, false,  true),

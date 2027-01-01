@@ -1,6 +1,6 @@
 # ADR-0010: Maid registry
 
-**Status:** Accepted. 31 December 2026. Done in P2A-1, the screen follows in GUI-4
+**Status:** Accepted. 31 December 2026. Done in P2A-1, its screen in GUI-4
 
 ## Why
 

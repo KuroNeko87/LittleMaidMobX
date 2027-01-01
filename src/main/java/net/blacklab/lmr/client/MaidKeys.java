@@ -1,0 +1,32 @@
+package net.blacklab.lmr.client;
+
+import org.lwjgl.input.Keyboard;
+
+import net.blacklab.lmr.client.gui.GuiMaidManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.InputEvent;
+
+/** Keys of the mod. None is set at first, because other mods already use the obvious ones. */
+public final class MaidKeys {
+
+	private static final KeyBinding MANAGER = new KeyBinding("key.littlemaidmobx.manager", Keyboard.KEY_NONE, "key.categories.littlemaidmobx");
+
+	private MaidKeys() {}
+
+	public static void register() {
+		ClientRegistry.registerKeyBinding(MANAGER);
+		MinecraftForge.EVENT_BUS.register(MaidKeys.class);
+	}
+
+	@SubscribeEvent
+	public static void onKey(InputEvent.KeyInputEvent event) {
+		Minecraft mc = Minecraft.getMinecraft();
+		if (MANAGER.isPressed() && mc.currentScreen == null && mc.player != null) {
+			mc.displayGuiScreen(new GuiMaidManager(null));
+		}
+	}
+}

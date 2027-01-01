@@ -19,7 +19,7 @@ import net.minecraft.util.math.MathHelper;
 
 /**
  * A long list in a panel, with a search box below it. Only the rows in sight are drawn.
- * Nothing is changed before the player clicks "Done".
+ * Usually nothing is changed before the player clicks "Done".
  */
 public abstract class GuiBrowser<T> extends GuiScreen {
 
@@ -68,6 +68,15 @@ public abstract class GuiBrowser<T> extends GuiScreen {
 		return 0;
 	}
 
+	/** There is nothing to confirm or to take back. */
+	protected boolean actsAtOnce() {
+		return false;
+	}
+
+	protected String emptyText() {
+		return I18n.format("littleMaidMob.gui.browser.none");
+	}
+
 	protected abstract boolean isChosen(T entry);
 
 	protected abstract void drawRow(T entry, int x, int y, int mouseX, int mouseY, boolean over, float partialTicks);
@@ -92,8 +101,12 @@ public abstract class GuiBrowser<T> extends GuiScreen {
 		buttonList.clear();
 		int y = height - 24;
 		int half = (listWidth + BAR - 4) / 2;
-		buttonList.add(new GuiButton(CANCEL, listLeft, y, half, 20, I18n.format("gui.cancel")));
-		buttonList.add(new GuiButton(DONE, listLeft + half + 4, y, half, 20, I18n.format("gui.done")));
+		if (actsAtOnce()) {
+			buttonList.add(new GuiButton(DONE, listLeft, y, listWidth + BAR, 20, I18n.format("gui.done")));
+		} else {
+			buttonList.add(new GuiButton(CANCEL, listLeft, y, half, 20, I18n.format("gui.cancel")));
+			buttonList.add(new GuiButton(DONE, listLeft + half + 4, y, half, 20, I18n.format("gui.done")));
+		}
 		search = new GuiTextField(0, fontRenderer, listLeft + 1, height - 42, listWidth + BAR - 2, 14);
 		search.setMaxStringLength(64);
 		search.setText(typed);
@@ -184,7 +197,10 @@ public abstract class GuiBrowser<T> extends GuiScreen {
 		}
 		GL11.glDisable(GL11.GL_SCISSOR_TEST);
 		if (shown.isEmpty()) {
-			drawCenteredString(fontRenderer, I18n.format("littleMaidMob.gui.browser.none"), listLeft + listWidth / 2, listTop + listHeight / 2 - 4, 0xA0A0A0);
+			List<String> lines = fontRenderer.listFormattedStringToWidth(emptyText(), listWidth - 20);
+			for (int i = 0; i < lines.size(); i++) {
+				drawCenteredString(fontRenderer, lines.get(i), listLeft + listWidth / 2, listTop + listHeight / 2 - 5 * lines.size() + 10 * i, 0xA0A0A0);
+			}
 		}
 		if (range() > 0) {
 			int y = listTop + Math.round((listHeight - barHeight()) * scroll / range());

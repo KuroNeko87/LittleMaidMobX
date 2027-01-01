@@ -19,6 +19,7 @@ import net.blacklab.lmr.client.gui.GuiButtonBoostChange;
 import net.blacklab.lmr.client.gui.GuiButtonIcon;
 import net.blacklab.lmr.client.gui.GuiButtonNextPage;
 import net.blacklab.lmr.client.gui.GuiLookBrowser;
+import net.blacklab.lmr.client.gui.GuiMaidManager;
 import net.blacklab.lmr.client.gui.GuiTargets;
 import net.blacklab.lmr.client.gui.GuiVoiceBrowser;
 import net.blacklab.lmr.entity.EntityLittleMaid;
@@ -84,6 +85,7 @@ public class GuiMaidInventory extends GuiContainer {
 	private static final int BUTTON_TARGETS = 400;
 	private static final int BUTTON_TEMPER = 401;
 	private static final int BUTTON_PROTECT = 402;
+	private static final int BUTTON_MANAGER = 403;
 
 	/** The black field with her picture. */
 	private static final int PICTURE_X = 26, PICTURE_Y = 8, PICTURE_WIDTH = 52, PICTURE_HEIGHT = 52;
@@ -141,6 +143,9 @@ public class GuiMaidInventory extends GuiContainer {
 		addButton(new GuiButtonIcon(BUTTON_PROTECT, left, guiTop + 110, () -> new ItemStack(Blocks.CHEST), () -> Arrays.asList(
 				I18n.format("littleMaidMob.gui.button.protect", Integer.bitCount(entitylittlemaid.maidInventory.getProtectedSlots())),
 				TextFormatting.GRAY + I18n.format(choosingSlots ? "littleMaidMob.gui.button.protect.end" : "littleMaidMob.gui.button.protect.below"))));
+
+		addButton(new GuiButtonIcon(BUTTON_MANAGER, guiLeft + xSize + 2, guiTop, () -> new ItemStack(Items.WRITABLE_BOOK),
+				() -> Collections.singletonList(I18n.format("littleMaidMob.gui.manager.title"))));
 
 		pageButtons[0] = addButton(new GuiButtonNextPage(BUTTON_MODEL_PREVIOUS, guiLeft + 26, guiTop + 8, false));
 		pageButtons[1] = addButton(new GuiButtonNextPage(BUTTON_MODEL_NEXT, guiLeft + 55, guiTop + 8, true));
@@ -584,6 +589,9 @@ public class GuiMaidInventory extends GuiContainer {
 			break;
 		case BUTTON_VOICE:
 			mc.displayGuiScreen(new GuiVoiceBrowser(this, entitylittlemaid));
+			break;
+		case BUTTON_MANAGER:
+			mc.displayGuiScreen(new GuiMaidManager(this));
 			break;
 		case BUTTON_TARGETS:
 			mc.displayGuiScreen(new GuiTargets(this));

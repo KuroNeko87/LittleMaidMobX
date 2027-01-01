@@ -6,6 +6,8 @@ import java.util.List;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.client.entity.EntityLittleMaidForTexSelect;
+import net.blacklab.lmr.client.MaidKeys;
+import net.blacklab.lmr.client.gui.GuiMaidManager;
 import net.blacklab.lmr.client.gui.GuiTargets;
 import net.blacklab.lmr.client.gui.inventory.GuiMaidInventory;
 import net.blacklab.lmr.client.resource.ClassicSkinTexture;
@@ -132,6 +134,7 @@ public class ProxyClient extends ProxyCommon
 		Minecraft mc = Minecraft.getMinecraft();
 		mc.getTextureManager().loadTexture(ClassicSkinTexture.LOCATION, new ClassicSkinTexture());
 		MinecraftForge.EVENT_BUS.register(PackQuestion.class);
+		MaidKeys.register();
 	}
 
 	public boolean isSinglePlayer()
@@ -201,6 +204,12 @@ public class ProxyClient extends ProxyCommon
 			EnumSound lsound = EnumSound.getEnumSound(NetworkHelper.getIntFromPacket(contents, 1));
 			lemaid.setSwinging(larm, lsound, NetworkHelper.getIntFromPacket(contents, 5)==1);
 //			mod_LMM_littleMaidMob.Debug(String.format("SwingSound:%s", lsound.name()));
+			break;
+
+		case CLIENT_MAIDS :
+			if (Minecraft.getMinecraft().currentScreen instanceof GuiMaidManager) {
+				((GuiMaidManager) Minecraft.getMinecraft().currentScreen).receive(contents);
+			}
 			break;
 
 		case CLIENT_TARGETS :

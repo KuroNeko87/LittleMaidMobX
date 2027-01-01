@@ -7,7 +7,7 @@
 | Entity, contract, sugar, revival, levels | 8.0.1.66 | Verclene, Firis | | P2, P2A-1 |
 | Stand-in player | New | Idea: all three projects hit the same fault | ADR-0009 | P2A-1 |
 | Loading and saving | New reader, original names | Firis `be3a4f0`, `1269f4f` | SAVE_COMPATIBILITY | P2A-1 |
-| Maid registry | New | Function: ReBirth | ADR-0010 | P2A-1 |
+| Maid registry | New | Function: ReBirth | ADR-0010 | P2A-1, GUI-4 |
 | Network | New | Firis for LAN | ADR-0011 | P2A-2 |
 | Jobs | 8.0.1.66 | Verclene `7af09aa` (names), Firis (new jobs, Enhanced) | | P2A-4 |
 | Paths, doors, rails, teleport | 8.0.1.66 | Verclene. Idea for ledges and lava: ReBirth | | P2A-4 |
