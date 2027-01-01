@@ -113,6 +113,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-092 | On regular Forge, 31 models of three packs cannot be used: `IllegalArgumentException` | They were compiled for Java 17, and the game runs on Java 8 | Client | PackTest, tour of all looks | P10 | **Fixed in P10** |
 | LMMX-093 | The heads of models like Chloe2 and Beverly7 lie on the ground beside them | `ModelBase.mh_sin` and `mh_cos` add 360 to an angle below zero, but the angle is in radians | Client, 41 looks | ModelBaseTest | 8.2.1 | **Fixed in 8.2.1** |
 | LMMX-094 | `ClassNotFoundException: net.sistr.lmml.maidmodel.ModelLittleMaidBase`: three models of one pack cannot be used | The first name of the ReBirth loader was not known | Report with a picture | OldNamesTest | 8.2.1 | **Fixed in 8.2.1** |
+| LMMX-095 | A maid with the model Stef disappears, or only her legs are left | `ModelMulti_Stef.setDefaultPause`, and its copies in packs, do not put the upper body back, which sneaking tilts. It adds up with every frame. Now `ModelMulti_Steve` does it before | Client | PACK-012 | 8.2.1 | **Fixed in 8.2.1** |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced
