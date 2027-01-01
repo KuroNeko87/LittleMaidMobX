@@ -81,7 +81,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-024 | Maids stay behind instead of teleporting | Not in this version | Run: 40 blocks | AI-001 | P2A-4 | **Fixed in P2A-4** |
 | LMMX-025 | Maids stuck at doors and on rails | Path search | Run: five cases | AI-002 | P2A-4 | **Fixed in P2A-4** |
 | LMMX-044 | Her home is wherever she was when the world was saved | Saves her position instead of her home | Run | AI-003 | P2A-4 | **Fixed in P2A-4** |
-| LMMX-045 | No experience from the furnace when she takes everything | Asks for the experience after the stack is empty | Read | AI-010 | - | Open. Changes the balance, waits for D-AI-03 |
+| LMMX-045 | No experience from the furnace when she takes everything | Asks for the experience after the stack is empty | Read | AI-010 | - | **Fixed after GUI-4**, D-AI-03 |
 | LMMX-063 | **Server crash when the item in her hand changes while she is busy** at a chest or furnace | The job is removed before its task ends | Run | AI-010 | P2A-4 | **Fixed in P2A-4** |
 | LMMX-064 | **Server crash when a maid with shears is near lit TNT** | TNT is treated as a living enemy | Run | AI-010 | P2A-4 | **Fixed in P2A-4** |
 | LMMX-065 | A brewer without a stand freezes for good and fills the log, 26,000 lines a minute | Works at a block that was never found | Run | AI-010 | P2A-4 | **Fixed in P2A-4** |
@@ -91,6 +91,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-069 | Wolves and zombie pigmen do not help their friends against her | They attack her stand-in player | Run, `9d546e0` | AI-012 | P2A-4 | **Fixed in P2A-4** |
 | LMMX-070 | Idle farmers slow down the server | Looks for water 162 times per block | Run: 60 idle maids, 27 ms per tick | AI-013 | P2A-4 | **Fixed in P2A-4**: 5 ms |
 | LMMX-071 | The friend/foe setting of wild wolves and ocelots does nothing | An animal without owner counts as another player's pet | Read and run | AI-014 | GUI-3 | **Fixed in GUI-3** |
+| LMMX-073 | Models of packs converted for LittleMaidReBirth are missing | They ask for the class names of that mod | Log of the first manual session, run | PACK-001 | After GUI-4 | **Fixed.** 90 looks of MultiModelSet instead of 3 |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced

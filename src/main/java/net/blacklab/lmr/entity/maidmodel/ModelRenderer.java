@@ -62,6 +62,10 @@ public class ModelRenderer {
 	public float scaleX;
 	public float scaleY;
 	public float scaleZ;
+	/** Used by packs converted for LittleMaidReBirth, see PackDrawing. */
+	public static float alpha = 1F;
+	public float scale = 0.0625F;
+	private List<ModelBoxBase> listed;
 	
 	
 //	public static final float radFactor = 57.295779513082320876798154814105F;
@@ -260,6 +264,18 @@ public class ModelRenderer {
 		
 		GL11.glEndList();
 		compiled = true;
+	}
+
+	/** Only the boxes, where they are. For PackDrawing. */
+	public void renderBoxes() {
+		if (!compiled || !cubeList.equals(listed)) {
+			if (compiled) {
+				GLAllocation.deleteDisplayLists(displayList);
+			}
+			compileDisplayList(scale);
+			listed = new ArrayList<>(cubeList);
+		}
+		GL11.glCallList(displayList);
 	}
 
 	public ModelRenderer setTextureSize(int pWidth, int pHeight) {

@@ -22,10 +22,13 @@ import org.objectweb.asm.commons.Remapper;
  */
 final class PackClassLoader extends ClassLoader {
 
-	private static final Map<String, String> NAMES = readNames();
+	private static final Map<String, String> NAMES = new HashMap<>();
+	/** Methods and fields: "class name" and the name today. */
+	private static final Map<String, String> MEMBERS = new HashMap<>();
 
 	static {
 		registerAsParallelCapable();
+		readNames();
 	}
 
 	private final PackFile pack;
@@ -117,25 +120,38 @@ final class PackClassLoader extends ClassLoader {
 			public String map(String name) {
 				return NAMES.getOrDefault(name, name);
 			}
+
+			@Override
+			public String mapMethodName(String owner, String name, String descriptor) {
+				return MEMBERS.getOrDefault(owner + " " + name, name);
+			}
+
+			@Override
+			public String mapFieldName(String owner, String name, String descriptor) {
+				return MEMBERS.getOrDefault(owner + " " + name, name);
+			}
 		}), 0);
 		return out.toByteArray();
 	}
 
-	private static Map<String, String> readNames() {
-		Map<String, String> names = new HashMap<>();
+	private static void readNames() {
 		String file = "/assets/lmreengaged/packs/old-names.txt";
 		try (InputStream in = PackClassLoader.class.getResourceAsStream(file);
 				BufferedReader lines = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
 			for (String line; (line = lines.readLine()) != null; ) {
 				String[] part = line.trim().split("\\s+");
-				if (part.length == 2 && !line.startsWith("#")) {
-					names.put(part[0], part[1]);
+				if (line.startsWith("#")) {
+					continue;
+				}
+				if (part.length == 2) {
+					NAMES.put(part[0], part[1]);
+				} else if (part.length == 3) {
+					MEMBERS.put(part[0] + " " + part[1], part[2]);
 				}
 			}
 		} catch (IOException e) {
 			throw new IllegalStateException(file + " cannot be read", e);
 		}
-		return names;
 	}
 
 	/** For tests. */

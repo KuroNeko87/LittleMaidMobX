@@ -9,6 +9,14 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 | Change | Why | Tested |
 |---|---|---|
 | The mod makes the folder `LittleMaidPacks`, with an empty file "Put skins, models and voice packs here.txt" | Asked for by KuroNeko87: nobody can guess the folder's name. Made only if it is missing, so the file stays away if you delete it | Unit, and game: server and client |
+| **Packs converted for LittleMaidReBirth work.** Their models ask for the names of that mod, which now lead to our own classes. Written anew, no code taken from it | Found in the log of the first manual session: 35 models missing, and four more failed when shown. MultiModelSet had 3 looks, now 90, and Maia, Yomu, DressYukari and the sample model are back. ymntSet had 5, now 8 (LMMX-073) | Game: 16 packs of KuroNeko87, each of their looks drawn without an error |
+| The log no longer has a line for each model that waits for permission. One line for the pack says it | About 190 lines at the first start with his collection | Game |
+| **Cooks earn the experience of the furnace.** She picks it up herself, like any other experience | D-AI-03. Intended since the beginning, but she asked after the stack was empty, and asked the item instead of the recipe, which always says "none" (LMMX-045). The amount is that of the game | Game: five gold ingots, 0.5 more experience for her than before |
+| **Maids cannot hurt maids and tamed animals of other players**, with any weapon and whatever is set for them. On a server that lets players fight (`pvp=true`) nothing changes | D-AI-05 | Game: sword and bow, with and without PvP. Monsters and the owner's own animals are as before |
+
+**For players:** some packs for ReBirth need models that are inside that mod: Chloe2, Elsa5 and Beverly7. The old pack "voms-Beverly" has all three.
+
+**Good to know:** without PvP she does not fight back either if another player's wolf attacks her.
 
 ## GUI-4: Maid Manager
 

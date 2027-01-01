@@ -37,6 +37,11 @@ public class ModelCapsHelper {
 		return lb == null ? false : lb;
 	}
 
+	public static String getCapsValueString(IModelCaps pOwner, int pIndex, Object ...pArg) {
+		Object value = getCapsValue(pOwner, pIndex, pArg);
+		return value == null ? "" : value.toString();
+	}
+
 	public static boolean setCapsValue(IModelCaps pOwner, String pCapsName, Object... pArg) {
 		return pOwner == null ? false : pOwner.setCapsValue(pOwner.getModelCaps().get(pCapsName), pArg);
 	}

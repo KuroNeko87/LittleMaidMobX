@@ -9,6 +9,7 @@ import net.minecraft.entity.ai.EntityAITasks;
 import net.minecraft.entity.item.EntityXPOrb;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.tileentity.TileEntityFurnace;
 import net.minecraft.util.math.BlockPos;
@@ -162,8 +163,10 @@ public class EntityMode_Cooking extends EntityModeBlockBase {
 			if (!litemstack.isEmpty()) {
 				if (litemstack.getCount() > 0) {
 					li = litemstack.getCount();
+					// Afterwards the stack may be empty, and nobody knows what it was.
+					ItemStack cooked = litemstack.copy();
 					if (owner.maidInventory.addItemStackToInventory(litemstack)) {
-						dropExpOrb(litemstack, li - litemstack.getCount());
+						dropExpOrb(cooked, li - litemstack.getCount());
 						owner.playSound("entity.item.pickup");
 						owner.setSwing(5, EnumSound.cookingOver, false);
 						owner.addMaidExperience(4.2f);
@@ -272,7 +275,7 @@ public class EntityMode_Cooking extends EntityModeBlockBase {
 
 	public void dropExpOrb(ItemStack pItemStack, int pCount) {
 		if (!owner.world.isRemote) {
-			float var3 = pItemStack.getItem().getSmeltingExperience(pItemStack);
+			float var3 = FurnaceRecipes.instance().getSmeltingExperience(pItemStack);
 			int var4;
 
 			if (var3 == 0.0F) {
@@ -284,7 +287,7 @@ public class EntityMode_Cooking extends EntityModeBlockBase {
 					++var4;
 				}
 
-				pCount = var4 == 0 ? 1 : var4;
+				pCount = var4;
 			}
 
 			while (pCount > 0) {

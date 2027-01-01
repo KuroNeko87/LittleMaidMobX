@@ -22,6 +22,7 @@ public final class ModelGuard {
 			action.run();
 			return;
 		}
+		PackDrawing.reset();
 		int depth = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH);
 		try {
 			action.run();

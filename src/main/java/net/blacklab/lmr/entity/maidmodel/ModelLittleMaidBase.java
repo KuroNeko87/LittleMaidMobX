@@ -8,6 +8,15 @@ import org.lwjgl.opengl.GL11;
 @SuppressWarnings("deprecation")
 public abstract class ModelLittleMaidBase extends ModelMultiMMMBase {
 
+	/** How far she lies flat in flight and while swimming. Always zero, maids do neither in 1.12.2. For packs made for LittleMaidReBirth. */
+	public float roll;
+	public float leaningPitch;
+
+	/** For packs made for LittleMaidReBirth. */
+	public float lerp(float part, float from, float to) {
+		return from + part * (to - from);
+	}
+
 	//fields
 	public ModelRenderer bipedTorso;
 	public ModelRenderer bipedNeck;

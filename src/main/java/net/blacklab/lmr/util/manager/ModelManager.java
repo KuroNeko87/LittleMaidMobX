@@ -291,7 +291,7 @@ public class ModelManager {
 							// Why it cannot be used is already in the list.
 							return pack == box.pack ? null : "Model " + name + " of " + pack.name + " cannot be used";
 						}
-						return "Model " + name + " waits for your approval" + (pack == box.pack ? "" : " of " + pack.name);
+						return "Model " + name + PackLibrary.WAITS + (pack == box.pack ? "" : " of " + pack.name);
 					}
 				}
 			}

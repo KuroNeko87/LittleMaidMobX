@@ -131,6 +131,7 @@ import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.profiler.Profiler;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumHand;
@@ -1292,6 +1293,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		if (pEntity == null || pEntity == mstatMasterEntity) {
 			return true;
 		}
+		if (mustSpare(pEntity)) {
+			return true;
+		}
 
 		int rule = IFF.getRule(getMaidMasterUUID(), pEntity);
 		boolean ranged = isActiveModeClass() && getActiveModeClass().isRanged();
@@ -1338,6 +1342,16 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		default :
 			return false;
 		}
+	}
+
+	/** Maids and tamed animals of other players, unless the server allows players to fight. */
+	public boolean mustSpare(Entity entity) {
+		MinecraftServer server = world.getMinecraftServer();
+		if (server == null || server.isPVPEnabled() || !belongsToSomeone(entity)) {
+			return false;
+		}
+		UUID owner = entity instanceof EntityLittleMaid ? ((EntityLittleMaid) entity).getMaidMasterUUID() : ((IEntityOwnable) entity).getOwnerId();
+		return !isContract() || !getMaidMasterUUID().equals(owner);
 	}
 
 	private static boolean belongsToSomeone(Entity entity) {

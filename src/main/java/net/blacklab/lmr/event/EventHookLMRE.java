@@ -86,6 +86,13 @@ public class EventHookLMRE
 	@SubscribeEvent
 	public void onLivingAttack(LivingAttackEvent event) {
 		Entity entity = event.getSource().getTrueSource();
+		EntityLittleMaid maid = entity instanceof EntityLittleMaidAvatarMP ? ((EntityLittleMaidAvatarMP) entity).avatar
+				: entity instanceof EntityLittleMaid ? (EntityLittleMaid) entity : null;
+		// Snowballs hurt nobody, and maids play with them.
+		if (maid != null && event.getAmount() > 0F && maid.mustSpare(event.getEntity())) {
+			event.setCanceled(true);
+			return;
+		}
 		if (entity instanceof EntityLittleMaidAvatarMP) {
 			((EntityLittleMaidAvatarMP) entity).avatar.addMaidExperience(0.16f * event.getAmount());
 		}

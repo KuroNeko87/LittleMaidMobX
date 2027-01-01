@@ -27,6 +27,8 @@ public final class PackLibrary {
 	/** Folders of the game that are searched. The last two are those of Firis's Patch and of ReBirth. */
 	private static final List<String> FOLDERS = List.of("mods", "mods/1.12.2", OWN_FOLDER, "LittleMaidResource", "LMMLResources");
 	private static final String NOTE = "Put skins, models and voice packs here.txt";
+	/** Part of a note about a pack. The log has one line for all of them. */
+	public static final String WAITS = " waits for your approval";
 	private static final int MAX_PACKS = 512;
 	/** Archives may lie in folders inside those. */
 	private static final int MAX_DEPTH = 3;
@@ -239,7 +241,9 @@ public final class PackLibrary {
 					!pack.hasCode() ? "" : FMLLaunchHandler.side().isServer() ? ", models are not used on a server"
 							: trust.of(pack) == Choice.ASK ? ", has models that need your approval" : "");
 			for (String problem : pack.problems()) {
-				LittleMaidReengaged.LOGGER.warn("Pack {}: {}", pack.name, problem);
+				if (!problem.contains(WAITS)) {
+					LittleMaidReengaged.LOGGER.warn("Pack {}: {}", pack.name, problem);
+				}
 			}
 		}
 	}

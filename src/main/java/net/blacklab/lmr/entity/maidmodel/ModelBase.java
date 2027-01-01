@@ -93,6 +93,16 @@ public abstract class ModelBase extends AbstractModelBase {
 		return MathHelper.sqrt(d);
 	}
 
+	/** The name in LittleMaidReBirth. */
+	public static float mh_sqrt(float f) {
+		return mh_sqrt_float(f);
+	}
+
+	/** The name in LittleMaidReBirth. */
+	public static float mh_sqrt(double d) {
+		return mh_sqrt_double(d);
+	}
+
 	public static final int mh_floor_float(float f) {
 		return MathHelper.floor(f);
 	}

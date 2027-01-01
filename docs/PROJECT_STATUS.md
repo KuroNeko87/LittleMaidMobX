@@ -17,8 +17,8 @@
 | GUI-2 | Done. Screens for look, armour and voice |
 | GUI-3 | Done. Movement, temper, whom she fights, protected slots |
 | GUI-4 | Done. Maid Manager and "call all maids" |
-| First manual session | **Next, by the maintainer** |
-| P3 | After that: presets Classic and Enhanced |
+| First manual session | Done. Everything fine except missing models, now fixed (LMMX-073) |
+| **P3** | **Next: presets Classic and Enhanced. Needs approval** |
 
 ## Blocked or left for later
 
@@ -37,7 +37,7 @@
 
 **For testing. Make a backup of the world first.**
 
-- Models that call the game by its short names of 1.6 show the default look: five looks of ymntSet, and Maia. MF-4.
+- Models that call the game by its short names of 1.6 show the default look: five looks of ymntSet, and Maia. MF-4. The versions of these packs converted for LittleMaidReBirth work.
 - Packs for ModchuLib do not load their models (BL-09).
 - A maid is known to the registry after her area has been loaded once with this version.
 - A recovered maid is as she was at her last copy, up to one minute before she was last seen.

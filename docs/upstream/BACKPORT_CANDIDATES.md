@@ -22,7 +22,7 @@ Written by us, without copying. Full list: `LMRB_COMMIT_LEDGER.csv`.
 | Everything she wears and holds drops on death | `9a074eb` | P2A-1 |
 | Job and strike state survive saving | `80c34c8`, `84d9874` | P2A-1 |
 | Home position after changing dimension | `2bb2e37`, `37e1d82` | P2A-4, done |
-| Other players' maids and pets are never hurt | `2742ebd` | Waits for D-AI-05 |
+| Other players' maids and pets are never hurt | `2742ebd` | Done after GUI-4, own code |
 | Other players see the right look | `98e024e`, `f6dce21` | P2A-2, done |
 | Keeps out of lava and off ledges | `c37c811`, `5c70d01`, `ada3724` | Teleport avoids lava since P2A-4. Walking: P3B |
 | Searches for blocks over several ticks | `7744f84`, `89cb5a8` | Not needed for now: the slow part was found and fixed in P2A-4 |

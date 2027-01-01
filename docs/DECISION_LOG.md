@@ -51,8 +51,8 @@
 | D-GUI-03 | How many protected slots at first? | Classic: none, as today. Enhanced: the first nine |
 | D-GUI-04 | Commands from the Maid Manager to far maids | Both presets: loaded maids in the same dimension. Unloaded maids: Enhanced only, done when she loads |
 | D-GUI-05 | Key for the Maid Manager | None set at first, because M is used by map mods |
-| D-AI-03 | Should a cook earn the furnace experience she misses today (LMMX-045)? | Yes, in both presets: it was intended |
-| D-AI-04 | With a boost, 8.0.1.66 never eats more than one piece of sugar at a time, because of a mistaken minimum (`353efce`). Correct it? | Not in Classic. Enhanced: yes, with the presets in P3 |
-| D-AI-05 | Maids can hurt tamed animals and maids of other players (`2742ebd`). Forbid it? | Yes, in both presets, unless player fights are allowed on the server |
+| D-AI-03 | Should a cook earn the furnace experience she misses today (LMMX-045)? | Yes, in both presets: it was intended. **Approved 1 January 2027, done** |
+| D-AI-04 | With a boost, 8.0.1.66 never eats more than one piece of sugar at a time, because of a mistaken minimum (`353efce`). Correct it? | Not in Classic. Enhanced: yes, with the presets in P3. **Approved 1 January 2027**, comes with P3 |
+| D-AI-05 | Maids can hurt tamed animals and maids of other players (`2742ebd`). Forbid it? | Yes, in both presets, unless player fights are allowed on the server. **Approved 1 January 2027, done** |
 | D-AI-01 | Fighting: protect herself, then you, then others; share targets | Enhanced only |
 | D-AI-02 | Swords, shears and bows of maids whose owner is in creative mode never wear out | Keep |
