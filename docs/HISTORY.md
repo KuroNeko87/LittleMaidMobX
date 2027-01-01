@@ -21,7 +21,7 @@ The start years of the earliest versions come from forum posts and are approxima
 
 The thread of 2012 says that littleMaidMob was made by users of 2ch and later had its home on the Japanese Minecraft forum, minecraftuser.jp. That forum is gone. The thread is the oldest record in English that we know of.
 
-It also passes on the terms of the original: free to use at your own risk and to share, not for money, and never to be presented as one's own work. They agree with [LICENSE.md](../LICENSE.md).
+It also passes on the terms of the original: free to use at your own risk and to share, not for money, and never to be presented as one's own work. [LICENSE.md](../LICENSE.md) refers to that forum for its terms. It does not repeat the last one, but this project keeps to it.
 
 ## Old pictures
 
