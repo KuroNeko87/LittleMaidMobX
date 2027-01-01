@@ -7,7 +7,7 @@
 | Your game | File |
 |---|---|
 | **Regular Forge** with Java 8 | `LittleMaidMobX-8.2.1-forge-14.23.5.2860.jar` |
-| **CleanroomMC** with Java 25 | `LittleMaidMobX-8.2.1.jar` |
+| **CleanroomMC** with Java 25 | `LittleMaidMobX-8.2.1-cleanroom-0.7.21.jar` |
 
 Both do the same. Worlds can be moved between them, and players of both can meet on one server.
 

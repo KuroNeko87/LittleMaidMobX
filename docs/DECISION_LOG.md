@@ -55,6 +55,7 @@
 | D-P9-02 | 2027-01-01 | The wiki of GitHub has the full reference for players, the guide stays as the short version. Whoever changes what players notice changes both | Wanted by the maintainer: jobs, how to get them and what they do |
 | D-P10-03 | 2027-01-01 | The versions for Cleanroom and for regular Forge are released together and have the same number, from 8.2.1 on | Approved |
 | D-P10-04 | 2027-01-01 | The mod has its own tab in creative mode | Approved |
+| D-P10-05 | 2027-01-01 | The name of the file says for which loader and which version of it the file was made, for Cleanroom as for Forge | Approved |
 
 ## Open
 
