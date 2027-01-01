@@ -15,7 +15,7 @@ For Cleanroom and for regular Forge, with the same changes and the same number.
 | Models made for the first version of the ReBirth loader work | It was called `lmml` then. Only the later name was known, so Elsa5, Chloe2 and Beverly7 of one pack could not be used (LMMX-094). Both names now lead to our own classes | Unit, and drawn in the client |
 | The [wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki) describes every job, item, level, setting and command. README links to it. Nothing changes in the mod | The guide says what one needs at first, but not everything one may want to know | Every statement compared with the code of 8.2.0, all links checked |
 | The banner of the CurseForge page is in `docs/images`. Nothing changes in the mod | The page needs an address for it | Opened |
-| README says what is different from the other ports. Texts say that maids breed *farm animals*. Nothing changes in the mod | People ask which version to take. "Breeding" alone sounded as if one could breed the maids | Read |
+| README says what is different from the other ports: first of all what only this version has, such as looks of creatures of other mods. Texts say that maids breed *farm animals*. Nothing changes in the mod | People ask which version to take. "Breeding" alone sounded as if one could breed the maids | Read |
 
 ## 8.2.0
 
