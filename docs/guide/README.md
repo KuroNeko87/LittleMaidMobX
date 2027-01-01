@@ -17,7 +17,7 @@ You need Minecraft 1.12.2. There are two files, so take the one that fits your g
 | Your game | File |
 |---|---|
 | Regular Forge, best 14.23.5.2860, with Java 8 | The one with `forge` in its name |
-| [CleanroomMC](https://github.com/CleanroomMC/Cleanroom) with Java 25 | The one without |
+| [CleanroomMC](https://github.com/CleanroomMC/Cleanroom) with Java 25 | The one with `cleanroom` in its name |
 
 Get it from [Releases](https://github.com/KuroNeko87/LittleMaidMobX/releases) and put it into `mods`. It needs no other mod. On a server, everybody needs the same version of it; Forge and Cleanroom may be mixed.
 

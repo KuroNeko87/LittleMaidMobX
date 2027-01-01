@@ -52,6 +52,13 @@ processResources {
     }
 }
 
+// The loader is part of the name, so that nobody takes the wrong file (D-P10-05).
+afterEvaluate {
+    tasks.named('reobfJar') {
+        output = layout.buildDirectory.file("libs/${mod_name}-${mod_version}-cleanroom-${cleanroom_version - '-alpha'}.jar")
+    }
+}
+
 // ---------------------------------------------------------------- example addon
 
 // Built with every build, so that the addon API cannot break unnoticed. Not part of the mod.

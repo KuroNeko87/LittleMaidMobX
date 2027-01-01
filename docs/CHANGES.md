@@ -17,6 +17,7 @@ For Cleanroom and for regular Forge, with the same changes and the same number.
 | The [wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki) describes every job, item, level, setting and command. README links to it. Nothing changes in the mod | The guide says what one needs at first, but not everything one may want to know | Every statement compared with the code of 8.2.0, all links checked |
 | The banner of the CurseForge page is in `docs/images`. Nothing changes in the mod | The page needs an address for it | Opened |
 | README says what is different from the other ports: first of all what only this version has, such as looks of creatures of other mods. Texts say that maids breed *farm animals*. Nothing changes in the mod | People ask which version to take. "Breeding" alone sounded as if one could breed the maids | Read |
+| The file for Cleanroom is called `LittleMaidMobX-8.2.1-cleanroom-0.7.21.jar`. Nothing changes in the mod | The one for Forge had its loader in the name already. Both pages show both files as "Forge", so the name has to say it | Same content as before |
 
 ## 8.2.0
 

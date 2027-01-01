@@ -64,7 +64,7 @@ You need Java 25 and Git.
 gradlew build
 ```
 
-The JAR is written to `build/libs`. Use the one without `-mcp` in its name. No other mod is needed.
+The JAR is written to `build/libs`. Use the one with `-cleanroom-` in its name. No other mod is needed.
 
 `gradlew gameTest -Peula=true` also runs the tests in a real server. With it you accept the [EULA](https://aka.ms/MinecraftEULA) of Minecraft.
 
