@@ -132,6 +132,10 @@ public class ModelMulti_Steve extends ModelMultiBase {
 	@Override
 	public void setRotationAngles(float par1, float par2, float pTicksExisted,
 			float pHeadYaw, float pHeadPitch, float par6, IModelCaps pEntityCaps) {
+		// Sneaking tilts it, and Stef and models of packs do not put it back (LMMX-095).
+		if (bipedTorso != null) {
+			bipedTorso.setRotationPoint(0.0F, 0.0F, 0.0F).setRotateAngle(0.0F, 0.0F, 0.0F);
+		}
 		setDefaultPause(par1, par2, pTicksExisted, pHeadYaw, pHeadPitch, par6, pEntityCaps);
 		
 		// 腕ふり、腿上げ
