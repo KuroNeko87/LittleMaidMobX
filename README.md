@@ -15,20 +15,28 @@ This is an **unofficial continuation** of LittleMaidReengaged 8.0.1.66 for Minec
 
 ## What makes this version different from the other ports?
 
-There are a few little maid mods around, and each is good at something. This one is for people who want the classic maid on Minecraft 1.12.2, without the old troubles.
+<p align="center"><img src="docs/images/creature-look.png" alt="Maids who look like creatures of Grimoire of Gaia, some with swords" width="680"></p>
 
-- **She plays like you remember.** Classic is the default. Extras only come if you switch to Enhanced: you can call your maids, and they can use shields, breed your farm animals and sort your chests.
-- **She doesn't get lost.** The world remembers every maid, and an operator can bring a missing one back.
-- **She is yours, also on a server.** Nobody else can open, change or lead her.
-- **Your old world comes along.** Worlds from 8.0.1.66 and from Firis's Patch open with their maids and their things.
-- **Your old packs come along, too.** Packs made for Minecraft 1.5 up to 1.12.2 load, even some converted for newer versions. If a pack contains programs, the mod asks you first.
-- **Regular Forge or Cleanroom.** Same maids, same worlds, and both can play on one server.
-- **One file.** No library or other mod needed.
+*All of them are maids. The looks come from Grimoire of Gaia, which belongs to its authors and must be installed.*
+
+**These are new. Neither 8.0.1.66 nor Firis's Patch has them:**
+
+- **She can look like a creature of another mod.** Do you play with Grimoire of Gaia? Your maid can be a Holstaurus, and still cook your dinner. She keeps her job, her things and her voice. No patch and no pack is needed: the other mod draws her itself. Creatures of the game work, too, even the ender dragon, in maid size. *(Enhanced)*
+- **The Maid Manager.** All your maids in one list, with where they are and how they are. In Enhanced you can call them all to you.
+- **A maid who is lost can be brought back.** The world remembers her with everything she had.
+- **The Maid's Totem** saves her life once. *(Enhanced)*
+- **New things she can do:** block with a shield, refill your hotbar while you build, sort your chests, breed your farm animals, and guard a place. *(Enhanced)*
+- **Very old packs show their own models,** such as Maia and ymntSet, made for Minecraft 1.5.1 and 1.6.4. So do many packs converted for LittleMaidReBirth.
+- **Packs with programs in them ask first.** Nothing of them runs before you say yes.
+- **Big lists of looks and voices with a search,** instead of clicking through all of them one by one.
+- **Classic or Enhanced,** and every extra has its own switch. If you want her exactly as she was, leave it on Classic.
+- **Regular Forge and Cleanroom,** and both can play on one server.
+
+**And when another one is better for you:**
 
 | You want | Take |
 |---|---|
-| Classic maids on 1.12.2, looked after today | This one |
-| The extra items of Firis's Patch, like the baton | [Firis's Patch](https://github.com/firis-games/LittleMaidReengagedFirisPatch) |
+| Maids who fish and cut trees on 1.12.2 | [Firis's Patch](https://github.com/firis-games/LittleMaidReengagedFirisPatch) |
 | Maids on newer Minecraft | [LittleMaidReBirth](https://github.com/SistrScarlet/LittleMaidReBirth-Architectury) |
 
 Many of the repairs here were first worked out by firis-games.
