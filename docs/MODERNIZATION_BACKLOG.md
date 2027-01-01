@@ -22,4 +22,4 @@ Nothing here is promised. Each needs a decision first, unless it says approved.
 | BL-16 | A totem for maids: in her inventory it saves her life once and is used up, like the Totem of Undying | Fewer lost maids | Small | Enhanced. **Approved, D-ADD-01.** Own item with its own picture. Recipe: a golden apple in the middle, 4 gold ingots at its sides, 4 diamonds in the corners. Good for now, may change after play testing |
 | BL-17 | Blocking with a shield | Fights | Medium | Enhanced. **Approved, D-ADD-01** |
 | BL-18 | "Call all maids" in the Maid Manager, loaded maids only | Finding everyone | Small | GUI-4. **Done**, with the setting `CallMaids` |
-| BL-19 | A maid may look like a creature of an installed mod, for example Grimoire of Gaia. Drawn by that mod itself, nothing copied | Idea of KuroNeko87 | Large | After P3. Waits for approval |
+| BL-19 | A maid may look like a creature of an installed mod, for example Grimoire of Gaia. Drawn by that mod itself, nothing copied | Idea of KuroNeko87 | Large | **Trial done**, `CreatureLooks`. Left: riding, lead, Maid Manager |

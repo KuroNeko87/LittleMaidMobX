@@ -30,6 +30,7 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 
 	private static final int TAB_BODY = 10;
 	private static final int TAB_ARMOR = 11;
+	private static final int CREATURES = 12;
 	private static final int PIECE = 20;
 	private static final int ALL_PIECES = 4;
 	private static final int NAME = 12;
@@ -54,6 +55,8 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 	private String commonArmor;
 	private final String[] pieceArmor = new String[4];
 	private String material = "iron";
+	/** One of her own looks was chosen here. */
+	private boolean ownLook;
 
 	public GuiLookBrowser(GuiScreen parent, EntityLittleMaid maid, int dyes) {
 		super(parent);
@@ -146,6 +149,9 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 		GuiButton second = addButton(new GuiButton(TAB_ARMOR, listLeft + 68, y, 70, 20, I18n.format("littleMaidMob.gui.browser.armor")));
 		first.enabled = armor;
 		second.enabled = !armor;
+		if (!armor && maid.isContract() && Rule.CREATURES.isOnHere()) {
+			addButton(new GuiButton(CREATURES, listLeft + 140, y, 90, 20, I18n.format("littleMaidMob.gui.creatures.tab")));
+		}
 		if (armor) {
 			ItemStack[] icons = {new ItemStack(Items.IRON_BOOTS), new ItemStack(Items.IRON_LEGGINGS), new ItemStack(Items.IRON_CHESTPLATE),
 					new ItemStack(Items.IRON_HELMET), new ItemStack(Items.ARMOR_STAND)};
@@ -167,6 +173,8 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 			armor = button.id == TAB_ARMOR;
 			initGui();
 			showChosen();
+		} else if (button.id == CREATURES) {
+			mc.displayGuiScreen(new GuiCreatures(parent, this, maid));
 		} else if (button.id >= PIECE && button.id <= PIECE + ALL_PIECES) {
 			piece = button.id - PIECE;
 			initGui();
@@ -220,6 +228,7 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 			color = maid.getColor();
 		}
 		body = box.textureName;
+		ownLook = true;
 		return true;
 	}
 
@@ -235,6 +244,9 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 			}
 		}
 		maid.syncModelNames();
+		if (ownLook && !maid.getCreature().isEmpty()) {
+			maid.syncNet(EnumPacketMode.SYNC_CREATURE, new byte[0]);
+		}
 		if (color != maid.getColor()) {
 			// The server takes the dye and changes the colour.
 			maid.syncNet(EnumPacketMode.SERVER_DECREMENT_DYE, new byte[] {(byte) color});

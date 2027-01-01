@@ -4,32 +4,22 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
-import org.lwjgl.opengl.GL11;
-
-import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.network.EnumPacketMode;
 import net.blacklab.lmr.network.LMRNetwork;
 import net.blacklab.lmr.network.TargetList;
 import net.blacklab.lmr.util.IFF;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.ScaledResolution;
-import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.fml.common.registry.EntityEntry;
 
@@ -61,9 +51,8 @@ public class GuiTargets extends GuiBrowser<GuiTargets.Entry> {
 	private static final int FORBIDDEN = IFF.NO_MELEE | IFF.NO_RANGED;
 
 	private final List<Entry> entries = new ArrayList<>();
-	private final Map<String, EntityLivingBase> pictures = new HashMap<>();
+	private final CreaturePictures pictures = new CreaturePictures();
 	private boolean onlyChanged;
-	private boolean mayCreate;
 
 	public GuiTargets(GuiScreen parent) {
 		super(parent);
@@ -221,8 +210,7 @@ public class GuiTargets extends GuiBrowser<GuiTargets.Entry> {
 
 	@Override
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		// Creatures of other mods can be slow to make: one in each frame.
-		mayCreate = true;
+		pictures.nextFrame();
 		super.drawScreen(mouseX, mouseY, partialTicks);
 	}
 
@@ -241,7 +229,7 @@ public class GuiTargets extends GuiBrowser<GuiTargets.Entry> {
 		drawChoice(x, y, 1, mouseX, mouseY, (entry.rule & IFF.NO_MELEE) != 0 ? new ItemStack(Items.IRON_SWORD) : (entry.rule & IFF.NO_RANGED) != 0 ? new ItemStack(Items.BOW) : none,
 				(entry.rule & FORBIDDEN) != 0 ? no : none, null);
 		drawChoice(x, y, 2, mouseX, mouseY, (entry.rule & IFF.KEEP_AWAY) != 0 ? new ItemStack(Items.SKULL, 1, 4) : none, none, null);
-		drawPicture(entry, x, y);
+		pictures.draw(IFF.baseName(entry.name), x, y, PICTURE, rowHeight() - 1, listTop, listTop + listHeight, 18);
 	}
 
 	/** @param instead drawn alone, if it is not null */
@@ -261,55 +249,5 @@ public class GuiTargets extends GuiBrowser<GuiTargets.Entry> {
 			RenderHelper.disableStandardItemLighting();
 		}
 		GlStateManager.disableLighting();
-	}
-
-	private EntityLivingBase creature(Entry entry) {
-		String base = IFF.baseName(entry.name);
-		if (!pictures.containsKey(base)) {
-			if (!mayCreate) {
-				return null;
-			}
-			mayCreate = false;
-			Entity made = null;
-			try {
-				made = IFF.creatures().get(base).newInstance(mc.world);
-			} catch (RuntimeException | LinkageError e) {
-				LittleMaidReengaged.LOGGER.warn("{} cannot be shown", entry.id, e);
-			}
-			pictures.put(base, made instanceof EntityLivingBase ? (EntityLivingBase) made : null);
-		}
-		return pictures.get(base);
-	}
-
-	/** Nothing leaves its field, and a creature that cannot be drawn is not tried again. */
-	private void drawPicture(Entry entry, int x, int y) {
-		EntityLivingBase creature = creature(entry);
-		if (creature == null) {
-			return;
-		}
-		int top = Math.max(y, listTop);
-		int bottom = Math.min(y + rowHeight() - 1, listTop + listHeight);
-		int factor = new ScaledResolution(mc).getScaleFactor();
-		GL11.glScissor(x * factor, mc.displayHeight - bottom * factor, PICTURE * factor, Math.max(0, bottom - top) * factor);
-		int scale = MathHelper.clamp((int) Math.min(23F / creature.height, 24F / creature.width), 1, 18);
-		int depth = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH);
-		Entity lookedAt = mc.getRenderManager().pointedEntity;
-		mc.getRenderManager().pointedEntity = null;
-		try {
-			GlStateManager.enableDepth();
-			GuiInventory.drawEntityOnScreen(x + PICTURE / 2, y + rowHeight() - 4, scale, -30F, -5F, creature);
-		} catch (RuntimeException | LinkageError e) {
-			pictures.put(IFF.baseName(entry.name), null);
-			LittleMaidReengaged.LOGGER.warn("{} cannot be shown", entry.id, e);
-			while (GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH) > depth) {
-				GlStateManager.popMatrix();
-			}
-			mc.getRenderManager().setRenderShadow(true);
-			RenderHelper.disableStandardItemLighting();
-		} finally {
-			mc.getRenderManager().pointedEntity = lookedAt;
-			GL11.glScissor(listLeft * factor, mc.displayHeight - (listTop + listHeight) * factor, listWidth * factor, listHeight * factor);
-			GlStateManager.color(1F, 1F, 1F, 1F);
-		}
 	}
 }

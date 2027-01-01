@@ -96,6 +96,9 @@ public class LMRNetwork {
 			}
 		}
 		sendToClientWithEntityID(EnumPacketMode.SYNC_VOICE, player, maid, maid.getVoice().getBytes(StandardCharsets.UTF_8));
+		if (!maid.getCreature().isEmpty()) {
+			sendToClientWithEntityID(EnumPacketMode.SYNC_CREATURE, player, maid, maid.getCreature().getBytes(StandardCharsets.UTF_8));
+		}
 		sendToClientWithEntityID(EnumPacketMode.SYNC_ARMORFLAG, player, maid, new byte[] {(byte) maid.getMaidArmorVisible()});
 		sendProtectedSlots(maid, player);
 	}
@@ -173,6 +176,13 @@ public class LMRNetwork {
 			if (isName(voice) && !voice.equals(maid.getVoice())) {
 				maid.setVoice(voice);
 				sendToTracking(EnumPacketMode.SYNC_VOICE, maid, contents);
+			}
+			break;
+		case SYNC_CREATURE:
+			String creature = text(contents, 0);
+			if (creature.isEmpty() || Rule.CREATURES.isOn() && maid.canChangeModel() && isName(creature) && EntityLittleMaid.mayLookLike(creature)) {
+				maid.setCreature(creature);
+				sendToTracking(EnumPacketMode.SYNC_CREATURE, maid, contents);
 			}
 			break;
 		case SYNC_ARMORFLAG:
@@ -286,6 +296,9 @@ public class LMRNetwork {
 			break;
 		case SYNC_VOICE:
 			maid.setVoice(text(contents, 0));
+			break;
+		case SYNC_CREATURE:
+			maid.setCreature(text(contents, 0));
 			break;
 		case SYNC_ARMORFLAG:
 			maid.setMaidArmorVisible(contents[0]);

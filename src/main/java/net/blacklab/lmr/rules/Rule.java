@@ -12,7 +12,8 @@ public enum Rule {
 	PROTECT("ProtectEachOther", false, true, "She fights first whoever attacks her, then whoever attacks you, then whoever attacks your other maids. Without this, whoever is next to you."),
 	CALL("CallMaids", false, true, "Maids can be called from the Maid Manager."),
 	FAR_ORDERS("OrdersForFarMaids", false, true, "\"Wait\" and \"go on\" can be given to maids who are far away. They obey as soon as they are in the world again."),
-	TELEPORT("TeleportToOwner", true, true, "A maid who cannot walk to you appears beside you.");
+	TELEPORT("TeleportToOwner", true, true, "A maid who cannot walk to you appears beside you."),
+	CREATURES("CreatureLooks", false, true, "A maid may look like a creature of the game or of another mod.");
 
 	/** In the settings file. */
 	public final String key;

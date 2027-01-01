@@ -4,6 +4,19 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## Trial: looking like a creature
+
+| Change | Why | Tested |
+|---|---|---|
+| **A maid may look like a creature of the game or of another mod**, for example Grimoire of Gaia. Enhanced, or the setting `CreatureLooks`. "Creatures" beside the looks and armour | Idea of KuroNeko87, BL-19. She stays a maid, with her job, her things and her voice | Game: nine creatures of Grimoire of Gaia, sheep, ender dragon. Walking, fighting, with a sword |
+| The other mod draws her itself, in her pose and with what she holds. Nothing of it is in this mod | No picture or model is copied, and every mod works without support for it | Same |
+| Her own look is kept beside it. If the mod is gone, she has her own look, and the other one again when the mod is back | Same rule as for packs | Game: world opened without Grimoire of Gaia |
+| A creature that cannot be drawn costs this look, not the game | The code of other mods does not expect a maid | Read |
+| Very large creatures are drawn smaller, at most 2.2 blocks high | A maid as large as a ghast would hide everything | Game: ender dragon |
+| Pictures in the list of creatures have their real colours | They had the colour of the text beside them | Game |
+
+**Not in the trial:** she stands while she rides, a lead is not drawn, and the Maid Manager shows her own look. Armour and weapons are only seen on creatures that can show them.
+
 ## P3: Classic and Enhanced
 
 | Change | Why | Tested |

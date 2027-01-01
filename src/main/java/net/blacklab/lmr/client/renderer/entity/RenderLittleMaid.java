@@ -4,6 +4,7 @@ import java.util.Iterator;
 
 import org.lwjgl.opengl.GL11;
 
+import net.blacklab.lmr.client.renderer.CreatureLook;
 import net.blacklab.lmr.client.renderer.ModelGuard;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.maidmodel.IModelCaps;
@@ -404,6 +405,9 @@ public class RenderLittleMaid extends RenderModelMulti {
 
 		EntityLittleMaid lmm = (EntityLittleMaid)par1EntityLiving;
 
+		if (CreatureLook.draw(lmm, par2, par4, par6, par8, par9)) {
+			return;
+		}
 		fcaps = lmm.maidCaps;
 //		doRenderLitlleMaid(lmm, par2, par4, par6, par8, par9);
 		renderModelMulti(lmm, par2, par4, par6, par8, par9, fcaps);

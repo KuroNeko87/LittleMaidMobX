@@ -85,6 +85,8 @@ import net.blacklab.lmr.util.manager.EntityModeManager;
 import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
@@ -350,6 +352,8 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	private static final String[] PIECE_TAGS = {"Feet", "Legs", "Chest", "Head"};
 	/** The voice her owner chose, see Voices. Empty: the voice of her look. */
 	private String voice = "";
+	/** The creature she looks like, for example "minecraft:sheep". Empty: her own look, which she always keeps. */
+	private String creature = "";
 
 	public int playingTick = 0;
 
@@ -805,6 +809,23 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				syncNet(EnumPacketMode.SYNC_MODEL, LMRNetwork.modelContents(2 + piece, pieceNames[piece]));
 			}
 		}
+	}
+
+	public String getCreature() {
+		return creature;
+	}
+
+	public void setCreature(String id) {
+		creature = id;
+	}
+
+	/** Empty is her own look. */
+	public static boolean mayLookLike(String id) {
+		if (id.isEmpty()) {
+			return true;
+		}
+		Class<? extends Entity> type = EntityList.getClass(new ResourceLocation(id));
+		return type != null && EntityLiving.class.isAssignableFrom(type) && !EntityLittleMaid.class.isAssignableFrom(type);
 	}
 
 	public String getVoice() {
@@ -1503,6 +1524,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		if (!voice.isEmpty()) {
 			own.setString("voice", voice);
 		}
+		if (!creature.isEmpty()) {
+			own.setString("creature", creature);
+		}
 		if (isAggressive()) {
 			own.setBoolean("aggressive", true);
 		}
@@ -1520,6 +1544,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		NBTTagCompound own = tag.getCompoundTag("lmmx");
 		generation = own.getInteger("generation");
 		voice = own.getString("voice");
+		creature = own.getString("creature");
 		setMaidFlags(own.getBoolean("aggressive"), dataWatch_Flags_Aggressive);
 		maidInventory.setProtectedSlots(own.getInteger("protectedSlots"));
 		unreadData = own.hasKey("unread", 10) ? own.getCompoundTag("unread") : null;

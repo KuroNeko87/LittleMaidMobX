@@ -77,6 +77,7 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | GUI-T4 | Look, colour and dye chosen in the list; armour for one piece; voice; each saved and loaded | **Passes**, game |
 | GUI-T5 | 3,000 looks with sixteen colours: search, scroll, memory | **Passes**, game: 13 ms per frame, 1,024 pictures kept |
 | GUI-T6 | Two players: a stranger cannot change look or voice, the other player sees and hears the choice, also after coming back | **Passes**, game |
+| GUI-T12 | Looks of creatures: chosen, drawn, saved, mod removed, unknown names and strangers refused | **Passes**, game |
 | GUI-T10 | Settings screen: preset, each switch, cancel, on a server, English and Japanese | **Passes**, game |
 | GUI-T11 | Rules: both presets on a server, changed while two players play, saved, wrong words | **Passes**, unit and game |
 | GUI-T8 | Maid Manager: list, search, every button and reason, near, far, Nether, dead, after coming back | **Passes**, game |

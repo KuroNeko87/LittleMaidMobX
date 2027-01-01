@@ -19,7 +19,8 @@
 | GUI-4 | Done. Maid Manager and "call all maids" |
 | First manual session | Done. Everything fine except missing models, now fixed (LMMX-073) |
 | P3 | Done. Classic and Enhanced, settings screen, rules for servers |
-| **P3B** | **Next: the approved ideas for Enhanced. Needs approval** |
+| Trial | Done. Maids may look like creatures of other mods |
+| **P3B** | **In progress: the approved ideas for Enhanced** |
 
 ## Blocked or left for later
 

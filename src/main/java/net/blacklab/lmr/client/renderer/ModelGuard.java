@@ -32,6 +32,18 @@ public final class ModelGuard {
 		}
 	}
 
+	/** For drawing code of other mods. Returns what went wrong, or null. */
+	public static Throwable attempt(Runnable action) {
+		int depth = GL11.glGetInteger(GL11.GL_MODELVIEW_STACK_DEPTH);
+		try {
+			action.run();
+			return null;
+		} catch (RuntimeException | LinkageError e) {
+			tidyUp(depth);
+			return e;
+		}
+	}
+
 	/** The model has stopped in the middle of something. */
 	private static void tidyUp(int depth) {
 		if (GL11.glGetInteger(GL11.GL_LIST_INDEX) != 0) {

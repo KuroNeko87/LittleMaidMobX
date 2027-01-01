@@ -3,6 +3,7 @@ package net.blacklab.lmr.client;
 import org.lwjgl.input.Keyboard;
 
 import net.blacklab.lmr.client.gui.GuiMaidManager;
+import net.blacklab.lmr.client.renderer.CreatureLook;
 import net.blacklab.lmr.rules.Rules;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
@@ -27,6 +28,7 @@ public final class MaidKeys {
 	@SubscribeEvent
 	public static void onLeave(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
 		Rules.forget();
+		CreatureLook.forget();
 	}
 
 	@SubscribeEvent

@@ -20,6 +20,7 @@ Each of these can follow the preset (`preset`) or be set by itself (`on`, `off`)
 | `ProtectEachOther` | off | on | She fights first whoever attacks her, then whoever attacks you, then whoever attacks your other maids. Without this, whoever is next to you. Maids without a weapon job do not join in for others |
 | `CallMaids` | off | on | The Maid Manager can bring maids to you |
 | `OrdersForFarMaids` | off | on | "Wait" and "go on" also for maids who are far away or in another dimension. Who is not in the world obeys when she is back |
+| `CreatureLooks` | off | on | A maid may look like a creature of the game or of another mod. Only her look changes |
 | `TeleportToOwner` | on | on | A maid who cannot walk to you appears beside you |
 
 ## Everything else

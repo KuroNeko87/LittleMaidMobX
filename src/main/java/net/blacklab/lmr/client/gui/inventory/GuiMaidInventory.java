@@ -22,6 +22,7 @@ import net.blacklab.lmr.client.gui.GuiLookBrowser;
 import net.blacklab.lmr.client.gui.GuiMaidManager;
 import net.blacklab.lmr.client.gui.GuiTargets;
 import net.blacklab.lmr.client.gui.GuiVoiceBrowser;
+import net.blacklab.lmr.client.renderer.CreatureLook;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.experience.ExperienceUtil;
 import net.blacklab.lmr.inventory.ContainerInventoryLittleMaid;
@@ -413,6 +414,7 @@ public class GuiMaidInventory extends GuiContainer {
 			return;
 		}
 		int scale = MathHelper.clamp((int) (Math.min(45F / entitylittlemaid.height, 40F / entitylittlemaid.width)), 1, 30);
+		scale = Math.max(1, (int) (scale / CreatureLook.size(entitylittlemaid)));
 		int x = guiLeft + PICTURE_X + PICTURE_WIDTH / 2 - 1;
 		int y = guiTop + PICTURE_Y + PICTURE_HEIGHT - 3;
 		int factor = new ScaledResolution(mc).getScaleFactor();

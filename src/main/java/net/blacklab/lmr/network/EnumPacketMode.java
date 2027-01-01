@@ -41,6 +41,9 @@ public enum EnumPacketMode {
 	/** Her slots that are closed to storing. One bit each, as an int. */
 	SYNC_PROTECTED			(0x28,  true,  true,  true),
 
+	/** The creature she looks like. Its id, or nothing. */
+	SYNC_CREATURE			(0x29,  true,  true,  true),
+
 	/** The owner wants her to follow him (0), to be free (1) or to follow redstone (2). */
 	SERVER_CHAMGE_FREEDOM	(0x30,  true,  true, false),
 	/** The owner wants her calm (0) or aggressive (1). */
