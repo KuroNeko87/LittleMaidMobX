@@ -108,6 +108,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-087 | Weapons that need time before each blow do nothing in her hand | She hits at her own pace and swings her arm first | Run | INT-07 | P5 | **Fixed in P5** |
 | LMMX-088 | A book with the text `dominantArm:-1`, used on one's own maid, stops the server. Any player could do it | The number is not checked downwards | Read, then run | REG-051 | P6 | **Fixed in P6** |
 | LMMX-089 | With MineFantasy Reforged the log fills with "Skill Stats are null" | It prepares a player when he enters the world, which her stand-in never does | Run | INT-07 | P6 | **Fixed in P6** |
+| LMMX-090 | The last of the 32 uses of the Trigger Item Registerer causes an error, and the item stays | The empty hand of older versions of the game is used | Read | REG-052 | P7 | **Fixed in P7** |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced

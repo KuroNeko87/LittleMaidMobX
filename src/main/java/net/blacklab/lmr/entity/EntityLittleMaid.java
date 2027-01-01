@@ -3310,7 +3310,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 								int count = tagCompound.getInteger(ItemTriggerRegisterKey.RK_COUNT);
 								if(++count >= ItemTriggerRegisterKey.RK_MAX_COUNT) {
-									par1EntityPlayer.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, null);
+									par1EntityPlayer.setHeldItem(par2Hand, ItemStack.EMPTY);
 								}
 								tagCompound.setInteger(ItemTriggerRegisterKey.RK_COUNT, count);
 

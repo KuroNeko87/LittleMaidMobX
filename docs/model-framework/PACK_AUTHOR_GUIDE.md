@@ -1,6 +1,6 @@
 # For pack authors
 
-Draft. It becomes part of the wiki at P7. It describes what 8.0.1.66 reads and what the new version will add.
+What the mod reads, and how to make it. For players: [Packs](../guide/PACKS.md).
 
 ## Texture packs
 

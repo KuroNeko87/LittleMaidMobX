@@ -408,6 +408,19 @@ final class Tests {
 			that(maid.isMaidWait(), "she does not wait");
 			return null;
 		});
+		test("REG-052", "The trigger key is used up after 32 times", 5, pen -> {
+			EntityLittleMaid maid = pen.maid(0, 0, "Escorter", "{}");
+			EntityPlayerMP owner = pen.owner(1, 0);
+			ItemStack key = new ItemStack(LittleMaidReengaged.registerKey);
+			key.setTagCompound(Pen.tag("{\"lmreengaged:RK_MODE\":\"Sword\"}"));
+			for (int i = 1; i <= 32; i++) {
+				that(!key.isEmpty(), "gone after " + (i - 1));
+				key = Pen.use(owner, maid, key);
+				Pen.use(owner, maid, Pen.item("stick", 1));
+			}
+			that(key.isEmpty(), "still there: " + key);
+			return null;
+		});
 		test("REG-051", "Nonsense in a book does not stop the server", 10, pen -> {
 			EntityLittleMaid maid = pen.maid(0, 0, "Escorter", "{}", "stick", 1);
 			ItemStack book = Pen.item("writable_book", 1);

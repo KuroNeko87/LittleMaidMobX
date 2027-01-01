@@ -27,7 +27,8 @@
 | P4 | Done. `gradlew gameTest` runs 108 tests on a real server |
 | P5 | Done. 75 mods of Primitive Start together, server and client. Six faults found and repaired |
 | P6 | Done. All targets met, two hours with 74 mods without an error |
-| **P7, GUI-7** | **Next: guide and screenshots** |
+| P7, GUI-7 | Done. Guide with screenshots |
+| **P7S** | **Next: draft of the CurseForge page** |
 
 ## Blocked or left for later
 

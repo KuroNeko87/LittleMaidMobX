@@ -23,7 +23,7 @@ Order: maids and items first, then servers and multiplayer, then packs, then com
 | P4, done | Automatic tests complete | `gradlew gameTest`: 90 tests in the game and 18 after a restart. What needs a screen or two players stays in TEST_MATRIX |
 | P5, done | Primitive Start | 11 of 15 scenarios in INTEROPERABILITY_MATRIX pass with the 75 mods that matter. Open: stages, claims, seasons, other cookers |
 | P6, done | Audit and speed | All targets below met |
-| P7, GUI-7 | Guide, wiki, screenshots | A pack author can use it without reading code |
+| P7, GUI-7, done | Guide, screenshots | `guide/`, and PACK_AUTHOR_GUIDE for pack authors |
 | P7S | CurseForge page | Draft approved |
 | P8 | Release candidate | Checklist, lowest Cleanroom version decided |
 | P9 | Release | Maintainer's approval |

@@ -4,6 +4,13 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## P7: Guide
+
+| Change | Why | Tested |
+|---|---|---|
+| A [guide](guide/README.md) for players with pictures. In the repository and not in the wiki of GitHub, so that it changes together with the mod and is checked like everything else | Until now, one had to know the mod from the old days | Every statement compared with the code; pictures from the game with the built-in looks |
+| The Trigger Item Registerer is used up properly | Found while writing the guide (LMMX-090) | Game |
+
 ## P6: Audit and speed
 
 | Change | Why | Tested |
