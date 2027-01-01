@@ -20,7 +20,7 @@ Order: maids and items first, then servers and multiplayer, then packs, then com
 | P3A, done | Old worlds upgrade | 8.0.1.66 and Firis: 23 of 23 maids, every field |
 | MF-4, MF-5, done | Difficult packs, speed | Result recorded for every pack |
 | GUI-5, done | Addon API | One example addon builds against it |
-| P4 | Automatic tests complete | All of the above run with one command |
+| P4, done | Automatic tests complete | `gradlew gameTest`: 90 tests in the game and 18 after a restart. What needs a screen or two players stays in TEST_MATRIX |
 | P5 | Primitive Start | Scenarios in INTEROPERABILITY_MATRIX pass on a copy of the pack |
 | P6 | Audit and speed | Targets below |
 | P7, GUI-7 | Guide, wiki, screenshots | A pack author can use it without reading code |
@@ -29,7 +29,7 @@ Order: maids and items first, then servers and multiplayer, then packs, then com
 | P9 | Release | Maintainer's approval |
 | P10 | The same version for regular Forge 1.12.2 with Java 8 | Same features and same saves. Every test of P4 passes on Forge 14.23.5.2860, client and server. A world can be moved between both versions without a loss |
 
-GUI-0 is done: `gui/GUI_FEATURE_PARITY.md`. GUI-6 is part of P4 and P8.
+GUI-0 is done: `gui/GUI_FEATURE_PARITY.md`. GUI-6 is part of P8.
 
 ## Why the registry comes early
 

@@ -21,7 +21,15 @@ public class ExperienceUtil {
 		if (exp > getRequiredExpToLevel(EXP_FUNCTION_MAX)) {
 			return EXP_FUNCTION_MAX;
 		}
-		return MathHelper.floor(Math.log(K*exp/A + EXP_K)/K);
+		int level = Math.max(1, MathHelper.floor(Math.log(K*exp/A + EXP_K)/K));
+		// The logarithm is not exact. One level too low right after a new level, and she would get its reward again.
+		while (level < EXP_FUNCTION_MAX && exp >= getRequiredExpToLevel(level + 1)) {
+			level++;
+		}
+		while (level > 1 && exp < getRequiredExpToLevel(level)) {
+			level--;
+		}
+		return level;
 	}
 
 	public static int getBoosterLimit(int level) {

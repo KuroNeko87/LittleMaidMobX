@@ -1,6 +1,6 @@
 # Tests
 
-A test counts only after it has failed once on the old behaviour. The column "Original" says what the original did. "Unit" tests run with `gradlew build`; `gradlew test -Pchecked=<folder>` runs them on an unpacked older JAR. "Game" tests were run in the maintainer's test workspace and are not in the repository yet, see P4.
+A test counts only after it has failed once on the old behaviour. The column "Original" says what the original did. "Unit" tests run with `gradlew build`; `gradlew test -Pchecked=<folder>` runs them on an unpacked older JAR. "Game" tests run in the game. `gradlew gameTest -Peula=true` runs most of them on a dedicated server: jobs, walking, hiring, targets, levels, saving, the restart and the maids of old versions, in Classic and Enhanced (`-Ponly=<text>` for some of them; results in `build/reports/gametest`). The option says that you accept the [EULA](https://aka.ms/MinecraftEULA) of Minecraft. Screens, packs and games with two players were tested in the maintainer's workspace, not with this command.
 
 ## Maids and items
 
@@ -31,6 +31,8 @@ A test counts only after it has failed once on the old behaviour. The column "Or
 | REG-043 | Cook with a full inventory empties a furnace | LMMX-042 | 16 of 80 steaks destroyed. **Now passes**, game |
 | REG-044 | Use the stand-in like a player | LMMX-043 | Five errors. **Now passes**, game |
 | REG-045 | Delete the region file with 23 maids, then recover all | Registry | No registry. **Now passes**, game: every item and setting as before |
+| REG-047 | Something put into her empty hand by a command or another mod | LMMX-079 | Gone. **Now passes**, game |
+| REG-048 | Death with doMobLoot off | LMMX-078 | Everything gone. **Now passes**, game |
 | REG-046 | Damaged entry in the registry file | Registry | No registry. **Now passes**, unit |
 
 After each: number of maids by ID, every slot with full item data, job, owner, contract, model, level.
@@ -97,6 +99,8 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | AI-013 | 60 idle farmers, cooks and brewers | LMMX-070. **Now passes**, game: 5 ms per tick |
 | AI-011 | What is in a protected slot is never put into a chest, and nothing new is put into an empty one | **Now passes**, unit and game. She may still use it |
 | AI-014 | Every target setting against real creatures: first, back, never, not hand to hand, no bow, stay away; calm and aggressive | LMMX-071. **Now passes**, game: 11 pens |
+| LEVEL-001, 002 | Every reward up to level 300, one by one and all at once: 15 name tags, 6 emeralds, 3 diamonds, 2 nether stars, 20 more hearts | LMMX-080, 081. **Now passes**, game |
+| LEVEL-003, 004 | On strike no experience, no level is lost, health after loading | **Passes**, game |
 | P3B-T1 | Totem, shield, hotbar, sorting, breeder and guard, each in Classic and in Enhanced | **Passes**, game |
 | P3B-T2 | All old jobs with the new ones present | **Passes**, game: same results as before |
 | P3A-T1 | Maids in items and animals of Firis's Patch come out with their data | LMMX-074. Old: lost with the items. **Now passes**, game |

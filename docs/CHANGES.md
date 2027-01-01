@@ -4,6 +4,19 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## P4: Tests in the running game
+
+| Change | Why | Tested |
+|---|---|---|
+| **`gradlew gameTest` starts a server, runs 90 tests in it, starts it again and compares what was saved.** About half a minute. Needs `-Peula=true`. In `src/gametest`, not part of the mod | The tests existed only in the maintainer's workspace. Nobody else could run them, and a later change could break an old repair unnoticed | Itself: 30 tests failed at first, five of them because of real faults, below |
+| The same with 46 maids saved by 8.0.1.66 and by Firis's Patch | Old worlds are the reason for this version | Every field |
+| **A maid whose time for revival is over leaves her things**, and the registry knows that she died | She vanished with everything she had (LMMX-077) | Game |
+| **Her things are left also with the game rule doMobLoot off.** Sugar and dye, her real loot, are not | They are her owner's, like those in the chest of a horse (LMMX-078) | Game |
+| What a command or another mod puts into her empty hand stays there, or goes into her inventory | It vanished (LMMX-079) | Game |
+| The reward of a level is given once | Rounding gave some twice (LMMX-080) | Game, every level up to 300 |
+| The event for a new level names that level. Her contract counts from the moment she is hired, not from her next tick | Addons got wrong answers (LMMX-081) | Game |
+| Two old helper methods for her tasks return a list instead of an error | Nothing in the mod uses them, addons may | Read |
+
 ## GUI-5: Addon API
 
 | Change | Why | Tested |

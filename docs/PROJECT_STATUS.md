@@ -24,7 +24,8 @@
 | P3A | Done. Worlds of 8.0.1.66 and of Firis's Patch: 23 of 23 maids each, every field |
 | MF-4, MF-5 | Done. Packs of 1.5.1 and 1.6.4 work, 231 of 231 looks. Speed measured, no changes needed |
 | GUI-5 | Done. Addon API with an example |
-| **P4** | **Next: all tests with one command** |
+| P4 | Done. `gradlew gameTest` runs 108 tests on a real server |
+| **P5** | **Next: Primitive Start** |
 
 ## Blocked or left for later
 
@@ -32,7 +33,6 @@
 |---|---|---|
 | Sound heard by a person | Test computer has no sound card | First manual session |
 | Speed with a real graphics card | Same | First manual session |
-| Rewards for levels | Saved and loaded, not tested one by one | P4 |
 | Old forum civa.jp | Not reachable, only search summaries read | Open |
 | LMLibrary licence | No request sent yet | Maintainer |
 | 564 Firis changes | Sorted automatically, **not reviewed**. Each is read when its subsystem is worked on | P2A |

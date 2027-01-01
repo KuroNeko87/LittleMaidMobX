@@ -95,6 +95,11 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-074 | Items of Firis's Patch are deleted with the maids in them | Unknown items | Run: 8 items, 2 maids | P3A-T1 | P3A | **Fixed in P3A** |
 | LMMX-075 | Dropped maids and contract villagers of Firis's Patch are deleted | Unknown entity and profession | Run: both gone | P3A-T2 | P3A | **Fixed in P3A** |
 | LMMX-076 | Maids change their job because the world was loaded | Everything in her hand counts as new after loading | Run: 20 of 23 | P3A-T3 | P3A | **Fixed in P3A** |
+| LMMX-077 | A maid from level 20 who is not revived in time vanishes with all her things. No drop, no entry in the registry | She is "hurt" once more to end it, but the game refuses to hurt who has no health | Run: 9 diamonds gone | REG-035 | P4 | **Fixed in P4** |
+| LMMX-078 | With the game rule doMobLoot off, a dead maid leaves nothing | Her things are dropped as loot | Run | REG-048 | P4 | **Fixed in P4** |
+| LMMX-079 | An item that a command or another mod puts into her hand vanishes while she holds nothing | Ignored without a slot in use | Run: 5 diamonds gone | REG-047 | P4 | **Fixed in P4** |
+| LMMX-080 | The reward of a level is now and then given twice | Rounding: right after a new level she counts as one lower | Run: 16 name tags for 15 | LEVEL-001 | P4 | **Fixed in P4** |
+| LMMX-081 | Several levels at once: every event for addons names the last level. Right after being hired she counts as on strike for a moment | The level after all of them is sent; the contract is only looked at in her next tick | Run | LEVEL-002, REG-042 | P4 | **Fixed in P4** |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced

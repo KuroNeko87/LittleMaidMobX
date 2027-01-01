@@ -95,6 +95,73 @@ test {
     systemProperty 'lmmx.resources', checked ?: sourceSets.main.output.resourcesDir.path
 }
 
+// ---------------------------------------------------------------- tests in the running game
+
+// "gradlew gameTest" starts a dedicated server with src/gametest, which runs its tests and stops. It starts a second time
+// to see what came back. -Ponly=<text> runs only tests with this in their ID or name. Needs the Minecraft EULA: -Peula=true.
+sourceSets {
+    gametest {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += main.output + main.runtimeClasspath
+    }
+}
+
+def gametestDir = layout.projectDirectory.dir('run/gametest')
+def gametestReports = layout.buildDirectory.dir('reports/gametest')
+
+cleanroom.runs {
+    ['gameTestFirst', 'gameTestAgain'].each { name ->
+        register(name) {
+            inherit = 'server'
+            configure(JavaExec) {
+                def again = name.endsWith('Again')
+                def report = gametestReports.get().file(again ? 'after-restart.xml' : 'game.xml').asFile
+                def dir = gametestDir.asFile
+                def accepted = providers.gradleProperty('eula').getOrElse('false')
+                description = again ? 'Second start of the game tests.' : 'First start of the game tests.'
+                classpath sourceSets.gametest.output
+                timeout = java.time.Duration.ofMinutes(15)
+                workingDir = dir
+                systemProperty 'lmmx.gametest.report', report.path
+                systemProperty 'lmmx.gametest.again', again
+                systemProperty 'lmmx.gametest.only', providers.gradleProperty('only').getOrElse('')
+                systemProperty 'fml.queryResult', 'confirm'
+                doFirst {
+                    if (!again) {
+                        dir.deleteDir()
+                        dir.mkdirs()
+                        new File(dir, 'eula.txt').text = "eula=${accepted}\n"
+                        new File(dir, 'server.properties').text = ['online-mode=false', 'level-type=FLAT', 'generate-structures=false', 'spawn-monsters=true',
+                            'server-ip=127.0.0.1', 'server-port=25599', 'level-seed=1', 'max-tick-time=-1', 'view-distance=4', ''].join('\n')
+                    }
+                    report.delete()
+                }
+                doLast {
+                    if (!report.exists()) {
+                        throw new GradleException("The game tests did not finish. See ${dir}/logs/latest.log"
+                            + (accepted == 'true' ? '' : '. Minecraft needs your consent to its EULA (https://aka.ms/MinecraftEULA): -Peula=true'))
+                    }
+                    def suite = new groovy.xml.XmlSlurper().parse(report)
+                    suite.testcase.findAll { it.failure.size() > 0 }.each { println "FAILED ${it.@classname} ${it.@name}: ${it.failure.@message}" }
+                    println "${suite.@tests} tests, ${suite.@failures} failed (${report.name})"
+                    if (suite.'@failures'.toInteger() > 0) {
+                        throw new GradleException('Some game tests failed')
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.register('gameTest') {
+    group = 'verification'
+    description = 'Runs the tests in a running game: gradlew gameTest -Peula=true'
+}
+afterEvaluate {
+    tasks.named('runGameTestAgain') { dependsOn 'runGameTestFirst' }
+    tasks.named('gameTest') { dependsOn 'runGameTestAgain' }
+}
+
 // ---------------------------------------------------------------- baseline
 
 // The repository must keep the exact source of the 2019 release in its history.

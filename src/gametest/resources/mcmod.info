@@ -1,0 +1,8 @@
+[
+	{
+		"modid": "lmmxgametest",
+		"name": "LittleMaidMobX game tests",
+		"description": "Only for tests. Runs them, writes a report and stops the server.",
+		"version": "1"
+	}
+]

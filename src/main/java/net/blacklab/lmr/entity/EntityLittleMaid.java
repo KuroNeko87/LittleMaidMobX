@@ -81,6 +81,7 @@ import net.blacklab.lmr.util.SwingStatus;
 import net.blacklab.lmr.util.TriggerSelect;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.blacklab.lmr.util.helper.ItemHelper;
+import net.blacklab.lmr.util.helper.MaidHelper;
 import net.blacklab.lmr.util.helper.NetworkHelper;
 import net.blacklab.lmr.util.helper.OwnableEntityHelper;
 import net.blacklab.lmr.util.manager.EntityModeManager;
@@ -956,11 +957,13 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	}
 	public static ArrayList<EntityAITaskEntry> getEntityAITasks_taskEntries(EntityAITasks task)
 	{
-		return (ArrayList<EntityAITaskEntry>) task.taskEntries;
+		return new ArrayList<>(task.taskEntries);
 	}
 	public static ArrayList<EntityAITaskEntry> getEntityAITasks_executingTaskEntries(EntityAITasks task)
 	{
-		return (ArrayList<EntityAITaskEntry>) task.taskEntries;
+		ArrayList<EntityAITaskEntry> running = new ArrayList<>(task.taskEntries);
+		running.removeIf(entry -> !entry.using);
+		return running;
 	}
 
 	/**
@@ -2721,6 +2724,8 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 		super.onDeath(par1DamageSource);
 		if (dead) {
+			// With the game rule doMobLoot off, the game leaves this out. Her things are her owner's, as in the chest of a horse.
+			maidInventory.dropAllItems();
 			MaidRegistry.of(world).died(this);
 		}
 
@@ -3003,9 +3008,23 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		}
 	}
 
+	/** For commands and other mods, while she holds nothing. What she gets must not vanish. */
+	private void takeIntoEmptyHand(ItemStack stack) {
+		if (maidInventory.getStackInSlot(InventoryLittleMaid.handInventoryOffset).isEmpty()) {
+			maidInventory.setInventorySlotContents(InventoryLittleMaid.handInventoryOffset, stack);
+			setEquipItem(InventoryLittleMaid.handInventoryOffset);
+		} else {
+			MaidHelper.giveItem(stack, this);
+		}
+	}
+
 	@Override
 	public void setItemStackToSlot(EntityEquipmentSlot slotIn, ItemStack stack) {
 		if (slotIn == EntityEquipmentSlot.MAINHAND) {
+			if (maidInventory.currentItem < 0 && !stack.isEmpty()) {
+				takeIntoEmptyHand(stack);
+				return;
+			}
 			maidInventory.setInventoryCurrentSlotContents(stack);
 		} else if (slotIn == EntityEquipmentSlot.OFFHAND) {
 			maidInventory.setInventorySlotContents(InventoryLittleMaid.handInventoryOffset + 1, stack);
@@ -3185,7 +3204,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 					} else if (par3ItemStack.getItem() == Items.CAKE) {
 						// 再契約
 						CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
-						maidContractLimit = (24000 * 7);
+						startWeek();
 						setFreedom(false);
 						setTracer(false);
 						setMaidWait(false);
@@ -3195,7 +3214,6 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 							OwnableEntityHelper.setOwner(this, CommonHelper.getPlayerUUID(par1EntityPlayer));
 							playLittleMaidSound(EnumSound.getCake, true);
 							world.setEntityState(this, (byte)7);
-							maidContractLimit = (24000 * 7);
 							maidAnniversary = world.getTotalWorldTime();
 						}else{
 							// ごめんねメイドちゃん
@@ -3460,7 +3478,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 //							playTameEffect(true);
 		world.setEntityState(this, (byte)7);
 		// 契約記念日と、初期契約期間
-		maidContractLimit = (24000 * 7);
+		startWeek();
 		maidAnniversary = world.getTotalWorldTime();
 		MinecraftForge.EVENT_BUS.post(new EventLMRE.HiredEvent(this, player));
 	}
@@ -3522,6 +3540,12 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public void setContract(boolean flag) {
 		super.setTamed(flag);
 		textureData.setContract(flag);
+	}
+
+	/** Seven days, from now on and not only from her next tick: whoever hears of it may ask whether she is hired. */
+	private void startWeek() {
+		maidContractLimit = 24000 * 7;
+		setMaidFlags(true, dataWatch_Flags_remainsContract);
 	}
 
 	/**
@@ -4058,7 +4082,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				flag = true;
 			}
 			getExperienceHandler().onLevelUp(currentLevel+1);
-			MinecraftForge.EVENT_BUS.post(new EventLMRE.MaidLevelUpEvent(this, getMaidLevel()));
+			MinecraftForge.EVENT_BUS.post(new EventLMRE.MaidLevelUpEvent(this, currentLevel + 1));
 		}
 	}
 

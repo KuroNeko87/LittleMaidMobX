@@ -33,6 +33,8 @@ gradlew build
 
 The JAR is written to `build/libs`. Use the one without `-mcp` in its name. No other mod is needed.
 
+`gradlew gameTest -Peula=true` also runs the tests in a real server. With it you accept the [EULA](https://aka.ms/MinecraftEULA) of Minecraft.
+
 ## Licence
 
 Non-commercial, see [LICENSE.md](LICENSE.md). Model, texture and voice packs belong to their authors.

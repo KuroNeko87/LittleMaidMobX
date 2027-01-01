@@ -121,9 +121,13 @@ public class ExperienceHandler {
 			if (--deathCount <= 0 && !theMaid.isDead) {
 				isWaitRevive = false;
 				LittleMaidReengaged.Debug("TIMEOVER.");
-				theMaid.attackEntityFrom(
-						new DamageSource("lmmnx_timeover").setDamageBypassesArmor().setDamageAllowedInCreativeMode().setDamageIsAbsolute(),
-						Float.MAX_VALUE);
+				DamageSource timeOver = new DamageSource("lmmnx_timeover").setDamageBypassesArmor().setDamageAllowedInCreativeMode().setDamageIsAbsolute();
+				if (theMaid.getHealth() > 0) {
+					theMaid.attackEntityFrom(timeOver, Float.MAX_VALUE);
+				} else {
+					// Nobody can be hurt without health: she would vanish, and everything she carries with her.
+					theMaid.onDeath(timeOver);
+				}
 				theMaid.playSound("mob.ghast.death");
 				theMaid.playSound("dig.glass");
 				if (theMaid.getMaidMasterEntity() != null) {
