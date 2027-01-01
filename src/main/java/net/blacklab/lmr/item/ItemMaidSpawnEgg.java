@@ -27,7 +27,7 @@ public class ItemMaidSpawnEgg extends Item
 	public ItemMaidSpawnEgg()
 	{
 		setHasSubtypes(true);
-		setCreativeTab(CreativeTabs.MISC);
+		setCreativeTab(LittleMaidReengaged.TAB);
 		setTranslationKey(LittleMaidReengaged.DOMAIN + ":spawn_littlemaid_egg");
 		setRegistryName(getTranslationKey());
 	}

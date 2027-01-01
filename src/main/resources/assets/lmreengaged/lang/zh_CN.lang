@@ -1,6 +1,7 @@
 entity.lmreengaged.LittleMaid.name=女仆酱
 entity.LittleMaid.name=女仆酱
 
+itemGroup.lmreengaged=LittleMaidMobX
 item.lmreengaged:spawn_littlemaid_egg.name=生成 女仆酱
 item.lmreengaged:registerkey.name=§e物品模式添加器
 item.lmreengaged:maidporter.name=女仆储存蛋

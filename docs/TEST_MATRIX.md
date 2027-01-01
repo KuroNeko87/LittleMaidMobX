@@ -37,6 +37,7 @@ A test counts only after it has failed once on the old behaviour. The column "Or
 | REG-050 | Armour that answers a blow by hurting everyone near | LMMX-083 | Dead. **Now passes**, game |
 | REG-051 | Nonsense in a book | LMMX-088 | Server stops. **Now passes**, game |
 | REG-052 | The trigger item is used up after 32 times | LMMX-090 | Error. **Now passes**, game |
+| REG-053 | The tab of creative mode shows the three items of the mod | | New. **Passes**, client |
 | REG-046 | Damaged entry in the registry file | Registry | No registry. **Now passes**, unit |
 
 After each: number of maids by ID, every slot with full item data, job, owner, contract, model, level.

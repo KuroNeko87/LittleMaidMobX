@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.util.TriggerSelect;
 import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
@@ -29,7 +28,7 @@ public class ItemTriggerRegisterKey extends Item {
 	public ItemTriggerRegisterKey() {
 		setTranslationKey(LittleMaidReengaged.DOMAIN + ":registerkey");
 		setRegistryName(getTranslationKey());
-		setCreativeTab(CreativeTabs.MISC);
+		setCreativeTab(LittleMaidReengaged.TAB);
 	}
 
 	@Override
