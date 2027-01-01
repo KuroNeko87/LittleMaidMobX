@@ -28,7 +28,8 @@
 | P5 | Done. 75 mods of Primitive Start together, server and client. Six faults found and repaired |
 | P6 | Done. All targets met, two hours with 74 mods without an error |
 | P7, GUI-7 | Done. Guide with screenshots |
-| **P7S** | **Next: draft of the CurseForge page** |
+| P7S | Draft of the CurseForge page is with the maintainer |
+| **P8** | **Next: release candidate.** Needs a manual session |
 
 ## Blocked or left for later
 
