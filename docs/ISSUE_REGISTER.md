@@ -90,7 +90,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-068 | A shearer stands at a fence for ever | No limit for a sheep she cannot reach | Run | AI-010 | P2A-4 | **Fixed in P2A-4** |
 | LMMX-069 | Wolves and zombie pigmen do not help their friends against her | They attack her stand-in player | Run, `9d546e0` | AI-012 | P2A-4 | **Fixed in P2A-4** |
 | LMMX-070 | Idle farmers slow down the server | Looks for water 162 times per block | Run: 60 idle maids, 27 ms per tick | AI-013 | P2A-4 | **Fixed in P2A-4**: 5 ms |
-| LMMX-071 | The friend/foe setting of wild wolves and cats does nothing | An animal without owner counts as another player's pet | Read and run | AI-014 | GUI-3 | **Fixed in GUI-3** |
+| LMMX-071 | The friend/foe setting of wild wolves and ocelots does nothing | An animal without owner counts as another player's pet | Read and run | AI-014 | GUI-3 | **Fixed in GUI-3** |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced
