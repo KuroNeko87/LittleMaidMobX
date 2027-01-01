@@ -95,6 +95,40 @@ net/sistr/littlemaidmodelloader/entity/EntityLittleMaid net/blacklab/lmr/entity/
 net/sistr/littlemaidmodelloader/maidmodel/ModelBoxBase$TexturedQuad flipFace func_78235_a
 net/sistr/littlemaidmodelloader/entity/EntityLittleMaid aN field_70761_aq
 
+# The same from the first versions of its loader.
+net/sistr/lmml/maidmodel/EquippedStabilizer net/blacklab/lmr/entity/maidmodel/EquippedStabilizer
+net/sistr/lmml/maidmodel/IModelBaseMMM net/blacklab/lmr/entity/maidmodel/IModelBaseMMM
+net/sistr/lmml/maidmodel/IModelCaps net/blacklab/lmr/entity/maidmodel/IModelCaps
+net/sistr/lmml/maidmodel/ModelBase net/blacklab/lmr/entity/maidmodel/ModelBase
+net/sistr/lmml/maidmodel/ModelBaseDuo net/blacklab/lmr/entity/maidmodel/ModelBaseDuo
+net/sistr/lmml/maidmodel/ModelBaseNihil net/blacklab/lmr/entity/maidmodel/ModelBaseNihil
+net/sistr/lmml/maidmodel/ModelBaseSolo net/blacklab/lmr/entity/maidmodel/ModelBaseSolo
+net/sistr/lmml/maidmodel/ModelBox net/blacklab/lmr/entity/maidmodel/ModelBox
+net/sistr/lmml/maidmodel/ModelBoxBase net/blacklab/lmr/entity/maidmodel/ModelBoxBase
+net/sistr/lmml/maidmodel/ModelCapsHelper net/blacklab/lmr/entity/maidmodel/ModelCapsHelper
+net/sistr/lmml/maidmodel/ModelLittleMaid_AC net/blacklab/lmr/entity/maidmodel/ModelLittleMaid_AC
+net/sistr/lmml/maidmodel/ModelLittleMaid_Archetype net/blacklab/lmr/entity/maidmodel/ModelLittleMaid_Archetype
+net/sistr/lmml/maidmodel/ModelLittleMaid_Orign net/blacklab/lmr/entity/maidmodel/ModelLittleMaid_Orign
+net/sistr/lmml/maidmodel/ModelLittleMaid_RX0 net/blacklab/lmr/entity/maidmodel/ModelLittleMaid_RX0
+net/sistr/lmml/maidmodel/ModelLittleMaid_Aug net/blacklab/lmr/entity/maidmodel/ModelLittleMaid_Aug
+net/sistr/lmml/maidmodel/ModelLittleMaid_SR2 net/blacklab/lmr/entity/maidmodel/ModelLittleMaid_SR2
+net/sistr/lmml/maidmodel/ModelLittleMaidBase net/blacklab/lmr/entity/maidmodel/ModelLittleMaidBase
+net/sistr/lmml/maidmodel/ModelMultiBase net/blacklab/lmr/entity/maidmodel/ModelMultiBase
+net/sistr/lmml/maidmodel/ModelMultiMMMBase net/blacklab/lmr/entity/maidmodel/ModelMultiMMMBase
+net/sistr/lmml/maidmodel/ModelMulti_Stef net/blacklab/lmr/entity/maidmodel/ModelMulti_Stef
+net/sistr/lmml/maidmodel/ModelMulti_Steve net/blacklab/lmr/entity/maidmodel/ModelMulti_Steve
+net/sistr/lmml/maidmodel/ModelPlate net/blacklab/lmr/entity/maidmodel/ModelPlate
+net/sistr/lmml/maidmodel/ModelRenderer net/blacklab/lmr/entity/maidmodel/ModelRenderer
+net/sistr/lmml/maidmodel/ModelStabilizerBase net/blacklab/lmr/entity/maidmodel/ModelStabilizerBase
+net/sistr/lmml/maidmodel/ModelStabilizer_WitchHat net/blacklab/lmr/entity/maidmodel/MMM_ModelStabilizer_WitchHat
+net/sistr/lmml/maidmodel/ModelBoxBase$PositionTextureVertex net/minecraft/client/model/PositionTextureVertex
+net/sistr/lmml/maidmodel/ModelBoxBase$TexturedQuad net/minecraft/client/model/TexturedQuad
+net/sistr/lmml/maidmodel/compat/GLCompat net/blacklab/lmr/client/renderer/PackDrawing
+net/sistr/lmml/maidmodel/EntityCaps net/blacklab/lmr/util/EntityCapsLiving
+net/sistr/lmml/entity/EntityLittleMaid net/blacklab/lmr/entity/EntityLittleMaid
+net/sistr/lmml/maidmodel/ModelBoxBase$TexturedQuad flipFace func_78235_a
+net/sistr/lmml/entity/EntityLittleMaid aN field_70761_aq
+
 # Minecraft 1.6.4 under its short names. "a b -> c": instead of b in a, call the function c of pack/old/OldGame.
 ls a(F)F -> sin
 ls b(F)F -> cos
