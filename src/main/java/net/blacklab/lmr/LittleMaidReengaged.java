@@ -380,7 +380,9 @@ public class LittleMaidReengaged {
 		// モードリストを構築
 		EntityModeManager.loadEntityMode();
 		EntityModeManager.showLoadedModes();
-		PackLibrary.report();
+		if (proxy.looksAreComplete()) {
+			PackLibrary.report();
+		}
 
 		// IFFのロード
 		IFF.loadIFFs();

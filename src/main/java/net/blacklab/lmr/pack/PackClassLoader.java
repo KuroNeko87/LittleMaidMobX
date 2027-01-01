@@ -74,6 +74,10 @@ final class PackClassLoader extends ClassLoader {
 		// and nobody has allowed them, so what lies in a pack never counts as a part of the game.
 		URL place = getParent().getResource(entry);
 		boolean inPack = place != null && PackLibrary.isInPack(place);
+		if (name.startsWith("modchu.") && pack.hasClass(entry)) {
+			// Converted packs bring the parts of ModchuLib they need. They do not fit the real one, if that is installed, too.
+			return define(name, entry);
+		}
 		if (pack.hasClass(entry) && (place == null || inPack) && !name.startsWith("net.minecraft.")) {
 			return define(name, entry);
 		}

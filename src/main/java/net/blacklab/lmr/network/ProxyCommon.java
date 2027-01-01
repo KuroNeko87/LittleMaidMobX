@@ -1,5 +1,6 @@
 package net.blacklab.lmr.network;
 
+import net.blacklab.lmr.entity.maidmodel.ModelMultiBase;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.world.World;
@@ -15,6 +16,14 @@ public class ProxyCommon
 	/** Pictures and sounds from packs. Client only. */
 	public void registerResources() {}
 	public void registerClientEvents() {}
+	/** False if looks are read again later, and reported then. */
+	public boolean looksAreComplete() {
+		return true;
+	}
+	/** The model of another mod for a look without one. Null if there is none. Client only. */
+	public ModelMultiBase[] otherModel(String name) {
+		return null;
+	}
 	public void runCountThread() {}
 	public void onClientCustomPayLoad(LMRMessage lmrMessage) {};
 	

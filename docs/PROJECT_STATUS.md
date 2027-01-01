@@ -42,8 +42,7 @@
 
 **For testing. Make a backup of the world first.**
 
-- Models for ModchuLib do not work.
-- Packs for ModchuLib do not load their models (BL-09).
+- Models for ModchuLib need ModchuLib v21d. Other versions were not tried.
 - A maid is known to the registry after her area has been loaded once with this version.
 - A recovered maid is as she was at her last copy, up to one minute before she was last seen.
 - `/lmmx` answers in English only.

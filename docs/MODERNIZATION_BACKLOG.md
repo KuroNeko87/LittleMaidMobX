@@ -12,7 +12,7 @@ Nothing here is promised. Each needs a decision first, unless it says approved.
 | BL-06 | Any block on her head | Fun | Small | |
 | BL-07 | Groups in the Maid Manager | Many maids | Medium | Later |
 | BL-08 | Cushions to sit on (the old Zabuton addon) | Asked for by players | Medium | Licence check |
-| BL-09 | ModchuLib packs | Two more packs | Large | Licence check |
+| BL-09 | ModchuLib packs | Two more packs | Large | Licence check **Done**, optional |
 | BL-10 | Resource packs that change maid textures | Asked for by pack makers | Small | MF-1 |
 | BL-11 | Newer drawing method for models | Speed with many maids | Large | Measurements |
 | BL-12 | Quartermaster: refills the player's hotbar from her inventory | Less clicking | Medium | Enhanced, protected slots. **Approved, D-ADD-01** **Done in P3B** |

@@ -166,7 +166,16 @@ public class ModelManager {
 	/** Finds a model without regard to capitals, first in the pack that has the picture. */
 	private ModelMultiBase[] getModel(PackFile pack, String pName) {
 		ModelMultiBase[] own = find(packModels.get(pack), pName);
-		return own != null ? own : find(modelMap, pName);
+		if (own == null) {
+			own = find(modelMap, pName);
+		}
+		if (own == null && CommonHelper.isClient) {
+			own = LittleMaidReengaged.proxy.otherModel(pName);
+			if (own != null) {
+				modelMap.put(pName, own);
+			}
+		}
+		return own;
 	}
 
 	private static ModelMultiBase[] find(Map<String, ModelMultiBase[]> models, String name) {

@@ -56,4 +56,4 @@ The packages planned before were not needed: eight small classes do the work.
 | MF-5 | On-demand creation, kept index, measurements |
 | Later | Pack manager screen, native format |
 
-MF-1 to MF-3 are done (P2A-3), companion packs too. MF-4 is done: packs of 1.5.1 and 1.6.4 work, ModchuLib stays unsupported. MF-5: measured, and neither on-demand creation nor a kept index is needed.
+MF-1 to MF-3 are done (P2A-3), companion packs too. MF-4 is done: packs of 1.5.1 and 1.6.4 work, models of ModchuLib work if it is installed. MF-5: measured, and neither on-demand creation nor a kept index is needed.

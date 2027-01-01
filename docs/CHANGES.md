@@ -4,6 +4,17 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## ModchuLib
+
+| Change | Why | Tested |
+|---|---|---|
+| **If ModchuLib is installed, maids can have its models.** All 98 looks of MultiModelSet work, with swords, armour, waiting and riding. Optional: without ModchuLib nothing changes | BL-09, packs supplied by KuroNeko87. ModchuLib has its own bridge for LittleMaidReengaged, but looks for a mod with that display name | Game: 319 looks from 48 packs and ModchuLib v21d together, none fails. Seen: 47 models, 7 of them with sword, armour, waiting and in minecarts |
+| How: a look whose model is in no pack gets it from ModchuLib, through that bridge. Nothing of ModchuLib is in this mod | Its terms do not allow copies of it, and none are needed | Same |
+| Looks are read a second time a few moments after the menu appears, only with ModchuLib | Until then it is still starting | Game |
+| Converted packs that bring parts of ModchuLib use their own parts | They do not fit the real one | Game: the converted MultiModelSet beside the real one |
+
+**Good to know:** ModchuLib writes very much into the log. `debugMessage=false` in `config/Modchu_ModchuLib.cfg` turns that off. Do not put old packs for other versions of ModchuLib into `mods`: the game then mixes both versions and stops. `LittleMaidPacks` is safe.
+
 ## MF-4 and MF-5: Difficult packs, and speed
 
 | Change | Why | Tested |
@@ -13,7 +24,7 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 | Old meanings are kept: no item is "null", the vector between two points goes the old way round, and a maid with the Elsa5 model named Dinnerbone stands on her head | Otherwise hats disappear and light comes from the wrong side | Game |
 | One line in the log says how long the packs took | To see it on other computers | Game |
 
-**Not supported: models for ModchuLib**, the "MultiModel" classes in MultiModel_DefaultModelSet. They need a second complete mod that none of these packs contains. The version of MultiModelSet converted for LittleMaidReBirth works.
+**Models for ModchuLib** need ModchuLib itself, see above. The version of MultiModelSet converted for LittleMaidReBirth works without it.
 
 **Not built: on-demand creation of models, and a kept index of packs.** Both were planned for speed, and the measurements say they are not needed: 38 packs are read in 0.05 to 0.09 seconds, and all their models made in 0.7 to 0.8. See [BENCHMARKS](model-framework/BENCHMARKS.md).
 

@@ -1,5 +1,7 @@
 package net.blacklab.lmr.network;
 
+import net.blacklab.lmr.client.compat.ModchuModels;
+import net.blacklab.lmr.entity.maidmodel.ModelMultiBase;
 import net.minecraft.item.Item;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -138,6 +140,7 @@ public class ProxyClient extends ProxyCommon
 
 	@Override
 	public void registerClientEvents() {
+		ModchuModels.start();
 		Minecraft mc = Minecraft.getMinecraft();
 		mc.getTextureManager().loadTexture(ClassicSkinTexture.LOCATION, new ClassicSkinTexture());
 		MinecraftForge.EVENT_BUS.register(PackQuestion.class);
@@ -242,6 +245,16 @@ public class ProxyClient extends ProxyCommon
 			LMRNetwork.onClientSync(pMode, lemaid, contents);
 			break;
 		}
+	}
+
+	@Override
+	public boolean looksAreComplete() {
+		return !ModchuModels.isExpected();
+	}
+
+	@Override
+	public ModelMultiBase[] otherModel(String name) {
+		return ModchuModels.find(name);
 	}
 
 	public int soundCount = 0;
