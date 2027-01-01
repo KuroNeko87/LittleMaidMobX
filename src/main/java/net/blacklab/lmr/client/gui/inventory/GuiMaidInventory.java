@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 import net.blacklab.lmr.LittleMaidReengaged;
@@ -17,12 +18,15 @@ import net.blacklab.lmr.client.gui.GuiButtonArmorToggle;
 import net.blacklab.lmr.client.gui.GuiButtonBoostChange;
 import net.blacklab.lmr.client.gui.GuiButtonIcon;
 import net.blacklab.lmr.client.gui.GuiButtonNextPage;
-import net.blacklab.lmr.client.gui.GuiIFF;
 import net.blacklab.lmr.client.gui.GuiLookBrowser;
+import net.blacklab.lmr.client.gui.GuiTargets;
 import net.blacklab.lmr.client.gui.GuiVoiceBrowser;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.experience.ExperienceUtil;
 import net.blacklab.lmr.inventory.ContainerInventoryLittleMaid;
+import net.blacklab.lmr.inventory.InventoryLittleMaid;
+import net.blacklab.lmr.network.EnumPacketMode;
+import net.blacklab.lmr.util.helper.NetworkHelper;
 import net.minecraft.block.material.Material;
 import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.client.gui.GuiButton;
@@ -38,6 +42,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.init.MobEffects;
 import net.minecraft.inventory.IInventory;
+import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionEffect;
@@ -77,6 +82,8 @@ public class GuiMaidInventory extends GuiContainer {
 	private static final int BUTTON_BOOST_MINUS = 320;
 	private static final int BUTTON_BOOST_PLUS = 321;
 	private static final int BUTTON_TARGETS = 400;
+	private static final int BUTTON_TEMPER = 401;
+	private static final int BUTTON_PROTECT = 402;
 
 	/** The black field with her picture. */
 	private static final int PICTURE_X = 26, PICTURE_Y = 8, PICTURE_WIDTH = 52, PICTURE_HEIGHT = 52;
@@ -92,6 +99,10 @@ public class GuiMaidInventory extends GuiContainer {
 	private final Random rand = new Random();
 	private int updateCounter;
 	private boolean pictureFailed;
+	/** The player chooses her protected slots. No item moves meanwhile. */
+	private boolean choosingSlots;
+	/** While he draws over several slots, all become the same. */
+	private boolean protecting;
 
 	private final GuiButtonNextPage[] pageButtons = new GuiButtonNextPage[4];
 	private final GuiButtonArmorToggle[] layerButtons = new GuiButtonArmorToggle[4];
@@ -122,9 +133,14 @@ public class GuiMaidInventory extends GuiContainer {
 				() -> Collections.singletonList(I18n.format("littleMaidMob.gui.button.voice", GuiVoiceBrowser.name(entitylittlemaid)))));
 		addButton(new GuiButtonIcon(BUTTON_MODEL, left, guiTop + 44, () -> new ItemStack(Items.LEATHER_CHESTPLATE),
 				() -> Collections.singletonList(I18n.format("littleMaidMob.gui.button.model")))).enabled = entitylittlemaid.canChangeModel();
-		addButton(new GuiButtonIcon(BUTTON_MOVEMENT, left, guiTop + 66, this::movementIcon, () -> Arrays.asList(
-				I18n.format("littleMaidMob.gui.button.movement", movementName()),
-				I18n.format("littleMaidMob.gui.button.movement." + (entitylittlemaid.isFreedom() ? "escort" : "freedom")))));
+		addButton(new GuiButtonIcon(BUTTON_MOVEMENT, left, guiTop + 66, this::movementIcon, this::movementTooltip));
+		addButton(new GuiButtonIcon(BUTTON_TEMPER, left, guiTop + 88, () -> new ItemStack(entitylittlemaid.isAggressive() ? Items.IRON_AXE : Items.SHIELD), () -> {
+			String temper = "littleMaidMob.gui.button.temper." + (entitylittlemaid.isAggressive() ? "aggressive" : "calm");
+			return Arrays.asList(I18n.format(temper), TextFormatting.GRAY + I18n.format(temper + ".below"));
+		}));
+		addButton(new GuiButtonIcon(BUTTON_PROTECT, left, guiTop + 110, () -> new ItemStack(Blocks.CHEST), () -> Arrays.asList(
+				I18n.format("littleMaidMob.gui.button.protect", Integer.bitCount(entitylittlemaid.maidInventory.getProtectedSlots())),
+				TextFormatting.GRAY + I18n.format(choosingSlots ? "littleMaidMob.gui.button.protect.end" : "littleMaidMob.gui.button.protect.below"))));
 
 		pageButtons[0] = addButton(new GuiButtonNextPage(BUTTON_MODEL_PREVIOUS, guiLeft + 26, guiTop + 8, false));
 		pageButtons[1] = addButton(new GuiButtonNextPage(BUTTON_MODEL_NEXT, guiLeft + 55, guiTop + 8, true));
@@ -172,16 +188,37 @@ public class GuiMaidInventory extends GuiContainer {
 		return new ItemStack(entitylittlemaid.isTracer() ? Items.REDSTONE : Items.FEATHER);
 	}
 
-	private String movementName() {
-		String movement = !entitylittlemaid.isFreedom() ? "escort" : entitylittlemaid.isTracer() ? "tracer" : "freedom";
-		return I18n.format("littleMaidMob.gui.movement." + movement);
+	private static String movementName(int movement) {
+		String[] names = {"escort", "freedom", "tracer"};
+		return I18n.format("littleMaidMob.gui.movement." + names[movement]);
+	}
+
+	/** Escort, freedom, tracer. Without redstone there is no tracer. */
+	private int nextMovement() {
+		int next = (entitylittlemaid.getMovement() + 1) % 3;
+		return next == EntityLittleMaid.MOVE_TRACER && !hasRedstone() ? EntityLittleMaid.MOVE_ESCORT : next;
+	}
+
+	private boolean hasRedstone() {
+		return mc.player.capabilities.isCreativeMode || mc.player.inventory.hasItemStack(new ItemStack(Items.REDSTONE));
+	}
+
+	private List<String> movementTooltip() {
+		List<String> text = new ArrayList<>();
+		text.add(I18n.format("littleMaidMob.gui.button.movement", movementName(entitylittlemaid.getMovement())));
+		int next = nextMovement();
+		text.add(TextFormatting.GRAY + I18n.format("littleMaidMob.gui.button.movement.next", movementName(next)));
+		if (entitylittlemaid.getMovement() == EntityLittleMaid.MOVE_FREEDOM) {
+			text.add((next == EntityLittleMaid.MOVE_TRACER ? TextFormatting.GRAY : TextFormatting.RED) + I18n.format("littleMaidMob.gui.button.movement.redstone"));
+		}
+		return text;
 	}
 
 	/** For example "Escort: Fencer". What stops her from working comes first. */
 	private String statusText() {
 		String job = entitylittlemaid.getMaidModeString(entitylittlemaid.getMaidModeInt());
 		String state = entitylittlemaid.getMaidModeString();
-		String first = state.equals("Strike") || state.equals("Wait") ? I18n.format("littleMaidMob.mode." + state) : movementName();
+		String first = state.equals("Strike") || state.equals("Wait") ? I18n.format("littleMaidMob.mode." + state) : movementName(entitylittlemaid.getMovement());
 		// Escorter means that she has no job.
 		return job.isEmpty() || job.equals("Escorter") ? first : first + ": " + I18n.format("littleMaidMob.mode." + job);
 	}
@@ -244,8 +281,82 @@ public class GuiMaidInventory extends GuiContainer {
 		String title = I18n.format(maidInventory.getName());
 		int titleX = xSize - 8 - fontRenderer.getStringWidth(title);
 		fontRenderer.drawString(title, titleX, 64, TEXT_COLOR);
-		fontRenderer.drawString(shorten(statusText(), titleX - 8 - 6), 8, 64, TEXT_COLOR);
+		fontRenderer.drawString(shorten(choosingSlots ? I18n.format("littleMaidMob.gui.text.choosing") : statusText(), titleX - 8 - 6), 8, 64, TEXT_COLOR);
 		fontRenderer.drawString(I18n.format(playerInventory.getName()), 8, 114, TEXT_COLOR);
+		if (choosingSlots) {
+			drawChoice();
+		}
+	}
+
+	/** Protected slots have a green frame, all others are darker. */
+	private void drawChoice() {
+		GlStateManager.disableLighting();
+		GlStateManager.disableDepth();
+		GlStateManager.colorMask(true, true, true, false);
+		for (Slot slot : inventorySlots.inventorySlots) {
+			int x = slot.xPos;
+			int y = slot.yPos;
+			if (hers(slot) && entitylittlemaid.maidInventory.isProtected(slot.getSlotIndex())) {
+				drawRect(x - 1, y - 1, x + 17, y, 0xFF30C030);
+				drawRect(x - 1, y + 16, x + 17, y + 17, 0xFF30C030);
+				drawRect(x - 1, y, x, y + 16, 0xFF30C030);
+				drawRect(x + 16, y, x + 17, y + 16, 0xFF30C030);
+			} else {
+				drawRect(x, y, x + 16, y + 16, hers(slot) ? 0x90000000 : 0xB0000000);
+			}
+		}
+		GlStateManager.colorMask(true, true, true, true);
+		GlStateManager.enableDepth();
+	}
+
+	private boolean hers(Slot slot) {
+		return slot != null && slot.inventory == maidInventory && slot.getSlotIndex() < InventoryLittleMaid.maxInventorySize;
+	}
+
+	private void protect(Slot slot, boolean protect) {
+		InventoryLittleMaid hers = entitylittlemaid.maidInventory;
+		if (hers(slot) && hers.isProtected(slot.getSlotIndex()) != protect) {
+			hers.setProtectedSlots(hers.getProtectedSlots() ^ 1 << slot.getSlotIndex());
+			byte[] slots = new byte[4];
+			NetworkHelper.setIntToPacket(slots, 0, hers.getProtectedSlots());
+			entitylittlemaid.syncNet(EnumPacketMode.SYNC_PROTECTED, slots);
+		}
+	}
+
+	@Override
+	protected void mouseClicked(int mouseX, int mouseY, int button) throws IOException {
+		Slot slot = getSlotUnderMouse();
+		if (!choosingSlots || slot == null) {
+			super.mouseClicked(mouseX, mouseY, button);
+		} else if (hers(slot)) {
+			protecting = !entitylittlemaid.maidInventory.isProtected(slot.getSlotIndex());
+			protect(slot, protecting);
+		}
+	}
+
+	@Override
+	protected void mouseClickMove(int mouseX, int mouseY, int button, long time) {
+		if (choosingSlots) {
+			protect(getSlotUnderMouse(), protecting);
+		} else {
+			super.mouseClickMove(mouseX, mouseY, button, time);
+		}
+	}
+
+	@Override
+	protected void mouseReleased(int mouseX, int mouseY, int button) {
+		if (!choosingSlots || getSlotUnderMouse() == null) {
+			super.mouseReleased(mouseX, mouseY, button);
+		}
+	}
+
+	@Override
+	protected void keyTyped(char character, int key) throws IOException {
+		if (!choosingSlots) {
+			super.keyTyped(character, key);
+		} else if (key == Keyboard.KEY_ESCAPE || mc.gameSettings.keyBindInventory.isActiveAndMatches(key)) {
+			choosingSlots = false;
+		}
 	}
 
 	/** The whole text is in the tooltip. */
@@ -260,6 +371,14 @@ public class GuiMaidInventory extends GuiContainer {
 	protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY) {
 		GlStateManager.color(1F, 1F, 1F, 1F);
 		drawPanel();
+		for (int slot = 0; slot < InventoryLittleMaid.maxInventorySize; slot++) {
+			if (entitylittlemaid.maidInventory.isProtected(slot)) {
+				int x = guiLeft + 8 + slot % 9 * 18;
+				int y = guiTop + 76 + slot / 9 * 18;
+				drawRect(x, y, x + 16, y + 16, 0x4030C030);
+			}
+		}
+		GlStateManager.color(1F, 1F, 1F, 1F);
 		drawEffects();
 		drawPicture(mouseX, mouseY);
 		drawLevel();
@@ -467,10 +586,16 @@ public class GuiMaidInventory extends GuiContainer {
 			mc.displayGuiScreen(new GuiVoiceBrowser(this, entitylittlemaid));
 			break;
 		case BUTTON_TARGETS:
-			mc.displayGuiScreen(new GuiIFF(mc.world, mc.player, entitylittlemaid, this));
+			mc.displayGuiScreen(new GuiTargets(this));
 			break;
 		case BUTTON_MOVEMENT:
-			entitylittlemaid.requestFreedom(!entitylittlemaid.isFreedom());
+			entitylittlemaid.syncNet(EnumPacketMode.SERVER_CHAMGE_FREEDOM, new byte[] {(byte) nextMovement()});
+			break;
+		case BUTTON_TEMPER:
+			entitylittlemaid.syncNet(EnumPacketMode.SERVER_AGGRESSIVE, new byte[] {(byte) (entitylittlemaid.isAggressive() ? 0 : 1)});
+			break;
+		case BUTTON_PROTECT:
+			choosingSlots = !choosingSlots;
 			break;
 		case BUTTON_BOOST_MINUS:
 			setBoost(entitylittlemaid.getExpBooster() - 1);

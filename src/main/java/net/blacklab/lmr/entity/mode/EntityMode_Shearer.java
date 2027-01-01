@@ -97,6 +97,7 @@ public class EntityMode_Shearer extends EntityModeBase {
 //		ltasks[0].addTask(8, pentitylittlemaid.aiOpenDoor);
 //		ltasks[0].addTask(9, pentitylittlemaid.aiCollectItem);
 		ltasks[0].addTask(3, owner.aiTeleport);
+		ltasks[0].addTask(3, owner.aiKeepAway);
 		ltasks[0].addTask(10, owner.aiFollow);
 		ltasks[0].addTask(10, owner.aiGoHome);
 		ltasks[0].addTask(41, owner.aiOpenDoor);

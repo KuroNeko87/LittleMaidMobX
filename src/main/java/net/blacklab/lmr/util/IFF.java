@@ -1,85 +1,79 @@
 package net.blacklab.lmr.util;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
-import java.util.HashMap;
+import java.io.IOException;
+import java.lang.reflect.Modifier;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Random;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
-import net.blacklab.lmr.util.helper.CommonHelper;
-import net.blacklab.lmr.util.helper.OwnableEntityHelper;
+import net.blacklab.lmr.registry.TargetSettings;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.IEntityOwnable;
 import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.entity.monster.IMob;
-import net.minecraft.entity.passive.EntityOcelot;
-import net.minecraft.entity.passive.EntityTameable;
 import net.minecraft.item.Item;
-import net.minecraft.util.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.registry.EntityEntry;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 /**
- * IFFを管理するためのクラス、ほぼマルチ用。
- * username : null=ローカルプレイ時、Defaultを使う
+ * Identification friend or foe: whom the maids of a player may fight.
+ * <p>
+ * A rule is a number. Its lowest two bits say when she attacks, the others forbid something. The name of an entry is that
+ * of the creature, and for maids and pets also whose they are. What a player changes is saved with the world, see
+ * {@link TargetSettings}. His file in the folder "config" holds the same choices for worlds to come, and the items he registered.
  */
 public class IFF {
 
+	/** She may attack first. */
 	public static final int iff_Enemy = 0;
+	/** She only fights back. */
 	public static final int iff_Unknown = 1;
+	/** She never attacks. */
 	public static final int iff_Friendry = 2;
 
-	/**
-	 * ローカル用、若しくはマルチのデフォルト設定
-	 */
+	private static final int ATTACK = 3;
+	public static final int NO_MELEE = 4;
+	public static final int NO_RANGED = 8;
+	/** She keeps her distance, so she does not fight it hand to hand either. */
+	public static final int KEEP_AWAY = 16;
+
+	/** Her master's own maids. */
+	public static final String CONTRACT = ":Contract";
+	/** Her master's own pets. The spelling is that of the old files. */
+	public static final String PET = ":Taim";
+	public static final String OTHERS = ":Others";
+	private static final String[] SUFFIXES = {CONTRACT, PET, OTHERS};
+	private static final String TRIGGER = "triggerWeapon";
+
+	/** From the file littleMaidMob.iff, which changes the defaults. */
 	public static Map<String, Integer> DefaultIFF = new TreeMap<String, Integer>();
-	/**
-	 * ユーザ毎のIFF
-	 */
-	public static Map<UUID, Map<String, Integer>> UserIFF = new HashMap<UUID, Map<String, Integer>>();
 
-	/**
-	 * IFFのゲット
-	 */
-	public static Map<String, Integer> getUserIFF(UUID pUsername) {
-		if (pUsername == null) {
-			return DefaultIFF;
-		}
-//		if (CommonHelper.isLocalPlay()) {
-//			pUsername = EntityPlayer.getOfflineUUID("Player");
-//		}
+	private static Map<String, EntityEntry> entries;
+	/** Whose file has been read for the items he registered. */
+	private static final Set<UUID> itemsRead = new HashSet<>();
 
-		if (!UserIFF.containsKey(pUsername)) {
-			// IFFがないので作成
-			Map<String, Integer> lmap = new HashMap<String, Integer>();
-			lmap.putAll(DefaultIFF);
-			UserIFF.put(pUsername, lmap);
-			if (FMLCommonHandler.instance().getMinecraftServerInstance() != null) {
-				// His saved list. In single-player nothing else reads it.
-				loadIFF(pUsername);
-			}
-		}
-		// 既にある
-		return UserIFF.get(pUsername);
-	}
-
-	private static final String[] SUFFIXES = {":Contract", ":Taim", ":Others"};
+	// ------------------------------------------------------------------ names
 
 	/** Without the part that says whose maid or animal it is. */
-	private static String baseName(String name) {
+	public static String baseName(String name) {
 		for (String suffix : SUFFIXES) {
 			if (name.endsWith(suffix)) {
 				return name.substring(0, name.length() - suffix.length());
@@ -88,297 +82,208 @@ public class IFF {
 		return name;
 	}
 
-	/** Only names of real creatures belong in a list. It is saved as a text file. */
-	public static boolean isKnownName(String name) {
-		String base = baseName(name);
-		for (EntityEntry entry : ForgeRegistries.ENTITIES) {
-			if (base.equals(entry.getName())) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	public static void setIFFValue(UUID pUsername, String pName, int pValue) {
-		Map<String, Integer> lmap = getUserIFF(pUsername);
-		lmap.put(pName, pValue);
-	}
-
-	public static int checkEntityStatic(String pName, Entity pEntity,
-			int pIndex, Map<String, Entity> pMap) {
-		int liff = IFF.iff_Unknown;
-		if (pEntity instanceof EntityLivingBase) {
-			if (pEntity instanceof EntityArmorStand) {
-				liff = iff_Friendry;
-			}
-			if (pEntity instanceof EntityLittleMaid) {
-				switch (pIndex) {
-				case 0:
-					// 野生種
-					liff = IFF.iff_Unknown;
-					break;
-				case 1:
-					// 自分の契約者
-					pName = (new StringBuilder()).append(pName).append(":Contract").toString();
-					((EntityLittleMaid) pEntity).setContract(true);
-					liff = IFF.iff_Friendry;
-					break;
-				case 2:
-					// 他人の契約者
-					pName = (new StringBuilder()).append(pName).append(":Others").toString();
-					((EntityLittleMaid) pEntity).setContract(true);
-					liff = IFF.iff_Friendry;
-					break;
-				}
-			} else if (pEntity instanceof IEntityOwnable) {
-				switch (pIndex) {
-				case 0:
-					// 野生種
-					break;
-				case 1:
-					// 自分の家畜
-					pName = (new StringBuilder()).append(pName).append(":Taim").toString();
-					if (pEntity instanceof EntityTameable) {
-						((EntityTameable) pEntity).setTamed(true);
-					}
-					liff = IFF.iff_Friendry;
-					break;
-				case 2:
-					// 他人の家畜
-					pName = (new StringBuilder()).append(pName).append(":Others").toString();
-					if (pEntity instanceof EntityTameable) {
-						((EntityTameable) pEntity).setTamed(true);
-					}
-					liff = IFF.iff_Unknown;
-					break;
-				}
-				if (pIndex != 0) {
-					if (pEntity instanceof EntityOcelot) {
-						((EntityOcelot) pEntity).setTameSkin(1 + (new Random()).nextInt(3));
-					}
-				}
-			}
-			if (pMap != null) {
-				// 表示用Entityの追加
-				pMap.put(pName, pEntity);
-				LittleMaidReengaged.Debug(pName + " added.");
-			}
-
-			// IFFの初期値
-			if (!DefaultIFF.containsKey(pName)) {
-				if (pEntity instanceof IMob) {
-					liff = IFF.iff_Enemy;
-				}
-				DefaultIFF.put(pName, liff);
-			}
-		}
-
-		return liff;
-	}
-
-	/**
-	 * 敵味方識別判定
-	 */
-	public static int getIFF(UUID pUsername, String entityname, World world) {
-		if (entityname == null) {
-			return LittleMaidReengaged.cfg_Aggressive ? iff_Enemy : iff_Friendry;
-		}
-		int lt = iff_Enemy;
-		Map<String, Integer> lmap = getUserIFF(pUsername);
-		if (lmap.containsKey(entityname)) {
-			lt = lmap.get(entityname);
-		} else if (lmap != DefaultIFF && DefaultIFF.containsKey(entityname)) {
-			// 未登録だけどDefaultには設定がある時は値をコピー
-			lt = DefaultIFF.get(entityname);
-			lmap.put(entityname, lt);
-		} else {
-			// 未登録Entityの場合は登録動作
-			String ls = baseName(entityname);
-			Entity lentity = null;
+	/** Every living creature of the game and of all mods, by the name used in the rules. */
+	public static synchronized Map<String, EntityEntry> creatures() {
+		if (entries == null) {
+			entries = new TreeMap<>();
 			for (EntityEntry entry : ForgeRegistries.ENTITIES) {
-				if (ls.equals(entry.getName())) {
-					lentity = entry.newInstance(world);
-					break;
+				Class<? extends Entity> type = entry.getEntityClass();
+				if (type != null && EntityLivingBase.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers())) {
+					entries.put(entry.getName(), entry);
 				}
 			}
-			int li;
-			li = 0;
-			if (entityname.indexOf(":Contract") > -1) {
-				li = 1;
-			} else
-			if (entityname.indexOf(":Taim") > -1) {
-				li = 1;
-			} else
-			if (entityname.indexOf(":Others") > -1) {
-				li = 2;
-			}
-			lt = checkEntityStatic(ls, lentity, li, null);
-			lmap.put(entityname, lt);
 		}
-		return lt;
+		return entries;
 	}
 
-	/**
-	 * 敵味方識別判定
-	 */
-	public static int getIFF(UUID pUsername, Entity entity) {
-		if (entity == null || !(entity instanceof EntityLivingBase)) {
+	/** All names for which there can be a rule. */
+	public static Set<String> knownNames() {
+		Set<String> names = new HashSet<>();
+		creatures().forEach((name, entry) -> {
+			names.add(name);
+			if (EntityLittleMaid.class.isAssignableFrom(entry.getEntityClass())) {
+				names.add(name + CONTRACT);
+				names.add(name + OTHERS);
+			} else if (IEntityOwnable.class.isAssignableFrom(entry.getEntityClass())) {
+				names.add(name + PET);
+				names.add(name + OTHERS);
+			}
+		});
+		return names;
+	}
+
+	/** Null for players and for things that have no name. */
+	private static String nameOf(UUID player, Entity entity) {
+		String name = EntityList.getEntityString(entity);
+		if (name == null) {
+			return null;
+		}
+		if (entity instanceof EntityLittleMaid) {
+			EntityLittleMaid maid = (EntityLittleMaid) entity;
+			return !maid.isContract() ? name : name + (maid.getMaidMasterUUID().equals(player) ? CONTRACT : OTHERS);
+		}
+		if (entity instanceof IEntityOwnable) {
+			UUID owner = ((IEntityOwnable) entity).getOwnerId();
+			return owner == null ? name : name + (owner.equals(player) ? PET : OTHERS);
+		}
+		return name;
+	}
+
+	// ------------------------------------------------------------------ rules
+
+	public static boolean isRule(int rule) {
+		return rule >= 0 && rule <= (ATTACK | NO_MELEE | NO_RANGED | KEEP_AWAY) && (rule & ATTACK) <= iff_Friendry;
+	}
+
+	/** Monsters are enemies. Her master's maids and pets, and the maids of others, are friends. */
+	public static int defaultOf(String name) {
+		Integer fromFile = DefaultIFF.get(name);
+		if (fromFile != null) {
+			return fromFile;
+		}
+		EntityEntry entry = creatures().get(baseName(name));
+		return entry == null ? iff_Unknown : defaultOf(entry.getEntityClass(), name.substring(baseName(name).length()));
+	}
+
+	static int defaultOf(Class<? extends Entity> type, String suffix) {
+		if (IMob.class.isAssignableFrom(type)) {
+			return iff_Enemy;
+		}
+		if (EntityArmorStand.class.isAssignableFrom(type) || suffix.equals(CONTRACT) || suffix.equals(PET)
+				|| suffix.equals(OTHERS) && EntityLittleMaid.class.isAssignableFrom(type)) {
+			return iff_Friendry;
+		}
+		return iff_Unknown;
+	}
+
+	/** @param player may be null: then only the defaults count */
+	public static int getRule(UUID player, String name, World world) {
+		Integer rule = player == null || world.isRemote ? null : TargetSettings.of(world).player(player).get(name);
+		return rule != null ? rule : defaultOf(name);
+	}
+
+	public static int getRule(UUID player, Entity entity) {
+		if (!(entity instanceof EntityLivingBase)) {
 			return LittleMaidReengaged.cfg_Aggressive ? iff_Enemy : iff_Friendry;
 		}
-		String lename = EntityList.getEntityString(entity);
-		String lcname = lename;
-		if (lename == null) {
-			// 名称未定義MOB、プレーヤーとか？
-			return iff_Friendry;
-			// return mod_LMM_littleMaidMob.Aggressive ? iff_Unknown :
-			// iff_Friendry;
-		}
-		int li = 0;
-		if (entity instanceof EntityLittleMaid) {
-			if (((EntityLittleMaid) entity).isContract()) {
-				if (((EntityLittleMaid) entity).getMaidMasterUUID().equals(pUsername)) {
-					// 自分の
-					lcname = (new StringBuilder()).append(lename).append(":Contract").toString();
-					li = 1;
-				} else {
-					// 他人の
-					lcname = (new StringBuilder()).append(lename).append(":Others").toString();
-					li = 2;
-				}
-			}
-		} else if (entity instanceof IEntityOwnable) {
-			UUID loname = OwnableEntityHelper.getOwner((IEntityOwnable)entity);
-			if (loname.equals(pUsername)) {
-				// 自分の
-				lcname = (new StringBuilder()).append(lename).append(":Taim").toString();
-				li = 1;
-			} else {
-				// 他人の
-				lcname = (new StringBuilder()).append(lename).append(":Others").toString();
-				li = 2;
-			}
-		}
-		if (!getUserIFF(pUsername).containsKey(lcname)) {
-			checkEntityStatic(lename, entity, li, null);
-		}
-		return getIFF(pUsername, lcname, entity.world);
+		String name = nameOf(player, entity);
+		return name == null ? iff_Friendry : getRule(player, name, entity.world);
 	}
 
+	public static boolean keepsAway(UUID player, World world) {
+		return player != null && TargetSettings.of(world).player(player).values().stream().anyMatch(rule -> (rule & KEEP_AWAY) != 0);
+	}
+
+	/** When she attacks: {@link #iff_Enemy}, {@link #iff_Unknown} or {@link #iff_Friendry}. */
+	public static int getIFF(UUID pUsername, Entity entity) {
+		return getRule(pUsername, entity) & ATTACK;
+	}
+
+	public static int getIFF(UUID pUsername, String entityname, World world) {
+		return getRule(pUsername, entityname, world) & ATTACK;
+	}
+
+	// ------------------------------------------------------------------ files
+
+	/** At the start of the game. The choices of the players themselves are read with the world. */
 	public static void loadIFFs() {
-		if (!CommonHelper.isClient) {
-			// サーバー側処理
-//			loadIFF("");
-			File lfile = FMLCommonHandler.instance().getMinecraftServerInstance().getFile("config");
-			for (File lf : lfile.listFiles()) {
-				LittleMaidReengaged.Debug("FIND FILE %s", lf.getName());
-				if (lf.getName().startsWith("littleMaidMob_")&&lf.getName().endsWith(".iff")) {
-					String ls = lf.getName().substring(14, lf.getName().length() - 4);
-					LittleMaidReengaged.Debug(ls);
-					try {
-						getUserIFF(UUID.fromString(ls));
-					} catch (IllegalArgumentException e) {
-						LittleMaidReengaged.LOGGER.warn("{} belongs to no player and is not read", lf.getName());
-					}
-				}
-			}
-		} else {
-			// クライアント側
-			loadIFF(null);
+		MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+		if (server == null) {
+			DefaultIFF.putAll(read(new File(FileList.dirMinecraft, "config/littleMaidMob.iff"), null));
 		}
 	}
 
-	protected static File getFile(UUID pUsername) {
-		LittleMaidReengaged.Debug("GetFile.");
-		File lfile;
-		if (pUsername == null) {
-			lfile = new File(FileList.dirMinecraft, "config/littleMaidMob.iff");
-		} else {
-			String lfilename;
-			lfilename = "config/littleMaidMob_".concat(pUsername.toString()).concat(".iff");
-			lfile = FMLCommonHandler.instance().getMinecraftServerInstance().getFile(lfilename);
-		}
-		LittleMaidReengaged.Debug(lfile.getAbsolutePath());
-		return lfile;
+	private static File fileOf(UUID player) {
+		return FMLCommonHandler.instance().getMinecraftServerInstance().getFile("config/littleMaidMob_" + player + ".iff");
 	}
 
-	public static void loadIFF(UUID pUsername) {
-		// IFF ファイルの読込み
-		// 動作はサーバー側で想定
-		File lfile = getFile(pUsername);
-		if (!(lfile.exists() && lfile.canRead())) {
-			return;
+	/** The items he registered for her jobs belong to him and not to a world. */
+	public static void readItems(UUID player) {
+		if (itemsRead.add(player)) {
+			read(fileOf(player), player);
 		}
-		Map<String, Integer> lmap = getUserIFF(pUsername);
+	}
 
+	/** His choices from an older version, or from his last world. */
+	public static Map<String, Integer> readFile(UUID player) {
+		itemsRead.add(player);
+		return read(fileOf(player), player);
+	}
+
+	private static Map<String, Integer> read(File file, UUID player) {
+		Map<String, Integer> rules = new TreeMap<>();
+		if (!file.isFile()) {
+			return rules;
+		}
 		try {
-			FileReader fr = new FileReader(lfile);
-			BufferedReader br = new BufferedReader(fr);
-
-			String s;
-			while ((s = br.readLine()) != null) {
-				String t[] = s.split("=");
-				if (t.length > 1) {
-					if (t[0].startsWith("triggerWeapon")) {
-						TriggerSelect.appendTriggerItem(pUsername, t[0].substring(13), t[1]);
-						continue;
-					}
-					try {
-						int i = Integer.parseInt(t[1].trim());
-						lmap.put(t[0], i < iff_Enemy || i > iff_Friendry ? iff_Unknown : i);
-					} catch (NumberFormatException e) {
-						LittleMaidReengaged.LOGGER.warn("{}: \"{}\" is ignored", lfile.getName(), s);
-					}
+			for (String line : new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8).split("\\R")) {
+				int sign = line.indexOf('=');
+				if (sign <= 0 || line.trim().endsWith("=")) {
+					continue;
+				}
+				String name = line.substring(0, sign);
+				String value = line.substring(sign + 1).trim();
+				if (name.startsWith(TRIGGER)) {
+					TriggerSelect.appendTriggerItem(player, name.substring(TRIGGER.length()), value);
+					continue;
+				}
+				Integer rule = parse(value);
+				if (rule == null) {
+					LittleMaidReengaged.LOGGER.warn("{}: \"{}\" is ignored", file.getName(), line);
+				} else {
+					rules.put(name, rule);
 				}
 			}
-
-			br.close();
-			fr.close();
-		} catch (Exception e) {
-			e.printStackTrace();
+		} catch (IOException e) {
+			LittleMaidReengaged.LOGGER.error("{} cannot be read", file.getName(), e);
 		}
+		return rules;
 	}
 
-	public static void saveIFF(UUID pUsername) {
-		// IFF ファイルの書込み
-		LittleMaidReengaged.Debug("Save IFF, %s", pUsername.toString());
-		File lfile = getFile(pUsername);
-		Map<String, Integer> lmap = getUserIFF(pUsername);
-
+	/** One number, as in 8.0.1.66, or that number and what is forbidden, for example "0,8". */
+	static Integer parse(String value) {
+		String[] parts = value.split(",");
 		try {
-			if ((lfile.exists() || lfile.createNewFile()) && lfile.canWrite()) {
-				FileWriter fw = new FileWriter(lfile);
-				BufferedWriter bw = new BufferedWriter(fw);
-
-				// トリガーアイテムのリスト
-				for (Entry<Integer, List<Item>> le : TriggerSelect.getUserTrigger(pUsername).entrySet())
-				{
-					StringBuilder sb = new StringBuilder();
-					sb.append("triggerWeapon")
-							.append(TriggerSelect.selector.get(le.getKey()))
-							.append("=");
-					if (!le.getValue().isEmpty()) {
-						String itemName = Item.REGISTRY.getNameForObject(le.getValue().get(0)).toString();
-						sb.append(itemName);
-						for (int i = 1; i < le.getValue().size(); i++) {
-							itemName = Item.REGISTRY.getNameForObject(le.getValue().get(i)).toString();
-							sb.append(",").append(itemName);
-						}
-					}
-					sb.append("\r\n");
-					bw.write(sb.toString());
-				}
-
-				for (Map.Entry<String, Integer> me : lmap.entrySet()) {
-					bw.write(String.format("%s=%d\r\n", me.getKey(),
-							me.getValue()));
-				}
-
-				bw.close();
-				fw.close();
+			int attack = Integer.parseInt(parts[0].trim());
+			int forbidden = parts.length > 1 ? Integer.parseInt(parts[1].trim()) : 0;
+			int rule = attack | forbidden;
+			if (attack < iff_Enemy || attack > iff_Friendry) {
+				return iff_Unknown;
 			}
-		} catch (Exception e) {
-			e.printStackTrace();
+			return isRule(rule) && (forbidden & ATTACK) == 0 ? rule : attack;
+		} catch (NumberFormatException e) {
+			return null;
 		}
 	}
 
+	static String format(int rule) {
+		int forbidden = rule & ~ATTACK;
+		return forbidden == 0 ? String.valueOf(rule) : (rule & ATTACK) + "," + forbidden;
+	}
+
+	/** Server side. The old file is complete or stays as it was. */
+	public static void saveIFF(UUID player) {
+		MinecraftServer server = FMLCommonHandler.instance().getMinecraftServerInstance();
+		StringBuilder text = new StringBuilder();
+		for (Entry<Integer, List<Item>> items : TriggerSelect.getUserTrigger(player).entrySet()) {
+			text.append(TRIGGER).append(TriggerSelect.selector.get(items.getKey())).append('=')
+					.append(items.getValue().stream().map(item -> Item.REGISTRY.getNameForObject(item).toString()).collect(Collectors.joining(",")))
+					.append("\r\n");
+		}
+		TargetSettings.of(server.getEntityWorld()).player(player)
+				.forEach((name, rule) -> text.append(name).append('=').append(format(rule)).append("\r\n"));
+		Path file = fileOf(player).toPath();
+		try {
+			Path fresh = file.resolveSibling(file.getFileName() + ".tmp");
+			Files.createDirectories(file.getParent());
+			Files.write(fresh, text.toString().getBytes(StandardCharsets.UTF_8));
+			try {
+				Files.move(fresh, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+			} catch (AtomicMoveNotSupportedException e) {
+				Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING);
+			}
+		} catch (IOException e) {
+			LittleMaidReengaged.LOGGER.error("{} cannot be written", file.getFileName(), e);
+		}
+	}
 }

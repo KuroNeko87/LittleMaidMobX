@@ -6,7 +6,7 @@ import java.util.List;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.client.entity.EntityLittleMaidForTexSelect;
-import net.blacklab.lmr.client.gui.GuiIFF;
+import net.blacklab.lmr.client.gui.GuiTargets;
 import net.blacklab.lmr.client.gui.inventory.GuiMaidInventory;
 import net.blacklab.lmr.client.resource.ClassicSkinTexture;
 import net.blacklab.lmr.client.gui.PackQuestion;
@@ -172,7 +172,7 @@ public class ProxyClient extends ProxyCommon
 				return maid == null ? null : new GuiMaidInventory(player, maid);
 
 			case GuiHandler.GUI_ID_IFF:
-				return new GuiIFF(world, player, maid);
+				return new GuiTargets(null);
 		}
 		return null;
 	}
@@ -203,10 +203,10 @@ public class ProxyClient extends ProxyCommon
 //			mod_LMM_littleMaidMob.Debug(String.format("SwingSound:%s", lsound.name()));
 			break;
 
-		case CLIENT_RESPOND_IFF :
-			// IFFの設定値を受信
-			IFF.setIFFValue(Minecraft.getMinecraft().player.getUniqueID(),
-					new String(contents, 1, contents.length - 1, StandardCharsets.UTF_8), contents[0]);
+		case CLIENT_TARGETS :
+			if (Minecraft.getMinecraft().currentScreen instanceof GuiTargets) {
+				((GuiTargets) Minecraft.getMinecraft().currentScreen).receive(TargetList.read(contents));
+			}
 			break;
 
 		case CLIENT_PLAY_SOUND :

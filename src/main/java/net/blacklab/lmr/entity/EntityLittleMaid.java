@@ -6,6 +6,7 @@ import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Freedom;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_LooksSugar;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_OverDrive;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Register;
+import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Aggressive;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Tracer;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Wait;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Working;
@@ -44,6 +45,7 @@ import net.blacklab.lmr.entity.ai.EntityAILMFollowOwner;
 import net.blacklab.lmr.entity.ai.EntityAILMOpenDoor;
 import net.blacklab.lmr.entity.ai.EntityAILMRestrictOpenDoor;
 import net.blacklab.lmr.entity.ai.EntityAILMRestrictRain;
+import net.blacklab.lmr.entity.ai.EntityAILMKeepAway;
 import net.blacklab.lmr.entity.ai.EntityAILMSwimming;
 import net.blacklab.lmr.entity.ai.EntityAILMTeleport;
 import net.blacklab.lmr.entity.ai.EntityAILMTracerMove;
@@ -85,6 +87,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.EntityCreature;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.IEntityOwnable;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.ai.EntityAILeapAtTarget;
@@ -319,6 +322,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public EntityAILMFollowOwner aiFollow;
 	public EntityAILMTeleport aiTeleport;
 	public EntityAIBase aiGoHome;
+	public EntityAIBase aiKeepAway;
 	public EntityAILMAttackOnCollide aiAttack;
 	public EntityAILMAttackArrow aiShooting;
 	public EntityAILMCollectItem aiCollectItem;
@@ -612,6 +616,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		aiTracer = new EntityAILMTracerMove(this);
 		aiSit = new EntityAILMWait(this);
 		aiTeleport = new EntityAILMTeleport(this);
+		aiKeepAway = new EntityAILMKeepAway(this);
 		aiGoHome = new EntityAIMoveTowardsRestriction(this, 1.0D) {
 			@Override
 			public boolean shouldExecute() {
@@ -633,6 +638,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		ltasks[0].addTask(1, aiSwiming);
 		ltasks[0].addTask(2, aiSit);
 		ltasks[0].addTask(3, aiTeleport);
+		ltasks[0].addTask(3, aiKeepAway);
 		ltasks[0].addTask(4, aiFindBlock);
 		ltasks[0].addTask(5, aiAttack);
 		ltasks[0].addTask(6, aiShooting);
@@ -1287,8 +1293,12 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			return true;
 		}
 
-		int tt = IFF.getIFF(getMaidMasterUUID(), pEntity);
-		switch (tt) {
+		int rule = IFF.getRule(getMaidMasterUUID(), pEntity);
+		boolean ranged = isActiveModeClass() && getActiveModeClass().isRanged();
+		if ((rule & (ranged ? IFF.NO_RANGED : IFF.NO_MELEE | IFF.KEEP_AWAY)) != 0) {
+			return true;
+		}
+		switch (rule & 3) {
 		case IFF.iff_Enemy:
 			return false;
 		case IFF.iff_Friendry:
@@ -1296,6 +1306,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		case IFF.iff_Unknown:
 			if (isBloodsuck()) {
 				// 血に餓えている時は敵
+				return false;
+			}
+			if (isAggressive() && !belongsToSomeone(pEntity)) {
 				return false;
 			}
 			if (pEntity instanceof EntityLittleMaid) {
@@ -1324,6 +1337,24 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 		default :
 			return false;
+		}
+	}
+
+	private static boolean belongsToSomeone(Entity entity) {
+		return entity instanceof EntityLittleMaid ? ((EntityLittleMaid) entity).isContract()
+				: entity instanceof IEntityOwnable && ((IEntityOwnable) entity).getOwnerId() != null;
+	}
+
+	/** She also hunts what would otherwise have to attack first. Never pets, hired maids or friends. */
+	public boolean isAggressive() {
+		return getMaidFlags(dataWatch_Flags_Aggressive);
+	}
+
+	public void setAggressive(boolean aggressive) {
+		setMaidFlags(aggressive, dataWatch_Flags_Aggressive);
+		if (!aggressive) {
+			// She asks again whether she may.
+			setAttackTarget(null);
 		}
 	}
 
@@ -1457,6 +1488,12 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		if (!voice.isEmpty()) {
 			own.setString("voice", voice);
 		}
+		if (isAggressive()) {
+			own.setBoolean("aggressive", true);
+		}
+		if (maidInventory.getProtectedSlots() != 0) {
+			own.setInteger("protectedSlots", maidInventory.getProtectedSlots());
+		}
 		if (unreadData != null) {
 			own.setTag("unread", unreadData);
 		}
@@ -1468,6 +1505,8 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		NBTTagCompound own = tag.getCompoundTag("lmmx");
 		generation = own.getInteger("generation");
 		voice = own.getString("voice");
+		setMaidFlags(own.getBoolean("aggressive"), dataWatch_Flags_Aggressive);
+		maidInventory.setProtectedSlots(own.getInteger("protectedSlots"));
 		unreadData = own.hasKey("unread", 10) ? own.getCompoundTag("unread") : null;
 
 		boolean complete = savePart("entity", () -> super.readEntityFromNBT(tag));
@@ -3730,9 +3769,27 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		}
 	}
 
-	/** From the owner's screen. The server decides. */
-	public void requestFreedom(boolean freedom) {
-		syncNet(EnumPacketMode.SERVER_CHAMGE_FREEDOM, new byte[]{(byte) (freedom ? 1 : 0)});
+	public static final int MOVE_ESCORT = 0;
+	public static final int MOVE_FREEDOM = 1;
+	public static final int MOVE_TRACER = 2;
+
+	public int getMovement() {
+		return !isFreedom() ? MOVE_ESCORT : isTracer() ? MOVE_TRACER : MOVE_FREEDOM;
+	}
+
+	/** From the owner's screen. To follow redstone she needs one redstone dust, as when he gives it to her by hand. */
+	public void changeMovement(EntityPlayer owner, int movement) {
+		if (movement == getMovement() || movement < MOVE_ESCORT || movement > MOVE_TRACER) {
+			return;
+		}
+		if (movement == MOVE_TRACER && !CommonHelper.pay(owner, Items.REDSTONE)) {
+			return;
+		}
+		setTracer(movement == MOVE_TRACER);
+		if (isFreedom() != (movement != MOVE_ESCORT)) {
+			setFreedom(movement != MOVE_ESCORT);
+		}
+		world.setEntityState(this, (byte) (movement == MOVE_TRACER ? 14 : movement == MOVE_FREEDOM ? 12 : 13));
 	}
 
 	@Override

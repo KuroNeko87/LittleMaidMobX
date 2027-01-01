@@ -77,6 +77,7 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | GUI-T4 | Look, colour and dye chosen in the list; armour for one piece; voice; each saved and loaded | **Passes**, game |
 | GUI-T5 | 3,000 looks with sixteen colours: search, scroll, memory | **Passes**, game: 13 ms per frame, 1,024 pictures kept |
 | GUI-T6 | Two players: a stranger cannot change look or voice, the other player sees and hears the choice, also after coming back | **Passes**, game |
+| GUI-T7 | Movement, temper, target list and protected slots: every button, saved and loaded, English and Japanese | **Passes**, game |
 
 ## Behaviour
 
@@ -89,7 +90,8 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | AI-010 | One test per job, from tool to result to storing | LMMX-063 to 068. **Now passes**, game: every job in one course of 36 maids, also below zero, and with a restart in the middle of the work |
 | AI-012 | Friends of her victim fight back | LMMX-069. **Now passes**, game: wolves, zombie pigmen, melee and bow |
 | AI-013 | 60 idle farmers, cooks and brewers | LMMX-070. **Now passes**, game: 5 ms per tick |
-| AI-011 | Protected slots are never stored, burned or given away | With GUI-3, which brings the protected slots |
+| AI-011 | What is in a protected slot is never put into a chest, and nothing new is put into an empty one | **Now passes**, unit and game. She may still use it |
+| AI-014 | Every target setting against real creatures: first, back, never, not hand to hand, no bow, stay away; calm and aggressive | LMMX-071. **Now passes**, game: 11 pens |
 
 ## Packs
 

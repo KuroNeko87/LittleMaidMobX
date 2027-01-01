@@ -140,7 +140,6 @@ littleMaidMob.gui.toggle.freedom.disable=切换到跟随模式
 
 littleMaidMob.gui.text.expboost=经验提升加速
 
-littleMaidMob.gui.iff.title=配置对其他生物敌对性
 
 littleMaidMob.chat.text.changeregistermode=要添加的模式更改为:
 littleMaidMob.chat.text.readyregistration=现在右键单击要添加的物品: 
@@ -154,11 +153,8 @@ littleMaidMob.chat.text.timedeath=你的 %s 不能忍受来自 %s 的痛苦
 system.lmmnx.chat.text.newversion=检查到新版本
 system.lmmnx.chat.text.checkversion=前往: http://el-blacklab.net/
 
-littleMaidMob.gui.button.targets=敌友列表
 littleMaidMob.gui.button.model=选择模型和颜色
 littleMaidMob.gui.button.movement=行动：%s
-littleMaidMob.gui.button.movement.freedom=点击：让她自由行动
-littleMaidMob.gui.button.movement.escort=点击：叫她回来
 littleMaidMob.gui.movement.escort=跟随
 littleMaidMob.gui.movement.freedom=自由
 littleMaidMob.gui.movement.tracer=巡逻
@@ -216,3 +212,33 @@ littleMaidMob.gui.voice.silent=静音
 littleMaidMob.gui.voice.silent.below=她什么也不说
 littleMaidMob.gui.voice.listen=试听
 littleMaidMob.gui.voice.nothing=没有可以播放的声音
+
+littleMaidMob.gui.button.targets=攻击目标设置
+littleMaidMob.gui.button.movement.next=点击: %s
+littleMaidMob.gui.button.movement.redstone=追踪需要一个红石粉
+littleMaidMob.gui.button.temper.calm=冷静
+littleMaidMob.gui.button.temper.calm.below=猎杀敌人，并会还击
+littleMaidMob.gui.button.temper.aggressive=好战
+littleMaidMob.gui.button.temper.aggressive.below=也会猎杀动物和村民，但不会攻击宠物和友方
+littleMaidMob.gui.button.protect=受保护的格子: %s
+littleMaidMob.gui.button.protect.below=她不会把这些放进箱子。点击选择
+littleMaidMob.gui.button.protect.end=完成后再次点击
+littleMaidMob.gui.text.choosing=选择格子
+littleMaidMob.gui.targets.title=攻击目标设置
+littleMaidMob.gui.targets.search=搜索生物...
+littleMaidMob.gui.targets.contract=%s（你的）
+littleMaidMob.gui.targets.taim=%s（你的）
+littleMaidMob.gui.targets.others=%s（别人的）
+littleMaidMob.gui.targets.showchanged=只显示已更改
+littleMaidMob.gui.targets.showall=显示全部
+littleMaidMob.gui.targets.defaults=全部恢复默认
+littleMaidMob.gui.targets.changed=已更改
+littleMaidMob.gui.targets.next=点击: %s
+littleMaidMob.gui.targets.enemy=主动攻击
+littleMaidMob.gui.targets.neutral=只还击
+littleMaidMob.gui.targets.friend=从不攻击
+littleMaidMob.gui.targets.anyweapon=任何武器
+littleMaidMob.gui.targets.nomelee=不近战
+littleMaidMob.gui.targets.noranged=不用弓
+littleMaidMob.gui.targets.near=可以靠近
+littleMaidMob.gui.targets.away=保持距离

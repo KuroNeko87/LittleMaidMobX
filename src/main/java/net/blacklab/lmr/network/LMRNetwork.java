@@ -1,10 +1,15 @@
 package net.blacklab.lmr.network;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
+import net.blacklab.lmr.registry.TargetSettings;
 import net.blacklab.lmr.util.IFF;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.blacklab.lmr.util.helper.NetworkHelper;
@@ -89,6 +94,7 @@ public class LMRNetwork {
 		}
 		sendToClientWithEntityID(EnumPacketMode.SYNC_VOICE, player, maid, maid.getVoice().getBytes(StandardCharsets.UTF_8));
 		sendToClientWithEntityID(EnumPacketMode.SYNC_ARMORFLAG, player, maid, new byte[] {(byte) maid.getMaidArmorVisible()});
+		sendProtectedSlots(maid, player);
 	}
 
 	public static byte[] modelContents(int part, String name) {
@@ -179,7 +185,14 @@ public class LMRNetwork {
 			dye(owner, maid, contents[0]);
 			break;
 		case SERVER_CHAMGE_FREEDOM:
-			maid.setFreedom(contents[0] == 1);
+			maid.changeMovement(owner, contents[0]);
+			break;
+		case SERVER_AGGRESSIVE:
+			maid.setAggressive(contents[0] == 1);
+			break;
+		case SYNC_PROTECTED:
+			maid.maidInventory.setProtectedSlots(NetworkHelper.getIntFromPacket(contents, 0));
+			sendProtectedSlots(maid, owner);
 			break;
 		default:
 			break;
@@ -211,28 +224,38 @@ public class LMRNetwork {
 		return ItemStack.EMPTY;
 	}
 
-	/** The friend/foe list of the sender. There is no way to name another player's list. */
+	/** The list of the sender. There is no way to name another player's list. */
 	private static void changeOwnList(EnumPacketMode mode, EntityPlayer sender, byte[] contents) {
+		UUID player = CommonHelper.getPlayerUUID(sender);
 		switch (mode) {
-		case SERVER_CHANGE_IFF:
-			String changed = text(contents, 1);
-			if (contents[0] >= IFF.iff_Enemy && contents[0] <= IFF.iff_Friendry && IFF.isKnownName(changed)) {
-				IFF.setIFFValue(CommonHelper.getPlayerUUID(sender), changed, contents[0]);
+		case SERVER_CHANGE_TARGETS:
+			Set<String> known = IFF.knownNames();
+			for (TargetList.Entry entry : TargetList.read(contents)) {
+				int rule = entry.rule() == TargetList.AS_DEFAULT ? IFF.defaultOf(entry.name()) : entry.rule();
+				if (known.contains(entry.name()) && IFF.isRule(rule)) {
+					TargetSettings.of(sender.world).set(player, entry.name(), rule);
+				}
 			}
+			IFF.saveIFF(player);
 			break;
-		case SERVER_REQUEST_IFF:
-			String asked = text(contents, 0);
-			if (IFF.isKnownName(asked)) {
-				int value = IFF.getIFF(CommonHelper.getPlayerUUID(sender), asked, sender.world);
-				sendToClient(EnumPacketMode.CLIENT_RESPOND_IFF, sender, withFirstByte(value, asked));
+		case SERVER_REQUEST_TARGETS:
+			List<TargetList.Entry> list = new ArrayList<>();
+			for (String name : IFF.knownNames()) {
+				list.add(new TargetList.Entry(name, IFF.getRule(player, name, sender.world), IFF.defaultOf(name)));
 			}
-			break;
-		case SERVER_SAVE_IFF:
-			IFF.saveIFF(CommonHelper.getPlayerUUID(sender));
+			for (byte[] part : TargetList.write(list)) {
+				sendToClient(EnumPacketMode.CLIENT_TARGETS, sender, part);
+			}
 			break;
 		default:
 			break;
 		}
+	}
+
+	public static void sendProtectedSlots(EntityLittleMaid maid, EntityPlayer owner) {
+		byte[] slots = new byte[4];
+		NetworkHelper.setIntToPacket(slots, 0, maid.maidInventory.getProtectedSlots());
+		sendToClientWithEntityID(EnumPacketMode.SYNC_PROTECTED, owner, maid, slots);
 	}
 
 	/** On the client's game thread. */
@@ -249,6 +272,9 @@ public class LMRNetwork {
 			break;
 		case SYNC_EXPBOOST:
 			maid.setExpBooster(NetworkHelper.getIntFromPacket(contents, 0));
+			break;
+		case SYNC_PROTECTED:
+			maid.maidInventory.setProtectedSlots(NetworkHelper.getIntFromPacket(contents, 0));
 			break;
 		default:
 			break;

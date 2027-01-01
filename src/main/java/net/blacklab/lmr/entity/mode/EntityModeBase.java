@@ -366,4 +366,8 @@ public abstract class EntityModeBase {
 		return 1.0;
 	}
 
+	/** She fights from a distance in this job. The owner can forbid that for each creature, and likewise fighting hand to hand. */
+	public boolean isRanged() {
+		return false;
+	}
 }

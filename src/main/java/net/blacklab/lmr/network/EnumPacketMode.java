@@ -3,14 +3,12 @@ package net.blacklab.lmr.network;
 /** Every message of the mod. The server ignores a message that is not meant for it, and the client likewise. */
 public enum EnumPacketMode {
 
-	/** The player changed one entry of his friend/foe list. Value, name. */
-	SERVER_CHANGE_IFF		(0x00, false,  true, false),
-	/** The player's screen asks for one entry of his friend/foe list. Name. */
-	SERVER_REQUEST_IFF		(0x01, false,  true, false),
-	/** The player closed his friend/foe list. */
-	SERVER_SAVE_IFF			(0x02, false,  true, false),
-	/** Answer to SERVER_REQUEST_IFF. Value, name. */
-	CLIENT_RESPOND_IFF		(0x03, false, false,  true),
+	/** The player changed for whom his maids are dangerous. See TargetList. */
+	SERVER_CHANGE_TARGETS	(0x00, false,  true, false),
+	/** The player's screen asks for his list. */
+	SERVER_REQUEST_TARGETS	(0x01, false,  true, false),
+	/** A part of his list. See TargetList. */
+	CLIENT_TARGETS			(0x03, false, false,  true),
 
 	/** She died. */
 	CLIENT_ONDEATH			(0x12,  true, false,  true),
@@ -31,8 +29,13 @@ public enum EnumPacketMode {
 	/** The voice her owner chose. Its id. */
 	SYNC_VOICE				(0x27,  true,  true,  true),
 
-	/** The owner sets her free or calls her back. */
-	SERVER_CHAMGE_FREEDOM	(0x30,  true,  true, false);
+	/** Her slots that are closed to storing. One bit each, as an int. */
+	SYNC_PROTECTED			(0x28,  true,  true,  true),
+
+	/** The owner wants her to follow him (0), to be free (1) or to follow redstone (2). */
+	SERVER_CHAMGE_FREEDOM	(0x30,  true,  true, false),
+	/** The owner wants her calm (0) or aggressive (1). */
+	SERVER_AGGRESSIVE		(0x31,  true,  true, false);
 
 	public final byte modeByte;
 	/** It is about one maid. If it goes to the server, only her owner may send it. */

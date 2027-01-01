@@ -33,6 +33,7 @@
 | D-P2-10 | 2026-12-31 | GUI-1 starts | Approved, done |
 | D-P2-11 | 2026-12-31 | P2A-3 starts | Approved, done |
 | D-P2-12 | 2026-12-31 | P2A-4 starts | Approved, done |
+| D-P2-14 | 2027-01-01 | GUI-3 starts | Approved, done. Until the presets come in P3, it uses the Classic side of D-GUI-02 and D-GUI-03: redstone for Tracer, no slot protected at first |
 | D-P2-13 | 2026-12-31 | GUI-2 starts | Approved, done |
 | D-P0-16 | 2026-12-31 | The gallery of the project page shows character: group pictures, silly close-ups and details from real games, not only orderly screenshots | Approved. Used in P7S |
 | D-MP-01 | 2026-12-31 | Only her owner may put a lead on a hired maid | Approved, done |

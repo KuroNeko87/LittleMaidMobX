@@ -122,7 +122,7 @@ public class EventHookLMRE
 	/** Reads his friend/foe list and registered items before his maids need them. */
 	@SubscribeEvent
 	public void onLogin(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent event) {
-		IFF.getUserIFF(event.player.getUniqueID());
+		IFF.readItems(event.player.getUniqueID());
 	}
 
 	@SubscribeEvent

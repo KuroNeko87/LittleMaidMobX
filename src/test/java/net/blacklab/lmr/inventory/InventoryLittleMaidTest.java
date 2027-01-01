@@ -104,4 +104,40 @@ class InventoryLittleMaidTest {
 		assertTrue(inventory.getStackInSlot(inventory.getSizeInventory()).isEmpty());
 		assertTrue(inventory.decrStackSize(-1, 1).isEmpty());
 	}
+
+	@Test
+	void protectedSlotsOnlyTakeMoreOfTheSame() {
+		InventoryLittleMaid inventory = new InventoryLittleMaid(null);
+		inventory.setProtectedSlots(0b111);
+		inventory.setInventorySlotContents(0, new ItemStack(Items.APPLE, 60));
+		inventory.addItemStackToInventory(new ItemStack(Items.APPLE, 10));
+		assertEquals(60, inventory.getStackInSlot(0).getCount());
+		assertEquals(10, inventory.getStackInSlot(3).getCount());
+		for (int slot = 4; slot < InventoryLittleMaid.maxInventorySize; slot++) {
+			inventory.setInventorySlotContents(slot, new ItemStack(Items.STICK, 64));
+		}
+		assertEquals(-1, inventory.getFirstEmptyStack());
+		ItemStack rest = new ItemStack(Items.APPLE, 62);
+		inventory.addItemStackToInventory(rest);
+		assertEquals(64, inventory.getStackInSlot(3).getCount());
+		assertEquals(64, inventory.getStackInSlot(0).getCount());
+		assertEquals(4, rest.getCount());
+		assertTrue(inventory.getStackInSlot(1).isEmpty());
+	}
+
+	@Test
+	void withEverythingProtectedThereIsNothingToStore() {
+		InventoryLittleMaid inventory = new InventoryLittleMaid(null);
+		inventory.setInventorySlotContents(17, new ItemStack(Items.APPLE));
+		assertTrue(inventory.hasSomethingToStore());
+		inventory.setProtectedSlots(-1);
+		assertEquals(0x3ffff, inventory.getProtectedSlots());
+		assertTrue(!inventory.hasSomethingToStore());
+		// An item whose place is taken is never lost, even if only protected places are left.
+		NBTTagList list = new NBTTagList();
+		list.appendTag(item(0, "minecraft:apple"));
+		list.appendTag(item(0, "minecraft:stick"));
+		inventory.readFromNBT(list);
+		assertEquals(Items.STICK, inventory.getStackInSlot(1).getItem());
+	}
 }

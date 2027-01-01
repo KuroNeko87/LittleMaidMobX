@@ -92,6 +92,32 @@ public class InventoryLittleMaid extends InventoryPlayer {
 		return changeCount;
 	}
 
+	/** One bit for each of her slots. What is in them is never put into a chest. */
+	private int protectedSlots;
+
+	public int getProtectedSlots() {
+		return protectedSlots;
+	}
+
+	public void setProtectedSlots(int slots) {
+		protectedSlots = slots & (1 << maxInventorySize) - 1;
+	}
+
+	public boolean isProtected(int slot) {
+		return slot >= 0 && slot < maxInventorySize && (protectedSlots & 1 << slot) != 0;
+	}
+
+	/** Is there anything she would put into a chest? */
+	public boolean hasSomethingToStore() {
+		for (int slot = 0; slot < maxInventorySize; slot++) {
+			ItemStack stack = getStackInSlot(slot);
+			if (!stack.isEmpty() && !isProtected(slot) && !ItemHelper.isSugar(stack.getItem()) && stack.getItem() != Items.CLOCK) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Items that cannot be read, because their mod is missing or the slot is taken. They are kept and written back. */
 	private final List<NBTTagCompound> unreadItems = new ArrayList<>();
 
@@ -116,7 +142,7 @@ public class InventoryLittleMaid extends InventoryPlayer {
 			}
 			int slot = slotFromSaved(tag.getByte("Slot") & 0xff);
 			if (slot < 0 || !getStackInSlot(slot).isEmpty()) {
-				slot = getFirstEmptyStack();
+				slot = firstEmpty(true);
 			}
 			if (slot < 0) {
 				unreadItems.add(tag.copy());
@@ -339,41 +365,13 @@ public class InventoryLittleMaid extends InventoryPlayer {
 		ItemStack buffer = par1ItemStack;
 		int originalStackSize = buffer.getCount();
 
-		// Can be merged to dedicated slots
-		for (int i=0; i < getSizeInventory(); i++) {
-			ItemStack targetStack = getStackInSlot(i);
-
-			if (!targetStack.isEmpty() && targetStack.getItem() == buffer.getItem()) {
-				int maxStackSize = targetStack.getItem().getItemStackLimit(targetStack);
-				if (targetStack.getCount() == maxStackSize) continue;
-
-				// Check item damage and NBT
-				boolean flag = true;
-				flag &= targetStack.getItemDamage() == buffer.getItemDamage();
-				flag &= buffer.getTagCompound() == null ?
-						targetStack.getTagCompound() == null :
-							buffer.getTagCompound().equals(targetStack.getTagCompound());
-				if (!flag) continue;
-
-				// Merge stack
-				int floorSize = targetStack.getCount() + buffer.getCount() - maxStackSize;
-				if (floorSize > 0) {
-					targetStack.setCount(maxStackSize);
-					targetStack.setAnimationsToGo(5);
-					buffer.setCount(floorSize);
-				} else {
-					targetStack.setCount(floorSize + maxStackSize);
-					targetStack.setAnimationsToGo(5);
-					buffer.setCount(0);
-					break;
-				}
-			}
-		}
-
+		// Open slots first. A protected slot only takes more of what is already in it.
+		merge(buffer, false);
 		if (buffer.getCount() > 0 && empty >= 0) {
 			setInventorySlotContents(empty, buffer.copy());
 			buffer.setCount(0);
 		}
+		merge(buffer, true);
 
 		if (buffer.getCount() < originalStackSize) {
 			markDirty();
@@ -381,6 +379,22 @@ public class InventoryLittleMaid extends InventoryPlayer {
 		}
 
 		return false;
+	}
+
+	private void merge(ItemStack buffer, boolean intoProtected) {
+		for (int i = 0; i < getSizeInventory() && !buffer.isEmpty(); i++) {
+			ItemStack target = getStackInSlot(i);
+			if (isProtected(i) != intoProtected || target.isEmpty() || target.getItem() != buffer.getItem()
+					|| target.getItemDamage() != buffer.getItemDamage() || !ItemStack.areItemStackTagsEqual(target, buffer)) {
+				continue;
+			}
+			int moved = Math.min(buffer.getCount(), target.getItem().getItemStackLimit(target) - target.getCount());
+			if (moved > 0) {
+				target.grow(moved);
+				target.setAnimationsToGo(5);
+				buffer.shrink(moved);
+			}
+		}
 	}
 
 	public void setInventoryCurrentSlotContents(ItemStack itemstack) {
@@ -505,9 +519,15 @@ public class InventoryLittleMaid extends InventoryPlayer {
 		return -1;
 	}
 
+	/** For what she picks up. An empty protected slot is the player's. */
+	@Override
 	public int getFirstEmptyStack() {
+		return firstEmpty(false);
+	}
+
+	private int firstEmpty(boolean alsoProtected) {
 		for (int i = 0; i < InventoryLittleMaid.maxInventorySize; i++) {
-			if (mainInventory.get(i).isEmpty()) {
+			if (mainInventory.get(i).isEmpty() && (alsoProtected || !isProtected(i))) {
 				return i;
 			}
 		}

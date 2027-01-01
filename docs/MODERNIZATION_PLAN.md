@@ -13,7 +13,7 @@ Order: maids and items first, then servers and multiplayer, then packs, then com
 | P2A-3, done | Packs load: MF-1 textures, MF-2 model classes, MF-3 voices | Every look that Firis draws is drawn, except one that needs MF-4 (219 against 161), and the MORU voice pack. Missing pack comes back by itself |
 | GUI-2, done | Model, armour and sound browsers | Usable with 3,000 textures, measured |
 | P2A-4, done | Jobs, doors, rails, teleport | Every 8.0.1.66 job passes its test |
-| GUI-3 | Movement, calm or aggressive, target settings, protected slots | Old friend/foe files imported. Protected slots pass every storing test |
+| GUI-3, done | Movement, calm or aggressive, target settings, protected slots | Old friend/foe files imported. Protected slots pass every storing test |
 | GUI-4 | Maid Manager screen | Opens and searches without loading a chunk, proven by a counter |
 | P3 | Presets and settings | Every setting documented and tested |
 | P3B | Approved ideas for Enhanced: BL-12 to 17 | Each has its own switch, does nothing in Classic, and passes a test |

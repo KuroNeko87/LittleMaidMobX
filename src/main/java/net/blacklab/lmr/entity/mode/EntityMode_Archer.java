@@ -176,6 +176,11 @@ public class EntityMode_Archer extends EntityModeBase {
 	}
 
 	@Override
+	public boolean isRanged() {
+		return true;
+	}
+
+	@Override
 	public boolean isSearchEntity() {
 		return true;
 	}

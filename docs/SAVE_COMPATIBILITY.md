@@ -22,7 +22,7 @@
 | Items that cannot be read | - | - | Kept as they are | Unchanged, until their mod is back |
 | Cause of death | Kind and whole attacker | - | Kind | Kind |
 
-New fields go into one group, `lmmx`. Now: `generation`, rises with each recovery, `unread`, her complete data from a load in which something failed, and `voice`. Later: calm or aggressive, protected slots, saved command. A world opened again in 8.0.1.66 simply ignores the group, and that version has all the old faults.
+New fields go into one group, `lmmx`. Now: `generation`, rises with each recovery, `unread`, her complete data from a load in which something failed, `voice`, `aggressive` and `protectedSlots`. The target settings of all players are in `data/lmmx_targets.dat` of the world. Later: saved command. A world opened again in 8.0.1.66 simply ignores the group, and that version has all the old faults.
 
 ## Files of the world
 

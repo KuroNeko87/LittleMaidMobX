@@ -124,7 +124,6 @@ littleMaidMob.gui.toggle.freedom.disable=Switch to Folllow Mode
 
 littleMaidMob.gui.text.expboost=Experience Booster
 
-littleMaidMob.gui.iff.title=Switch mobs to Enemy or Friendly
 
 littleMaidMob.chat.text.changeregistermode=Trigger Registration Mode changed to: %s
 littleMaidMob.chat.text.readyregistration=Now right-click with the item which you want to register as the Trigger: %s
@@ -139,11 +138,8 @@ littleMaidMob.chat.text.timedeath=Your %s can no longer endure pain from %s
 system.lmmnx.chat.text.newversion=New version avaliable
 system.lmmnx.chat.text.checkversion=Go to: http://el-blacklab.net/
 
-littleMaidMob.gui.button.targets=Friend/foe list
 littleMaidMob.gui.button.model=Choose model and colour
 littleMaidMob.gui.button.movement=Movement: %s
-littleMaidMob.gui.button.movement.freedom=Click: set her free
-littleMaidMob.gui.button.movement.escort=Click: call her back
 littleMaidMob.gui.movement.escort=Escort
 littleMaidMob.gui.movement.freedom=Freedom
 littleMaidMob.gui.movement.tracer=Tracer
@@ -201,3 +197,33 @@ littleMaidMob.gui.voice.silent=Silent
 littleMaidMob.gui.voice.silent.below=She says nothing
 littleMaidMob.gui.voice.listen=Listen
 littleMaidMob.gui.voice.nothing=There is nothing to hear in it
+
+littleMaidMob.gui.button.targets=Whom your maids may fight
+littleMaidMob.gui.button.movement.next=Click: %s
+littleMaidMob.gui.button.movement.redstone=Tracer costs one redstone dust
+littleMaidMob.gui.button.temper.calm=Calm
+littleMaidMob.gui.button.temper.calm.below=Hunts enemies, and fights back
+littleMaidMob.gui.button.temper.aggressive=Aggressive
+littleMaidMob.gui.button.temper.aggressive.below=Also hunts animals and villagers, but never pets or friends
+littleMaidMob.gui.button.protect=Protected slots: %s
+littleMaidMob.gui.button.protect.below=She never puts these into chests. Click to choose
+littleMaidMob.gui.button.protect.end=Click again when you are done
+littleMaidMob.gui.text.choosing=Choose slots
+littleMaidMob.gui.targets.title=Whom your maids may fight
+littleMaidMob.gui.targets.search=Search creatures...
+littleMaidMob.gui.targets.contract=%s (yours)
+littleMaidMob.gui.targets.taim=%s (yours)
+littleMaidMob.gui.targets.others=%s (someone else's)
+littleMaidMob.gui.targets.showchanged=Show only changed
+littleMaidMob.gui.targets.showall=Show all
+littleMaidMob.gui.targets.defaults=All as default
+littleMaidMob.gui.targets.changed=Changed by you
+littleMaidMob.gui.targets.next=Click: %s
+littleMaidMob.gui.targets.enemy=Attacks first
+littleMaidMob.gui.targets.neutral=Only fights back
+littleMaidMob.gui.targets.friend=Never attacks
+littleMaidMob.gui.targets.anyweapon=Any weapon
+littleMaidMob.gui.targets.nomelee=Not hand to hand
+littleMaidMob.gui.targets.noranged=Not with a bow
+littleMaidMob.gui.targets.near=May come close
+littleMaidMob.gui.targets.away=Stays away from it

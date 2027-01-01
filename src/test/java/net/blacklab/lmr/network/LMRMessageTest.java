@@ -58,7 +58,7 @@ class LMRMessageTest {
 
 	@Test
 	void theServerDoesNotAcceptItsOwnAnswers() {
-		assertFalse(EnumPacketMode.CLIENT_RESPOND_IFF.toServer);
+		assertFalse(EnumPacketMode.CLIENT_TARGETS.toServer);
 		assertFalse(EnumPacketMode.CLIENT_ONDEATH.toServer);
 	}
 }

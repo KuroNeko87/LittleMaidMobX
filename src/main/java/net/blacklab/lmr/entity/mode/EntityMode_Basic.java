@@ -157,7 +157,7 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 	public boolean isSearchBlock() {
 		if ((owner.getMaidModeInt() == mmode_Escorter||owner.getMaidModeInt()==mmode_FarmPorter)
 				&& owner.isFreedom() && !owner.isMaidWait() &&
-				owner.maidInventory.getFirstEmptyStack() == -1) {
+				owner.maidInventory.getFirstEmptyStack() == -1 && owner.maidInventory.hasSomethingToStore()) {
 			// 対象をまだ見つけていないときは検索を行う。
 			fDistance = 100F;
 			return myInventory == null;
@@ -364,7 +364,7 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 				maidSearchCount++;
 			}
 
-			if (!is.isEmpty()){
+			if (!is.isEmpty() && !owner.maidInventory.isProtected(maidSearchCount)){
 				EventLMRE.ItemPutChestEvent event = new EventLMRE.ItemPutChestEvent(owner,myChest,is,maidSearchCount);
 				if(!MinecraftForge.EVENT_BUS.post(event)){
 //					mod_littleMaidMob.Debug("getchest2.");

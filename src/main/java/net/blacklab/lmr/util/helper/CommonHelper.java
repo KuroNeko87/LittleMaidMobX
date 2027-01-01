@@ -226,4 +226,18 @@ public class CommonHelper {
 		return ls;
 	}
 
+	/** One item from his inventory. Creative mode is free. */
+	public static boolean pay(EntityPlayer player, Item item) {
+		if (player.capabilities.isCreativeMode) {
+			return true;
+		}
+		for (int slot = 0; slot < player.inventory.getSizeInventory(); slot++) {
+			ItemStack stack = player.inventory.getStackInSlot(slot);
+			if (stack.getItem() == item) {
+				stack.shrink(1);
+				return true;
+			}
+		}
+		return false;
+	}
 }

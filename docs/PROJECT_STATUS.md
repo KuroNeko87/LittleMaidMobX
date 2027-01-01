@@ -15,7 +15,8 @@
 | P2A-3 | Done. Texture, model and voice packs load |
 | P2A-4 | Done. Every job passes its test. Doors, rails, teleport, home |
 | GUI-2 | Done. Screens for look, armour and voice |
-| **GUI-3** | **Next: movement, calm or aggressive, target settings, protected slots** |
+| GUI-3 | Done. Movement, temper, whom she fights, protected slots |
+| **GUI-4** | **Next: Maid Manager and "call all maids"** |
 
 ## Blocked or left for later
 
