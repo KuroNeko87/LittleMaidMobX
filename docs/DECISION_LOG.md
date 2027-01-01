@@ -33,6 +33,7 @@
 | D-P2-10 | 2026-12-31 | GUI-1 starts | Approved, done |
 | D-P2-11 | 2026-12-31 | P2A-3 starts | Approved, done |
 | D-P2-12 | 2026-12-31 | P2A-4 starts | Approved, done |
+| D-P2-13 | 2026-12-31 | GUI-2 starts | Approved, done |
 | D-P0-16 | 2026-12-31 | The gallery of the project page shows character: group pictures, silly close-ups and details from real games, not only orderly screenshots | Approved. Used in P7S |
 | D-MP-01 | 2026-12-31 | Only her owner may put a lead on a hired maid | Approved, done |
 | D-ADD-01 | 2026-12-31 | From the two addons: refilling the hotbar, sorting chests, breeding, guarding, a totem, "call all maids", blocking with a shield. All only in Enhanced. The totem is modelled on the Totem of Undying, has its own recipe, rather expensive, with diamonds: golden apple, 4 gold ingots, 4 diamonds (approved for now) | Approved. Built after P3, which brings the presets. "Call all maids" comes with GUI-4 |

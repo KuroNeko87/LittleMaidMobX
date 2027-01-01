@@ -19,7 +19,7 @@ public enum EnumPacketMode {
 	CLIENT_SWINGARM			(0x21,  true, false,  true),
 	/** She says something. Sound, forced or not. */
 	CLIENT_PLAY_SOUND		(0x22,  true, false,  true),
-	/** Her model (0) or the model of her armour (1). Which, name. */
+	/** Her model (0), the model of her armour (1) or of one piece of it (2 feet, 3 legs, 4 chest, 5 head). Which, name. */
 	SYNC_MODEL				(0x23,  true,  true,  true),
 	/** Which layers of her armour are drawn. */
 	SYNC_ARMORFLAG			(0x24,  true,  true,  true),
@@ -27,6 +27,9 @@ public enum EnumPacketMode {
 	SYNC_EXPBOOST			(0x25,  true,  true,  true),
 	/** The owner wants to give her this colour and pays with a dye. */
 	SERVER_DECREMENT_DYE	(0x26,  true,  true, false),
+
+	/** The voice her owner chose. Its id. */
+	SYNC_VOICE				(0x27,  true,  true,  true),
 
 	/** The owner sets her free or calls her back. */
 	SERVER_CHAMGE_FREEDOM	(0x30,  true,  true, false);

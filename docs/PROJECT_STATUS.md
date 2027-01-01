@@ -14,7 +14,8 @@
 | GUI-1 | Done. New main screen |
 | P2A-3 | Done. Texture, model and voice packs load |
 | P2A-4 | Done. Every job passes its test. Doors, rails, teleport, home |
-| **GUI-2** | **Next: model, armour and sound browsers** |
+| GUI-2 | Done. Screens for look, armour and voice |
+| **GUI-3** | **Next: movement, calm or aggressive, target settings, protected slots** |
 
 ## Blocked or left for later
 
@@ -35,7 +36,6 @@
 
 - Models that call the game by its short names of 1.6 show the default look: five looks of ymntSet, and Maia. MF-4.
 - Packs for ModchuLib do not load their models (BL-09).
-- The voice of a maid follows her look, as in the original. Choosing it comes with GUI-2.
 - A maid is known to the registry after her area has been loaded once with this version.
 - A recovered maid is as she was at her last copy, up to one minute before she was last seen.
 - `/lmmx` answers in English only until the Maid Manager exists.

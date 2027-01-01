@@ -74,6 +74,9 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | GUI-T1 | Main screen: job, movement, health, armour, level, effects, all tooltips, English and Japanese, small and normal size | Pass. Larger sizes do not fit the test window |
 | GUI-T2 | Shift and click for armour, both directions | Pass |
 | GUI-T3 | Every button of the main screen on a dedicated server | Same messages as in NET-007 |
+| GUI-T4 | Look, colour and dye chosen in the list; armour for one piece; voice; each saved and loaded | **Passes**, game |
+| GUI-T5 | 3,000 looks with sixteen colours: search, scroll, memory | **Passes**, game: 13 ms per frame, 1,024 pictures kept |
+| GUI-T6 | Two players: a stranger cannot change look or voice, the other player sees and hears the choice, also after coming back | **Passes**, game |
 
 ## Behaviour
 

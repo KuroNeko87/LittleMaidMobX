@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.maidmodel.TextureBox;
@@ -32,6 +33,7 @@ public class SoundLoader {
 
 	/** The sound files that are used. The place in this list is their name for the game. */
 	private static List<Sound> sounds = new ArrayList<>();
+	private static Map<Sound, String> numbers = new HashMap<>();
 	private static boolean found;
 
 	/** At least one voice was found. Without voice packs the game's own sounds are used. */
@@ -41,7 +43,9 @@ public class SoundLoader {
 
 	public static void load() {
 		SoundRegistry.clear();
+		Voices.clear();
 		sounds = new ArrayList<>();
+		numbers = new HashMap<>();
 		found = false;
 		Map<String, String> looks = new HashMap<>();
 		for (TextureBox box : ModelManager.getTextureList()) {
@@ -64,7 +68,7 @@ public class SoundLoader {
 				}
 				String look = general ? looks.get(PackFile.small(pack.name).replaceFirst("\\.zip$", "")) : looks.get(name);
 				try {
-					decodeConfig(pack, entry, look, names.computeIfAbsent(pack, key -> new HashSet<>()));
+					decodeConfig(SoundRegistry.common(), pack, entry, look, names.computeIfAbsent(pack, key -> new HashSet<>()), true);
 				} catch (IOException e) {
 					pack.problem(entry + " cannot be read: " + e.getMessage());
 				}
@@ -74,20 +78,56 @@ public class SoundLoader {
 
 		Set<String> registered = new HashSet<>(SoundRegistry.getRegisteredNamesList());
 		// First the files of the pack that names the sound. Only names that are still silent take them from other packs.
-		names.forEach((pack, own) -> addFiles(pack, own));
+		names.forEach((pack, own) -> addFiles(SoundRegistry.common(), pack, own));
 		registered.removeIf(name -> SoundRegistry.getPathListFromRegisteredName(name) != null);
 		if (!registered.isEmpty()) {
 			for (PackFile pack : PackLibrary.packs()) {
 				if (PackLibrary.isUsed(pack) && pack.origin == PackFile.Origin.PACK) {
-					addFiles(pack, registered);
+					addFiles(SoundRegistry.common(), pack, registered);
 				}
 			}
 		}
 		found = !sounds.isEmpty();
+		loadVoices(looks);
+	}
+
+	/** Each pack once more, for itself, so that its voice can be chosen for any maid. */
+	private static void loadVoices(Map<String, String> looks) {
+		for (PackFile pack : PackLibrary.packs()) {
+			if (!PackLibrary.isUsed(pack) || pack.sounds().isEmpty()) {
+				continue;
+			}
+			SoundRegistry own = new SoundRegistry();
+			Set<String> names = new HashSet<>();
+			Set<String> voices = new TreeSet<>();
+			String lookOfPack = looks.get(PackFile.small(pack.name).replaceFirst("\\.zip$", ""));
+			for (String entry : pack.settings()) {
+				String name = entry.substring(entry.lastIndexOf('/') + 1);
+				name = name.substring(0, name.length() - ".cfg".length());
+				boolean general = name.equalsIgnoreCase("littlemaidmob");
+				String look = general ? lookOfPack : looks.getOrDefault(PackFile.small(name), name);
+				int before = names.size();
+				try {
+					decodeConfig(own, pack, entry, look, names, false);
+				} catch (IOException e) {
+					// Already reported.
+					continue;
+				}
+				if (names.size() > before || general) {
+					voices.add(general ? "" : look);
+				}
+			}
+			own.adjust();
+			addFiles(own, pack, names);
+			names.removeIf(name -> own.paths(name) == null);
+			if (!names.isEmpty()) {
+				Voices.add(pack, own, new ArrayList<>(voices), lookOfPack);
+			}
+		}
 	}
 
 	/** Files whose folder and name match a sound. "attack1.ogg" and "attack2.ogg" are two versions of "attack". */
-	private static void addFiles(PackFile pack, Set<String> names) {
+	private static void addFiles(SoundRegistry registry, PackFile pack, Set<String> names) {
 		for (String entry : pack.sounds()) {
 			String name = PackFile.small(entry);
 			name = name.substring(0, name.length() - ".ogg".length()).replaceFirst("(?<=.)[0-9]+$", "").replace('/', '.');
@@ -106,10 +146,13 @@ public class SoundLoader {
 				}
 			}
 			if (!matches.isEmpty()) {
-				String number = String.valueOf(sounds.size());
-				sounds.add(new Sound(pack, entry));
-				pack.voices++;
-				matches.forEach(match -> SoundRegistry.registerSoundPath(match, number));
+				Sound sound = new Sound(pack, entry);
+				String number = numbers.computeIfAbsent(sound, key -> {
+					sounds.add(sound);
+					pack.voices++;
+					return String.valueOf(sounds.size() - 1);
+				});
+				matches.forEach(match -> registry.addPath(match, number));
 			}
 		}
 	}
@@ -141,9 +184,9 @@ public class SoundLoader {
 		return null;
 	}
 
-	private static void decodeConfig(PackFile pack, String entry, String texture, Set<String> names) throws IOException {
+	private static void decodeConfig(SoundRegistry registry, PackFile pack, String entry, String texture, Set<String> names, boolean report) throws IOException {
 		if (texture != null) {
-			SoundRegistry.markTexVoiceReserved(texture);
+			registry.mark(texture);
 		}
 		List<String> readLines = text(pack.read(entry, MAX_SETTINGS)).lines().map(String::trim).toList();
 
@@ -154,7 +197,9 @@ public class SoundLoader {
 				try {
 					livingVoiceRate = Float.parseFloat(buf.substring(buf.indexOf('=') + 1).trim());
 				} catch (NumberFormatException e) {
-					pack.problem(entry + ": not a number: " + buf);
+					if (report) {
+						pack.problem(entry + ": not a number: " + buf);
+					}
 				}
 			}
 		}
@@ -167,7 +212,9 @@ public class SoundLoader {
 			}
 			EnumSound sound = sound(buf.substring(3, a).trim());
 			if (sound == null) {
-				pack.problem(entry + ": unknown sound " + buf.substring(3, a));
+				if (report) {
+					pack.problem(entry + ": unknown sound " + buf.substring(3, a));
+				}
 				continue;
 			}
 			for (String s : buf.substring(a + 1).split(",")) {
@@ -181,19 +228,21 @@ public class SoundLoader {
 					try {
 						col = Math.max(-1, Math.min(15, Integer.parseInt(vlStrings[vlStrings.length - 2].trim())));
 					} catch (NumberFormatException e) {
-						pack.problem(entry + ": not a colour: " + s);
+						if (report) {
+							pack.problem(entry + ": not a colour: " + s);
+						}
 					}
 				}
 				String texname = vlStrings.length == 3 ? vlStrings[0].trim() : SoundRegistry.DEFAULT_TEXTURE_REGISTRATION_KEY;
-				if (texture == null && SoundRegistry.isTexVoiceMarked(texname)) {
+				if (texture == null && registry.isMarked(texname)) {
 					// That look has its own file.
 					continue;
 				}
-				SoundRegistry.registerSoundName(sound, texture != null ? texture : texname, col, name);
+				registry.addName(sound, texture != null ? texture : texname, col, name);
 				names.add(PackFile.small(name));
 				if ((sound.index & 0xf00) == EnumSound.living_daytime.index) {
 					// LivingSound
-					SoundRegistry.setLivingVoiceRatio(name, livingVoiceRate);
+					registry.setRatio(name, livingVoiceRate);
 				}
 			}
 		}

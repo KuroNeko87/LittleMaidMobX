@@ -1,5 +1,7 @@
 package net.blacklab.lmr.entity.maidmodel;
 
+import java.util.Arrays;
+
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.client.entity.EntityLittleMaidForTexSelect;
 import net.blacklab.lmr.entity.EntityLittleMaid;
@@ -83,6 +85,10 @@ public class ModelConfigCompound  {
 
 	public TextureBoxBase textureBox[];
 	public ModelMultiBase textureModel[];
+	/** Armour looks of single pieces: feet, legs, chest, head. Null if the piece has the common one, textureBox[1]. */
+	public final TextureBoxBase[] pieceBox = new TextureBoxBase[4];
+	/** Armour models to draw, inner and outer, for feet, legs, chest, head. */
+	public final ModelMultiBase[][] pieceModel = new ModelMultiBase[2][4];
 
 	/**
 	 * 表示制御に使うフラグ群<br>
@@ -126,6 +132,16 @@ public class ModelConfigCompound  {
 		textureBox = new TextureBoxBase[2];
 		textureBox[0] = textureBox[1] = ModelManager.instance.getDefaultTexture(owner.getClass());
 		textureModel = new ModelMultiBase[3];
+	}
+
+	public TextureBoxBase getArmorBox(int piece) {
+		return pieceBox[piece] != null ? pieceBox[piece] : textureBox[1];
+	}
+
+	/** The pieces that are drawn with the same models as textureModel[1] and [2] need no extra work. */
+	private void setArmorModel(int piece, ModelMultiBase[] models) {
+		pieceModel[0][piece] = models[1];
+		pieceModel[1][piece] = models[2];
 	}
 
 	/**
@@ -181,11 +197,14 @@ public class ModelConfigCompound  {
 					}
 				}
 				ItemStack is = owner.getItemStackFromSlot(lSlot);
+				lbox = (TextureBox) getArmorBox(i);
+				setArmorModel(i, lbox.models);
 				textures[1][i] = lbox.getArmorTextureName(ModelManager.tx_armor1, is);
 				textures[2][i] = lbox.getArmorTextureName(ModelManager.tx_armor2, is);
 				textures[3][i] = lbox.getArmorTextureName(ModelManager.tx_armor1light, is);
 				textures[4][i] = lbox.getArmorTextureName(ModelManager.tx_armor2light, is);
 			}
+			lbox = (TextureBox)textureBox[1];
 			textureModel[1] = lbox.models[1];
 			textureModel[2] = lbox.models[2];
 		} else {
@@ -239,6 +258,7 @@ public class ModelConfigCompound  {
 	}
 
 	public void setNextTexturePackege(int pTargetTexture) {
+		Arrays.fill(pieceBox, null);
 		if (pTargetTexture == 0) {
 			int lc = getColor() + (isContract() ? 0 : ModelManager.tx_wild);
 			// TODO ★ 暫定処置
@@ -267,6 +287,7 @@ public class ModelConfigCompound  {
 	}
 
 	public void setPrevTexturePackege(int pTargetTexture) {
+		Arrays.fill(pieceBox, null);
 		if (pTargetTexture == 0) {
 			int lc = getColor() + (isContract() ? 0 : ModelManager.tx_wild);
 			textureBox[0] = ModelManager.instance.getPrevPackege((TextureBox)textureBox[0], lc);

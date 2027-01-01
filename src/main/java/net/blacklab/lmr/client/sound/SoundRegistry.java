@@ -13,6 +13,10 @@ import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.pack.PackFile;
 import net.blacklab.lmr.util.EnumSound;
 
+/**
+ * Which sound name belongs to which event, look and colour. The static methods are for all packs together, as in 8.0.1.66.
+ * {@link Voices} has one of its own for each pack.
+ */
 public class SoundRegistry {
 
 	/** The look a voice belongs to. Color -1 means every color. */
@@ -26,17 +30,21 @@ public class SoundRegistry {
 	private Map<String, List<String>> pathMap;
 
 	// LivingVoiceの再生レート
-	private static Map<String, Float> ratioMap;
+	private Map<String, Float> ratioMap;
 
 	// ロックされたテクスチャ
 	private List<String> markedTexture = new ArrayList<String>();
 
 	private static SoundRegistry instR = new SoundRegistry();
 
-	private SoundRegistry() {
+	SoundRegistry() {
 		registerMap = new EnumMap<EnumSound, HashMap<VoiceKey,String>>(EnumSound.class);
 		pathMap = new HashMap<String, List<String>>();
 		ratioMap = new HashMap<String, Float>();
+	}
+
+	static SoundRegistry common() {
+		return instR;
 	}
 
 	/** Before the packs are read again. */
@@ -45,11 +53,15 @@ public class SoundRegistry {
 	}
 
 	public static void registerSoundName(EnumSound enumSound, String texture, Integer color, String name) {
+		instR.addName(enumSound, texture, color, name);
+	}
+
+	void addName(EnumSound enumSound, String texture, Integer color, String name) {
 		// サウンド・ネームの登録
-		Map<VoiceKey, String> map = instR.registerMap.get(enumSound);
+		Map<VoiceKey, String> map = registerMap.get(enumSound);
 		if (map == null) {
-			instR.registerMap.put(enumSound, new HashMap<VoiceKey, String>());
-			map = instR.registerMap.get(enumSound);
+			registerMap.put(enumSound, new HashMap<VoiceKey, String>());
+			map = registerMap.get(enumSound);
 		} else if (map.containsKey(new VoiceKey(texture, color)) && !map.get(new VoiceKey(texture, color)).equals("<P>")) {
 			return;
 		}
@@ -57,10 +69,18 @@ public class SoundRegistry {
 	}
 
 	public static void setLivingVoiceRatio(String name, Float ratio) {
+		instR.setRatio(name, ratio);
+	}
+
+	void setRatio(String name, Float ratio) {
 		ratioMap.put(PackFile.small(name), ratio);
 	}
 
 	public static Float getLivingVoiceRatio(String name) {
+		return instR.ratio(name);
+	}
+
+	Float ratio(String name) {
 		Float f = ratioMap.get(name);
 		if (f == null) {
 			f = LittleMaidReengaged.cfg_voiceRate;
@@ -69,12 +89,16 @@ public class SoundRegistry {
 	}
 
 	protected static void markTexVoiceReserved(String texture) {
-		instR.markedTexture.add(texture);
+		instR.mark(texture);
+	}
+
+	void mark(String texture) {
+		markedTexture.add(texture);
 		for (EnumSound enumSound: new ArrayList<EnumSound>(Arrays.asList(EnumSound.values()))) {
-			Map<VoiceKey, String> map = instR.registerMap.get(enumSound);
+			Map<VoiceKey, String> map = registerMap.get(enumSound);
 			if (map == null) {
-				instR.registerMap.put(enumSound, new HashMap<VoiceKey, String>());
-				map = instR.registerMap.get(enumSound);
+				registerMap.put(enumSound, new HashMap<VoiceKey, String>());
+				map = registerMap.get(enumSound);
 			}
 			map.put(new VoiceKey(texture, -1), "<P>");
 
@@ -85,20 +109,28 @@ public class SoundRegistry {
 	}
 
 	public static boolean isTexVoiceMarked(String texture) {
-		return instR.markedTexture.contains(texture);
+		return instR.isMarked(texture);
+	}
+
+	boolean isMarked(String texture) {
+		return markedTexture.contains(texture);
 	}
 
 	protected static void copySoundsAdjust() {
+		instR.adjust();
+	}
+
+	void adjust() {
 		for (EnumSound eSound: EnumSound.values()) {
 			int i = eSound.index;
-			Map<VoiceKey, String> srcMap = instR.registerMap.get(EnumSound.getEnumSound(i & 0xff0));
+			Map<VoiceKey, String> srcMap = registerMap.get(EnumSound.getEnumSound(i & 0xff0));
 			if (srcMap == null) {
 				continue;
 			}
-			Map<VoiceKey, String> dstMap = instR.registerMap.get(eSound);
+			Map<VoiceKey, String> dstMap = registerMap.get(eSound);
 			if (dstMap == null) {
-				instR.registerMap.put(eSound, new HashMap<VoiceKey, String>());
-				dstMap = instR.registerMap.get(eSound);
+				registerMap.put(eSound, new HashMap<VoiceKey, String>());
+				dstMap = registerMap.get(eSound);
 			}
 
 			for (Entry<VoiceKey, String> entryD: new HashMap<VoiceKey, String>(dstMap).entrySet()) {
@@ -106,7 +138,7 @@ public class SoundRegistry {
 					if (DEFAULT_TEXTURE_REGISTRATION_KEY.equals(entryD.getKey().texture()) &&
 							entryD.getKey().color() == -1) {
 						for (Entry<VoiceKey, String> entryS: srcMap.entrySet()) {
-							if (!isTexVoiceMarked(entryS.getKey().texture())) {
+							if (!isMarked(entryS.getKey().texture())) {
 								dstMap.put(entryS.getKey(), entryS.getValue());
 							}
 						}
@@ -119,8 +151,12 @@ public class SoundRegistry {
 	}
 
 	public static List<String> getRegisteredNamesList() {
+		return instR.names();
+	}
+
+	List<String> names() {
 		TreeSet<String> names = new TreeSet<String>();
-		for (Map<VoiceKey, String> v: instR.registerMap.values()) {
+		for (Map<VoiceKey, String> v: registerMap.values()) {
 			for (String f: v.values()) {
 				if (f != null && !f.endsWith("^") && !f.equals("<P>") && !f.isEmpty()) names.add(f);
 			}
@@ -129,18 +165,26 @@ public class SoundRegistry {
 	}
 
 	public static void registerSoundPath(String name, String path) {
+		instR.addPath(name, path);
+	}
+
+	void addPath(String name, String path) {
 		// サウンドの種類を増やす
 		name = PackFile.small(name);
-		List<String> g = instR.pathMap.get(name);
+		List<String> g = pathMap.get(name);
 		if (g == null) {
-			instR.pathMap.put(name, new ArrayList<String>());
-			g = instR.pathMap.get(name);
+			pathMap.put(name, new ArrayList<String>());
+			g = pathMap.get(name);
 		}
 		if (!g.contains(path)) g.add(path);
 	}
 
 	public static String getSoundRegisteredName(EnumSound sound, String texture, Integer color) {
-		HashMap<VoiceKey, String> tMap = instR.registerMap.get(sound);
+		return instR.find(sound, texture, color);
+	}
+
+	String find(EnumSound sound, String texture, Integer color) {
+		HashMap<VoiceKey, String> tMap = registerMap.get(sound);
 		if (tMap == null) {
 			return null;
 		}
@@ -166,7 +210,11 @@ public class SoundRegistry {
 	}
 
 	public static List<String> getPathListFromRegisteredName(String name) {
-		return instR.pathMap.get(PackFile.small(name));
+		return instR.paths(name);
+	}
+
+	List<String> paths(String name) {
+		return pathMap.get(PackFile.small(name));
 	}
 
 	public static String getPathFromRegisteredName(String name){

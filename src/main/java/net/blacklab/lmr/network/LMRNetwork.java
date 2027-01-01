@@ -78,10 +78,16 @@ public class LMRNetwork {
 		INSTANCE.sendToAllTracking(message(mode, withId(maid, contents)), maid);
 	}
 
-	/** What a player must know to draw her: her models and the visible layers of her armour. Colour is sent by the game. */
+	/** What a player must know to draw and hear her: her models, the visible layers of her armour and her voice. Colour is sent by the game. */
 	public static void sendLook(EntityLittleMaid maid, EntityPlayer player) {
 		sendToClientWithEntityID(EnumPacketMode.SYNC_MODEL, player, maid, modelContents(0, maid.getModelNameMain()));
 		sendToClientWithEntityID(EnumPacketMode.SYNC_MODEL, player, maid, modelContents(1, maid.getModelNameArmor()));
+		for (int piece = 0; piece < 4; piece++) {
+			if (!maid.getModelNameArmor(piece).equals(maid.getModelNameArmor())) {
+				sendToClientWithEntityID(EnumPacketMode.SYNC_MODEL, player, maid, modelContents(2 + piece, maid.getModelNameArmor(piece)));
+			}
+		}
+		sendToClientWithEntityID(EnumPacketMode.SYNC_VOICE, player, maid, maid.getVoice().getBytes(StandardCharsets.UTF_8));
 		sendToClientWithEntityID(EnumPacketMode.SYNC_ARMORFLAG, player, maid, new byte[] {(byte) maid.getMaidArmorVisible()});
 	}
 
@@ -131,17 +137,33 @@ public class LMRNetwork {
 		}
 	}
 
+	private static boolean isName(String name) {
+		return name.length() <= MAX_MODEL_NAME && name.chars().noneMatch(Character::isISOControl);
+	}
+
+	private static void setModel(EntityLittleMaid maid, int part, String name) {
+		if (part == 0) {
+			maid.setTextureNameMain(name);
+		} else if (part == 1) {
+			maid.setTextureNameArmor(name);
+		} else if (part >= 2 && part < 6) {
+			maid.setTextureNameArmor(part - 2, name);
+		}
+	}
+
 	private static void changeMaid(EnumPacketMode mode, EntityPlayer owner, EntityLittleMaid maid, byte[] contents) {
 		switch (mode) {
 		case SYNC_MODEL:
 			String name = text(contents, 1);
-			if (name.isEmpty() || name.length() > MAX_MODEL_NAME || name.chars().anyMatch(Character::isISOControl)) {
-				return;
+			if (!name.isEmpty() && isName(name)) {
+				setModel(maid, contents[0], name);
 			}
-			if (contents[0] == 0) {
-				maid.setTextureNameMain(name);
-			} else if (contents[0] == 1) {
-				maid.setTextureNameArmor(name);
+			break;
+		case SYNC_VOICE:
+			String voice = text(contents, 0);
+			if (isName(voice) && !voice.equals(maid.getVoice())) {
+				maid.setVoice(voice);
+				sendToTracking(EnumPacketMode.SYNC_VOICE, maid, contents);
 			}
 			break;
 		case SYNC_ARMORFLAG:
@@ -217,11 +239,10 @@ public class LMRNetwork {
 	public static void onClientSync(EnumPacketMode mode, EntityLittleMaid maid, byte[] contents) {
 		switch (mode) {
 		case SYNC_MODEL:
-			if (contents[0] == 0) {
-				maid.setTextureNameMain(text(contents, 1));
-			} else {
-				maid.setTextureNameArmor(text(contents, 1));
-			}
+			setModel(maid, contents[0], text(contents, 1));
+			break;
+		case SYNC_VOICE:
+			maid.setVoice(text(contents, 0));
 			break;
 		case SYNC_ARMORFLAG:
 			maid.setMaidArmorVisible(contents[0]);

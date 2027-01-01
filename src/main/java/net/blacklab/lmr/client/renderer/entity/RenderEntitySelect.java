@@ -65,7 +65,9 @@ public class RenderEntitySelect extends RenderModelMulti {
 			// TODO もっと手っ取り早い方法ない？
 			for (int part = 3; part >= 0; part--) {
 				int shown = part;
-				ModelGuard.run(lmm.textureData.textureModel[1], () -> render(par1EntityLiving, par2, par3, par4, par6, par7, par8, shown));
+				if (lmm.textureData.textures[1][shown] != null || lmm.textureData.textures[2][shown] != null) {
+					withArmorModel(par1EntityLiving, par4, shown, () -> render(par1EntityLiving, par2, par3, par4, par6, par7, par8, shown));
+				}
 			}
 		}
 

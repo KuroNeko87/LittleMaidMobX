@@ -133,13 +133,16 @@ public class EntityLittleMaidForTexSelect extends EntityLiving implements IModel
 			}
 		}
 		if (textureData.textureBox[1] instanceof TextureBox) {
-			lbox = (TextureBox)textureData.textureBox[1];
 			for (int i = 0; i < 4; i++) {
+				lbox = (TextureBox) textureData.getArmorBox(i);
 				textureData.textures[1][i] = lbox.getArmorTextureName(ModelManager.tx_armor1, pArmorName, 0);
 				textureData.textures[2][i] = lbox.getArmorTextureName(ModelManager.tx_armor2, pArmorName, 0);
 				textureData.textures[3][i] = lbox.getArmorTextureName(ModelManager.tx_armor1light, pArmorName, 0);
 				textureData.textures[4][i] = lbox.getArmorTextureName(ModelManager.tx_armor2light, pArmorName, 0);
+				textureData.pieceModel[0][i] = lbox.models[1];
+				textureData.pieceModel[1][i] = lbox.models[2];
 			}
+			lbox = (TextureBox)textureData.textureBox[1];
 			textureData.textureModel[1] = lbox.models[1];
 			textureData.textureModel[2] = lbox.models[2];
 		}

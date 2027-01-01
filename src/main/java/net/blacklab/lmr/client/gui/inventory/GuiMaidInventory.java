@@ -5,8 +5,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import org.lwjgl.opengl.GL11;
 
@@ -16,7 +18,8 @@ import net.blacklab.lmr.client.gui.GuiButtonBoostChange;
 import net.blacklab.lmr.client.gui.GuiButtonIcon;
 import net.blacklab.lmr.client.gui.GuiButtonNextPage;
 import net.blacklab.lmr.client.gui.GuiIFF;
-import net.blacklab.lmr.client.gui.GuiTextureSelect;
+import net.blacklab.lmr.client.gui.GuiLookBrowser;
+import net.blacklab.lmr.client.gui.GuiVoiceBrowser;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.experience.ExperienceUtil;
 import net.blacklab.lmr.inventory.ContainerInventoryLittleMaid;
@@ -31,6 +34,7 @@ import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.init.MobEffects;
 import net.minecraft.inventory.IInventory;
@@ -67,6 +71,7 @@ public class GuiMaidInventory extends GuiContainer {
 	private static final int BUTTON_ARMOR_PREVIOUS = 110;
 	private static final int BUTTON_ARMOR_NEXT = 111;
 	private static final int BUTTON_MODEL = 200;
+	private static final int BUTTON_VOICE = 201;
 	private static final int BUTTON_ARMOR_LAYER = 300;
 	private static final int BUTTON_MOVEMENT = 311;
 	private static final int BUTTON_BOOST_MINUS = 320;
@@ -113,9 +118,11 @@ public class GuiMaidInventory extends GuiContainer {
 		int left = guiLeft - GuiButtonIcon.SIZE - 2;
 		addButton(new GuiButtonIcon(BUTTON_TARGETS, left, guiTop, () -> new ItemStack(Items.BOOK),
 				() -> Collections.singletonList(I18n.format("littleMaidMob.gui.button.targets"))));
-		addButton(new GuiButtonIcon(BUTTON_MODEL, left, guiTop + 22, () -> new ItemStack(Items.LEATHER_CHESTPLATE),
+		addButton(new GuiButtonIcon(BUTTON_VOICE, left, guiTop + 22, () -> new ItemStack(Blocks.NOTEBLOCK),
+				() -> Collections.singletonList(I18n.format("littleMaidMob.gui.button.voice", GuiVoiceBrowser.name(entitylittlemaid)))));
+		addButton(new GuiButtonIcon(BUTTON_MODEL, left, guiTop + 44, () -> new ItemStack(Items.LEATHER_CHESTPLATE),
 				() -> Collections.singletonList(I18n.format("littleMaidMob.gui.button.model")))).enabled = entitylittlemaid.canChangeModel();
-		addButton(new GuiButtonIcon(BUTTON_MOVEMENT, left, guiTop + 44, this::movementIcon, () -> Arrays.asList(
+		addButton(new GuiButtonIcon(BUTTON_MOVEMENT, left, guiTop + 66, this::movementIcon, () -> Arrays.asList(
 				I18n.format("littleMaidMob.gui.button.movement", movementName()),
 				I18n.format("littleMaidMob.gui.button.movement." + (entitylittlemaid.isFreedom() ? "escort" : "freedom")))));
 
@@ -208,9 +215,12 @@ public class GuiMaidInventory extends GuiContainer {
 			}
 		}
 		if (isPointInRegion(PICTURE_X, PICTURE_Y, PICTURE_WIDTH, PICTURE_HEIGHT, mouseX, mouseY)) {
-			return Arrays.asList(
-					modelText("littleMaidMob.gui.text.model", entitylittlemaid.getModelNameMain()),
-					modelText("littleMaidMob.gui.text.armormodel", entitylittlemaid.getModelNameArmor()));
+			Set<String> text = new LinkedHashSet<>();
+			text.add(modelText("littleMaidMob.gui.text.model", entitylittlemaid.getModelNameMain()));
+			for (int piece = 3; piece >= 0; piece--) {
+				text.add(modelText("littleMaidMob.gui.text.armormodel", entitylittlemaid.getModelNameArmor(piece)));
+			}
+			return new ArrayList<>(text);
 		}
 		if (isPointInRegion(INFO_X, HEALTH_Y, INFO_WIDTH, 17, mouseX, mouseY)) {
 			return Arrays.asList(
@@ -451,7 +461,10 @@ public class GuiMaidInventory extends GuiContainer {
 			modelChanged();
 			break;
 		case BUTTON_MODEL:
-			mc.displayGuiScreen(new GuiTextureSelect(this, entitylittlemaid, availableColors(), true));
+			mc.displayGuiScreen(new GuiLookBrowser(this, entitylittlemaid, availableColors()));
+			break;
+		case BUTTON_VOICE:
+			mc.displayGuiScreen(new GuiVoiceBrowser(this, entitylittlemaid));
 			break;
 		case BUTTON_TARGETS:
 			mc.displayGuiScreen(new GuiIFF(mc.world, mc.player, entitylittlemaid, this));

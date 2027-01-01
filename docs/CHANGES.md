@@ -4,6 +4,24 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## GUI-2: Choosing her look, armour and voice
+
+| Change | Why | Tested |
+|---|---|---|
+| **New screen for looks**, with a search box. Every row shows a look in its sixteen colours, and the chosen one is shown large beside the list. The words may stand in any order and may be part of the pack's name | The old list had no search, and 226 looks in the test collection were too many to scroll through. Follows the reference screenshots | Game: 226 looks, screen sizes 1 to 4, English and Japanese |
+| Colours without a dye are darker, and the text at the mouse says what a colour costs | The old list marked them with coloured stripes that nobody explained. **The price is the same as before: one dye** | Game: one dye taken, no dye no colour |
+| **Armour can have another look for each piece.** "All pieces" works as before. The list shows the armour on her, not as loose plates | Asked for by the design (GUI-2). Firis's Patch has it too, so its worlds lose nothing. Old packs need no change | Game: three different looks at once, saved, loaded, seen by another player |
+| **Her voice can be chosen:** as her look, one from a pack, sounds of the game, or silent. The note beside a voice plays it | ADR-0007. Until now the voice was tied to the look. **The default is as before** | Game: a pack's voice chosen, heard by the game, saved, loaded, known to other players |
+| A missing voice pack changes nothing that is saved. She speaks as her look does until it is back | Same rule as for looks | Game |
+| Two voice packs may use the same names for their sounds | Each pack is also read for itself. Before, the sounds were mixed | Unit |
+| Pictures are loaded a few at a time, and at most 1,024 stay in memory | Scrolling through thousands of looks would fill the graphics card | Game: 3,007 looks with sixteen colours, 13 ms per frame while scrolling, without a graphics card |
+| Nothing changes before "Done". Escape and "Cancel" leave her as she was. Enter or a double click is "Done" | The same in all lists | Game |
+| A dedicated server checks the new messages like the others: only her owner, no oversized names | NET-007 | Game: a stranger's messages refused |
+
+**For players:** the button for her voice is the note block on her screen. A maid without armour shows armour looks only in the list.
+
+**For addon authors:** `GuiTextureSelect` and `GuiTextureSlot` are gone, use `GuiLookBrowser`. New: `EntityLittleMaid.getModelNameArmor(piece)`, `setTextureNameArmor(piece, name)`, `getVoice()`, `setVoice(id)`, `ModelConfigCompound.pieceBox`. `GuiBrowser` can be used for lists of your own.
+
 ## P2A-4: Jobs, doors, rails, teleport
 
 | Change | Why | Tested |

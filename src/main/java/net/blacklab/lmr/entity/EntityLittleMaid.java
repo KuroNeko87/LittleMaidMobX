@@ -30,7 +30,7 @@ import net.blacklab.lmr.api.event.EventLMRE;
 import net.blacklab.lmr.api.item.IItemSpecialSugar;
 import net.blacklab.lmr.client.entity.EntityLittleMaidAvatarSP;
 import net.blacklab.lmr.client.sound.SoundLoader;
-import net.blacklab.lmr.client.sound.SoundRegistry;
+import net.blacklab.lmr.client.sound.Voices;
 import net.blacklab.lmr.api.mode.UtilModeFarmer;
 import net.blacklab.lmr.entity.ai.EntityAILMAttackArrow;
 import net.blacklab.lmr.entity.ai.EntityAILMAttackOnCollide;
@@ -339,6 +339,11 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	//モデル
 	protected String textureNameMain;
 	protected String textureNameArmor;
+	/** Armour looks of single pieces: feet, legs, chest, head. Null if the piece has the common one. */
+	private final String[] pieceNames = new String[4];
+	private static final String[] PIECE_TAGS = {"Feet", "Legs", "Chest", "Head"};
+	/** The voice her owner chose, see Voices. Empty: the voice of her look. */
+	private String voice = "";
 
 	public int playingTick = 0;
 
@@ -785,7 +790,46 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 	public void syncModelNames() {
 		syncNet(EnumPacketMode.SYNC_MODEL, LMRNetwork.modelContents(0, getModelNameMain()));
+		// This one is for all pieces. Those that are different follow.
 		syncNet(EnumPacketMode.SYNC_MODEL, LMRNetwork.modelContents(1, getModelNameArmor()));
+		for (int piece = 0; piece < 4; piece++) {
+			if (pieceNames[piece] != null) {
+				syncNet(EnumPacketMode.SYNC_MODEL, LMRNetwork.modelContents(2 + piece, pieceNames[piece]));
+			}
+		}
+	}
+
+	public String getVoice() {
+		return voice;
+	}
+
+	public void setVoice(String id) {
+		voice = id;
+	}
+
+	/** Says something in a voice that is still to be chosen. Only the player at the screen hears it. */
+	public boolean tryVoice(String id) {
+		if (id.equals(Voices.GAME)) {
+			playSound(EnumSound.living_daytime.DefaultValue, 1F);
+			return true;
+		}
+		if (!id.equals(Voices.SILENT)) {
+			for (EnumSound sound : VOICE_SAMPLES) {
+				Voices.Line line = Voices.line(Voices.find(id), sound, textureNameMain, getColor());
+				if (line != null) {
+					playVoice(line.event(), 1F);
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private static final EnumSound[] VOICE_SAMPLES = {EnumSound.Recontract, EnumSound.getCake, EnumSound.living_daytime, EnumSound.goodmorning,
+			EnumSound.findTarget_N, EnumSound.attack, EnumSound.laughter, EnumSound.hurt};
+
+	private void playVoice(String event, float pitch) {
+		world.playSound(posX, posY, posZ, new SoundEvent(new ResourceLocation(LittleMaidReengaged.DOMAIN + ":" + event)), getSoundCategory(), getSoundVolume(), pitch, false);
 	}
 
 	/** On the client to the server, on the server to everyone who can see her. */
@@ -1366,6 +1410,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			tag.setString("textureModelNameForClient", textureNameMain);
 			if (textureNameArmor == null) textureNameArmor = "default_Orign";
 			tag.setString("textureArmorNameForClient", textureNameArmor);
+			// The names are those of Firis's Patch, which always has four.
+			for (int piece = 0; piece < 4; piece++) {
+				tag.setString("textureArmorNameForClient" + PIECE_TAGS[piece], getModelNameArmor(piece));
+			}
 			tag.setBoolean("isMadeTextureNameFlag", isMadeTextureNameFlag);
 		});
 		savePart("home", () -> {
@@ -1406,6 +1454,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		// Everything new is in this group. 8.0.1.66 ignores it.
 		NBTTagCompound own = new NBTTagCompound();
 		own.setInteger("generation", generation);
+		if (!voice.isEmpty()) {
+			own.setString("voice", voice);
+		}
 		if (unreadData != null) {
 			own.setTag("unread", unreadData);
 		}
@@ -1416,6 +1467,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public void readEntityFromNBT(NBTTagCompound tag) {
 		NBTTagCompound own = tag.getCompoundTag("lmmx");
 		generation = own.getInteger("generation");
+		voice = own.getString("voice");
 		unreadData = own.hasKey("unread", 10) ? own.getCompoundTag("unread") : null;
 
 		boolean complete = savePart("entity", () -> super.readEntityFromNBT(tag));
@@ -1450,7 +1502,13 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			}
 			textureNameArmor = tag.getString("textureArmorNameForClient");
 			if (textureNameArmor.isEmpty()) {
-				textureNameArmor = "default_" + ModelManager.defaultModelName;
+				// Firis's Patch has no common one. That of the chest is the most visible.
+				String chest = tag.getString("textureArmorNameForClientChest");
+				textureNameArmor = chest.isEmpty() ? "default_" + ModelManager.defaultModelName : chest;
+			}
+			for (int piece = 0; piece < 4; piece++) {
+				String name = tag.getString("textureArmorNameForClient" + PIECE_TAGS[piece]);
+				pieceNames[piece] = name.isEmpty() || name.equals(textureNameArmor) ? null : name;
 			}
 			// "ColorB" is the name in Firis's Patch.
 			setColor(tag.getInteger(!tag.hasKey("Color") && tag.hasKey("ColorB") ? "ColorB" : "Color"));
@@ -1961,40 +2019,24 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				EnumSound enumsound = iterator.next();
 				LittleMaidReengaged.Debug("REQ %s", enumsound);
 
-				if (!SoundLoader.isFoundSoundpack()) {
-					playSound(enumsound.DefaultValue, lpitch);
-//					world.playSound(posX, posY, posZ, SoundEvent.REGISTRY.getObject(new ResourceLocation(enumsound.DefaultValue)), SoundCategory.VOICE, getSoundVolume(), lpitch, false);
+				Voices.Voice chosen = Voices.find(voice);
+				if (voice.equals(Voices.SILENT)) {
 					playingSound.remove(enumsound);
 					continue;
 				}
-
-				String sname = SoundRegistry.getSoundRegisteredName(enumsound, textureNameMain, getColor());
-				if (sname != null && SoundRegistry.getPathListFromRegisteredName(sname) == null) {
-					// Her voice pack names this sound but has no file for it.
-					sname = null;
-				}
-				LittleMaidReengaged.Debug("STC %s,%d/FRS %s", textureNameMain, getColor(), sname);
-
-				if (sname == null || sname.isEmpty()) {
-					playingSound.remove(enumsound);
-					continue;
-				}
-
-				if ((enumsound.index & 0xf00) == EnumSound.living_daytime.index) {
-					// LivingSound LivingVoiceRateを確認
-					Float ratio = SoundRegistry.getLivingVoiceRatio(sname);
-					if (ratio == null) ratio = LittleMaidReengaged.cfg_voiceRate;
-					// カットオフ
-					if (rand.nextFloat() > ratio) {
-						playingSound.remove(enumsound);
-						continue;
+				if (voice.equals(Voices.GAME) || chosen == null && !SoundLoader.isFoundSoundpack()) {
+					if (enumsound.DefaultValue != null && !enumsound.DefaultValue.isEmpty()) {
+						playSound(enumsound.DefaultValue, lpitch);
 					}
+					playingSound.remove(enumsound);
+					continue;
 				}
-
-				LittleMaidReengaged.Debug(String.format("id:%d, se:%04x-%s (%s)", getEntityId(), enumsound.index, enumsound.name(), sname));
-
-//				playSound(LittleMaidReengaged.DOMAIN+":"+sname, lpitch);
-				world.playSound(posX, posY, posZ, new SoundEvent(new ResourceLocation(LittleMaidReengaged.DOMAIN+":"+sname)), getSoundCategory(), getSoundVolume(), lpitch, false);
+				Voices.Line line = Voices.line(chosen, enumsound, textureNameMain, getColor());
+				boolean living = (enumsound.index & 0xf00) == EnumSound.living_daytime.index;
+				if (line != null && !(living && rand.nextFloat() > line.rate())) {
+					LittleMaidReengaged.Debug("id:%d, se:%04x-%s (%s)", getEntityId(), enumsound.index, enumsound.name(), line.event());
+					playVoice(line.event(), lpitch);
+				}
 				playingSound.remove(enumsound);
 			}
 //			LMM_LittleMaidMobNX.proxy.playLittleMaidSound(world, posX, posY, posZ, playingSound, getSoundVolume(), lpitch, false);
@@ -4009,6 +4051,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		}
 		// A new model brings its own armour.
 		textureNameArmor = textureData.getTextureName(1);
+		Arrays.fill(pieceNames, null);
 	}
 
 
@@ -4026,6 +4069,16 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		return textureNameArmor;
 	}
 
+	/** Of one piece: feet, legs, chest, head. */
+	public String getModelNameArmor(int piece) {
+		return pieceNames[piece] != null ? pieceNames[piece] : textureNameArmor;
+	}
+
+	public void setTextureNameArmor(int piece, String name) {
+		pieceNames[piece] = name.equals(textureNameArmor) ? null : name;
+		refreshModels();
+	}
+
 	public void setTextureNameMain(String modelNameMain) {
 		this.textureNameMain = modelNameMain;
 		refreshModels();
@@ -4033,6 +4086,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 	public void setTextureNameArmor(String modelNameArmor) {
 		this.textureNameArmor = modelNameArmor;
+		Arrays.fill(pieceNames, null);
 		refreshModels();
 	}
 
@@ -4042,6 +4096,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public void refreshModels() {
 		lookChanged = true;
 		setTextureBox(new TextureBoxBase[]{findLook(textureNameMain), findLook(textureNameArmor)});
+		for (int piece = 0; piece < 4; piece++) {
+			textureData.pieceBox[piece] = pieceNames[piece] == null ? null : findLook(pieceNames[piece]);
+		}
 		setTextureNames();
 
 		getModelConfigCompound().setSize();

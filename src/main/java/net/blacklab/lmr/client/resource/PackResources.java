@@ -17,6 +17,7 @@ import com.google.gson.JsonObject;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.client.sound.SoundLoader;
 import net.blacklab.lmr.client.sound.SoundRegistry;
+import net.blacklab.lmr.client.sound.Voices;
 import net.blacklab.lmr.pack.PackLibrary;
 import net.minecraft.client.resources.IResourcePack;
 import net.minecraft.client.resources.data.IMetadataSection;
@@ -64,19 +65,23 @@ public class PackResources implements IResourcePack {
 		return number < SoundLoader.count() ? number : -1;
 	}
 
+	private static void addSound(JsonObject all, String name, List<String> numbers) {
+		JsonArray files = new JsonArray();
+		numbers.forEach(number -> files.add(LittleMaidReengaged.DOMAIN + ":voice/" + number));
+		JsonObject sound = new JsonObject();
+		sound.add("sounds", files);
+		all.add(name, sound);
+	}
+
 	private static JsonObject soundList() {
 		JsonObject all = new JsonObject();
 		for (String name : SoundRegistry.getRegisteredNamesList()) {
 			List<String> numbers = SoundRegistry.getPathListFromRegisteredName(name);
-			if (numbers == null) {
-				continue;
+			if (numbers != null) {
+				addSound(all, name, numbers);
 			}
-			JsonArray files = new JsonArray();
-			numbers.forEach(number -> files.add(LittleMaidReengaged.DOMAIN + ":voice/" + number));
-			JsonObject sound = new JsonObject();
-			sound.add("sounds", files);
-			all.add(name, sound);
 		}
+		Voices.forEachName((name, numbers) -> addSound(all, name, numbers));
 		return all;
 	}
 

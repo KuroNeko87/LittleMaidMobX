@@ -25,7 +25,7 @@ Everything 8.0.1.66 can do. "Checked" means seen in the running original. "Runs"
 | Shoulder riding | `EntityLittleMaid` | No | P2A-4 | Runs |
 | Friend/foe list | `IFF`, `GuiIFF` | No | GUI-3 | Ported, not tested |
 | Armour on/off | `GuiButtonArmorToggle` | Shown | GUI-1 | Ported, not tested |
-| Looks, dyes | `GuiTextureSelect` | No | GUI-2 | Ported, not tested |
+| Looks, dyes | `GuiLookBrowser` | No | GUI-2 | Runs |
 | Voices | `SoundLoader` | Files are opened by the game. Not heard, no sound card | P2A-3 | Done, to be heard |
 | Spawn egg, register key, porter | `item` | Loaded | P2 | Egg runs |
 | 17 advancements | `advancements` | Two seen | P2 | One seen |

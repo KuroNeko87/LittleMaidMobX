@@ -80,7 +80,7 @@ public class RenderLittleMaid extends RenderModelMulti {
 			for (int i=0; i<4; i++) {
 				if (!lmm.maidInventory.armorItemInSlot(i).isEmpty()) {
 					int part = i;
-					ModelGuard.run(modelFATT.modelInner, () ->
+					withArmorModel(par1EntityLiving, partialTicks, part, () ->
 							render(par1EntityLiving, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, part));
 				}
 			}

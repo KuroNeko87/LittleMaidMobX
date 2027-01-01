@@ -9,6 +9,7 @@ import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.maidmodel.ModelConfigCompound;
 import net.blacklab.lmr.entity.maidmodel.ModelMultiBase;
 import net.blacklab.lmr.entity.maidmodel.TextureBox;
+import net.blacklab.lmr.entity.maidmodel.TextureBoxBase;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.maidmodel.IModelCaps;
 import net.blacklab.lmr.entity.maidmodel.IModelEntity;
@@ -134,8 +135,40 @@ public class RenderModelMulti extends RenderLiving {
 		renderModelMulti(par1EntityLiving, par2, par4, par6, par8, par9, fcaps);
 	}
 
+	/**
+	 * Each piece of armour may have a model of its own. It gets the same pose and settings as the others, and the usual models are back afterwards.
+	 */
+	protected void withArmorModel(EntityLivingBase entity, float partialTicks, int piece, Runnable action) {
+		ModelConfigCompound look = ((IModelEntity) entity).getModelConfigCompound();
+		ModelMultiBase inner = look.pieceModel[0][piece];
+		ModelMultiBase outer = look.pieceModel[1][piece];
+		if (inner == null || inner == look.textureModel[1] && outer == look.textureModel[2]) {
+			ModelGuard.run(modelFATT.modelInner, action);
+			return;
+		}
+		ModelMultiBase usualInner = look.textureModel[1];
+		ModelMultiBase usualOuter = look.textureModel[2];
+		look.textureModel[1] = inner;
+		look.textureModel[2] = outer;
+		try {
+			ModelGuard.run(inner, () -> {
+				setModelValues(entity, 0D, 0D, 0D, 0F, partialTicks, fcaps);
+				action.run();
+			});
+		} finally {
+			look.textureModel[1] = usualInner;
+			look.textureModel[2] = usualOuter;
+			setModelValues(entity, 0D, 0D, 0D, 0F, partialTicks, fcaps);
+		}
+	}
+
 	/** A model has failed since she got her look. */
 	private static boolean changed(ModelConfigCompound look) {
+		for (TextureBoxBase piece : look.pieceBox) {
+			if (piece != null && piece.isBroken()) {
+				return true;
+			}
+		}
 		return look.textureBox[0].isBroken() || look.textureBox[1].isBroken()
 				|| look.textureBox[0] instanceof TextureBox && !((TextureBox) look.textureBox[0]).uses(look.textureModel[0]);
 	}
