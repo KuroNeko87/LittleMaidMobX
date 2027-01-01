@@ -129,6 +129,7 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | PACK-010 | Models of ModchuLib v21d with MultiModelSet v30b, beside 48 packs | **Passes**, game: 319 looks |
 | PACK-011 | 66 packs at once: 443 looks with and without armour, 103 more that are only armour or only wild, each in eight poses, looked at by eye | 41 had no head (LMMX-093). **Now passes**, game. Cirno of ymntSet has her ribbons above her head: the numbers in her pack say so |
 | PACK-012 | 102 packs at once, among them 36 from 2012 to 2014: 571 looks with and without armour, each in eight poses, looked at by eye | Stef was broken after sneaking (LMMX-095). **Now passes**, game |
+| PACK-013 | The example maid of the guide, compiled with only the JAR for Forge: as zip on Forge, as unpacked folder on Cleanroom, with armour, glowing eyes and a picture changed while the game runs | **Passes**, game |
 | PACK-008 | Armour of the built-in looks, in the world and in the list | Same picture as before the change |
 
 ## Addons

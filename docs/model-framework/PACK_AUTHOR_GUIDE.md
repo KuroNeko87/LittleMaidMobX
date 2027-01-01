@@ -1,6 +1,8 @@
 # For pack authors
 
-What the mod reads, and how to make it. For players: [Packs](../guide/PACKS.md).
+What the mod reads, in short. For players: [Packs](../guide/PACKS.md).
+
+**New to this?** [Make your own maid](https://github.com/KuroNeko87/LittleMaidMobX/wiki/Making-Your-Own) goes step by step, with the cat maid in [example](example).
 
 ## Texture packs
 
@@ -14,8 +16,8 @@ assets/minecraft/textures/entity/littleMaid/<Name>_<Model>/<anything>_<number>.p
 |---|---|
 | 0 to f | Contract maid in wool colour order |
 | 30 to 3f | Wild maid |
-| 40, 50 | Armour, inner and outer |
-| 60, 70 | Glowing eyes, contract and wild |
+| 40, 50 | Armour, inner and outer. The name before the number is the material: `leather`, `chainmail`, `iron`, `diamond`, `gold`, or `default` for the rest |
+| 60 to 6f, 70 to 7f | Glowing eyes, contract and wild, by colour |
 | 20 | Inventory background |
 
 `<Model>` is the part after the last underscore, for example `Orign`, `SR2` or `Aug`.
@@ -23,6 +25,14 @@ assets/minecraft/textures/entity/littleMaid/<Name>_<Model>/<anything>_<number>.p
 ## Model packs
 
 Class names start with `ModelLittleMaid_` or `ModelMulti_`. Extend `net.blacklab.lmr.entity.maidmodel.ModelLittleMaidBase` for new work. Old packs for `MMM_` and `mmmlibx` classes are converted while loading. Packs for Firis classes and packs that use the short class names of 1.6 are planned.
+
+The mod's JAR for regular Forge is enough to compile against, and the result works with both loaders:
+
+```
+javac --release 8 -encoding UTF-8 -cp LittleMaidMobX-8.2.1-forge-14.23.5.2860.jar -d MyPack ModelLittleMaid_Neko.java
+```
+
+The mod calls only the constructor with one `float`. An unpacked folder in `LittleMaidPacks` works like a zip.
 
 Players must approve packs with code. Keep your files unchanged after release: every change asks the player again.
 
