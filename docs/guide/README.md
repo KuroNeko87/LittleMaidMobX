@@ -77,4 +77,4 @@ With the preset Enhanced there is also the **Maid's Totem.** Somewhere in her in
 
 ## Classic or Enhanced
 
-**Classic** plays like the old mod. **Enhanced** adds comfort: calling maids, the totem, shields, breeding, sorting, guarding. List of mods, LittleMaidMobX, "Config". You can change it at any time, the world stays the same. [All settings](../SETTINGS.md)
+**Classic** plays like the old mod. **Enhanced** adds comfort: calling maids and the totem, and maids who use shields, stand guard, breed farm animals and sort chests. List of mods, LittleMaidMobX, "Config". You can change it at any time, the world stays the same. [All settings](../SETTINGS.md)
