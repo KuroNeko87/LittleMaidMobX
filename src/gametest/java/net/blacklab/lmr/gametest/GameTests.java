@@ -54,6 +54,7 @@ public class GameTests {
 	private final List<GameTest> tests = new ArrayList<>();
 	private final List<GameTest> running = new ArrayList<>();
 	private final List<String> errors = Collections.synchronizedList(new ArrayList<>());
+	private final Endurance.Times times = new Endurance.Times();
 	private MinecraftServer server;
 	private Preset preset;
 	private int pens;
@@ -101,6 +102,9 @@ public class GameTests {
 		}
 		if (AGAIN) {
 			tests.addAll(Saved.afterRestart(DimensionManager.getWorld(0)));
+		} else if (Endurance.MINUTES > 0) {
+			tests.addAll(Endurance.all());
+			server.getCommandManager().executeCommand(server, "gamerule randomTickSpeed 3");
 		} else {
 			tests.addAll(Tests.all());
 			if (!OtherMods.present()) {
@@ -116,8 +120,15 @@ public class GameTests {
 
 	@SubscribeEvent
 	public void tick(TickEvent.ServerTickEvent event) {
-		if (event.phase != TickEvent.Phase.END || over) {
+		if (event.phase == TickEvent.Phase.START) {
+			times.before();
 			return;
+		}
+		if (over) {
+			return;
+		}
+		if (Endurance.MINUTES > 0) {
+			times.after(DimensionManager.getWorld(0));
 		}
 		// The server thinks it is late and goes on without a pause.
 		Field time = ObfuscationReflectionHelper.findField(MinecraftServer.class, "field_175591_ab");
@@ -152,7 +163,7 @@ public class GameTests {
 	/** As late as possible: nothing changes between this and the last save of the world. */
 	@Mod.EventHandler
 	public void stopping(FMLServerStoppingEvent event) throws IOException {
-		if (!AGAIN) {
+		if (!AGAIN && Endurance.MINUTES == 0) {
 			Saved.remember();
 		}
 	}

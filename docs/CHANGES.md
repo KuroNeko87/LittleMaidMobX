@@ -4,6 +4,16 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## P6: Audit and speed
+
+| Change | Why | Tested |
+|---|---|---|
+| **A book with nonsense in it cannot stop the server** | Found with SpotBugs, a program that searches for faults: a negative number for her arm was accepted (LMMX-088) | Game |
+| Her stand-in gets the skills that MineFantasy Reforged gives to players. Done by name, for this mod only | Otherwise an error for every blow (LMMX-089). Telling all mods that a player has joined would do much more than wanted | 40 tests beside it, no message left |
+| The game tests have a mode for a long time and many maids | The target "two hours in the pack without an error" needed a way to measure it | Two hours, see [PERFORMANCE](PERFORMANCE.md) |
+
+Of 502 places that SpotBugs named, 54 could have been real faults and were read. One was. The others are matters of style or old code that is right.
+
 ## P5: Together with other mods
 
 Tested with 75 mods of the pack Primitive Start, see [INTEROPERABILITY_MATRIX](INTEROPERABILITY_MATRIX.md).

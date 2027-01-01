@@ -26,7 +26,8 @@
 | GUI-5 | Done. Addon API with an example |
 | P4 | Done. `gradlew gameTest` runs 108 tests on a real server |
 | P5 | Done. 75 mods of Primitive Start together, server and client. Six faults found and repaired |
-| **P6** | **Next: audit and speed** |
+| P6 | Done. All targets met, two hours with 74 mods without an error |
+| **P7, GUI-7** | **Next: guide and screenshots** |
 
 ## Blocked or left for later
 
@@ -51,7 +52,7 @@
 - `/lmmx` answers in English only.
 - The Maid Manager cannot call maids who are far away or in another dimension.
 
-Tested on Cleanroom 0.7.21 only, on Linux. The build with its unit tests also passes on Windows.
+Tested on Cleanroom 0.7.21, and on 0.7.14 with the game tests on a server (99 of 99), on Linux. The build with its unit tests also passes on Windows.
 
 Rarely, the game can freeze while leaving a single-player world. This is the game's own fault and comes after the world is saved, see LMMX-054.
 

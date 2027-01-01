@@ -470,6 +470,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			EntityPlayer avatar = world.isRemote ? new EntityLittleMaidAvatarSP(world, this) : new EntityLittleMaidAvatarMP(world, this);
 			avatar.experienceTotal = savedAvatarExperience;
 			maidAvatar = avatar;
+			if (!world.isRemote) {
+				StandInSetup.prepare(avatar);
+			}
 			getAvatarIF().getValue();
 			return true;
 		} catch (RuntimeException | LinkageError e) {
@@ -4288,7 +4291,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	 *  利き腕の設定
 	 */
 	public void setDominantArm(int pindex) {
-		if (mstatSwingStatus.length <= pindex) return;
+		if (pindex < 0 || mstatSwingStatus.length <= pindex) return;
 		if (maidDominantArm == pindex) return;
 		for (SwingStatus lss : mstatSwingStatus) {
 			lss.index = lss.lastIndex = -1;

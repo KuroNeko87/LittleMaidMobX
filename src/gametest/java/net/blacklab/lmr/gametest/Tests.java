@@ -408,6 +408,14 @@ final class Tests {
 			that(maid.isMaidWait(), "she does not wait");
 			return null;
 		});
+		test("REG-051", "Nonsense in a book does not stop the server", 10, pen -> {
+			EntityLittleMaid maid = pen.maid(0, 0, "Escorter", "{}", "stick", 1);
+			ItemStack book = Pen.item("writable_book", 1);
+			book.setTagCompound(Pen.tag("{pages:[\"dominantArm:-1;dominantArm:99;color:-7;color:x;texture:;armor:no_such_thing;;:::\"]}"));
+			Pen.use(pen.owner(1, 0), maid, book);
+			that(maid.getDominantArm() >= 0 && maid.getDominantArm() < 2, "arm " + maid.getDominantArm());
+			return always(3, maid::isEntityAlive, "she is gone");
+		});
 		test("REG-047", "What a command or another mod puts into her empty hand does not vanish", 5, pen -> {
 			EntityLittleMaid maid = pen.maid(0, 0, "Escorter", "{}");
 			maid.setHeldItem(EnumHand.MAIN_HAND, Pen.item("diamond", 5));
