@@ -45,6 +45,7 @@ public class GuiMaidManager extends GuiBrowser<MaidList.Entry> {
 	private final MaidDoll doll;
 	private boolean complete;
 	private boolean mayCall;
+	private boolean farOrders;
 	private boolean showDead;
 	private int untilNext;
 	private GuiButton callAll;
@@ -78,6 +79,7 @@ public class GuiMaidManager extends GuiBrowser<MaidList.Entry> {
 		if ((part[0] & MaidList.LAST) != 0) {
 			complete = true;
 			mayCall = (part[0] & MaidList.MAY_CALL) != 0;
+			farOrders = (part[0] & MaidList.FAR_ORDERS) != 0;
 			maids = new ArrayList<>(arriving);
 			// Not by distance: a row must not move away under the mouse.
 			maids.sort(Comparator.comparingInt((MaidList.Entry maid) -> group(maid.state())).thenComparing(MaidList.Entry::name, String.CASE_INSENSITIVE_ORDER)
@@ -215,7 +217,7 @@ public class GuiMaidManager extends GuiBrowser<MaidList.Entry> {
 
 	private boolean canDo(MaidList.Entry maid, int column) {
 		if (!here(maid)) {
-			return false;
+			return column == 1 && farOrders && !maid.strike() && (maid.state() == MaidState.LOADED || maid.state() == MaidState.UNLOADED);
 		}
 		return column == 0 ? distanceSq(maid) <= REACH_SQ : !maid.strike() && (column == 1 || mayCall);
 	}
@@ -245,7 +247,8 @@ public class GuiMaidManager extends GuiBrowser<MaidList.Entry> {
 		String[] keys = {"open", maid.waiting() ? "follow" : "wait", "call"};
 		String text = I18n.format("littleMaidMob.gui.manager." + keys[column]);
 		if (canDo(maid, column)) {
-			return Collections.singletonList(text);
+			return here(maid) || maid.state() == MaidState.LOADED ? Collections.singletonList(text)
+					: Arrays.asList(text, TextFormatting.GRAY + I18n.format("littleMaidMob.gui.manager.later"));
 		}
 		String why = maid.state() != MaidState.LOADED ? "away" : maid.dimension() != mc.player.dimension ? "otherdimension" : column == 0 ? "open.far" : "strike";
 		return Arrays.asList(TextFormatting.GRAY + text, TextFormatting.RED + I18n.format("littleMaidMob.gui.manager." + why));
@@ -259,7 +262,7 @@ public class GuiMaidManager extends GuiBrowser<MaidList.Entry> {
 			return work(maid);
 		}
 		String state = I18n.format("littleMaidMob.gui.manager.state." + maid.state().name().toLowerCase(Locale.ROOT));
-		return maid.state() == MaidState.UNLOADED ? state + " (" + work(maid) + ")" : state;
+		return maid.state() == MaidState.UNLOADED ? state + " (" + work(maid) + (maid.ordered() ? ", " + I18n.format("littleMaidMob.gui.manager.ordered") : "") + ")" : state;
 	}
 
 	private static String work(MaidList.Entry maid) {

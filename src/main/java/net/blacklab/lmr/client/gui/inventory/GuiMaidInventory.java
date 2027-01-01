@@ -27,6 +27,7 @@ import net.blacklab.lmr.entity.experience.ExperienceUtil;
 import net.blacklab.lmr.inventory.ContainerInventoryLittleMaid;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
 import net.blacklab.lmr.network.EnumPacketMode;
+import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.util.helper.NetworkHelper;
 import net.minecraft.block.material.Material;
 import net.blacklab.lmr.util.manager.ModelManager;
@@ -205,7 +206,7 @@ public class GuiMaidInventory extends GuiContainer {
 	}
 
 	private boolean hasRedstone() {
-		return mc.player.capabilities.isCreativeMode || mc.player.inventory.hasItemStack(new ItemStack(Items.REDSTONE));
+		return !Rule.TRACER.isOnHere() || mc.player.capabilities.isCreativeMode || mc.player.inventory.hasItemStack(new ItemStack(Items.REDSTONE));
 	}
 
 	private List<String> movementTooltip() {
@@ -213,7 +214,7 @@ public class GuiMaidInventory extends GuiContainer {
 		text.add(I18n.format("littleMaidMob.gui.button.movement", movementName(entitylittlemaid.getMovement())));
 		int next = nextMovement();
 		text.add(TextFormatting.GRAY + I18n.format("littleMaidMob.gui.button.movement.next", movementName(next)));
-		if (entitylittlemaid.getMovement() == EntityLittleMaid.MOVE_FREEDOM) {
+		if (Rule.TRACER.isOnHere() && entitylittlemaid.getMovement() == EntityLittleMaid.MOVE_FREEDOM) {
 			text.add((next == EntityLittleMaid.MOVE_TRACER ? TextFormatting.GRAY : TextFormatting.RED) + I18n.format("littleMaidMob.gui.button.movement.redstone"));
 		}
 		return text;
@@ -635,7 +636,7 @@ public class GuiMaidInventory extends GuiContainer {
 
 	/** One bit for each colour the player has a dye for. */
 	private int availableColors() {
-		if (mc.player.capabilities.isCreativeMode) {
+		if (!Rule.DYES.isOnHere() || mc.player.capabilities.isCreativeMode) {
 			return 0xffff;
 		}
 		int colors = 0;

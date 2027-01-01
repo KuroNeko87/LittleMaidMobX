@@ -16,6 +16,9 @@ public enum EnumPacketMode {
 	/** What he wants from one of his maids or from all. Action, UUID of the maid. See MaidList. */
 	SERVER_MAID_ACTION		(0x05, false,  true, false),
 
+	/** Which rules are in force. One bit each, see Rules. */
+	CLIENT_RULES			(0x06, false, false,  true),
+
 	/** She died. */
 	CLIENT_ONDEATH			(0x12,  true, false,  true),
 

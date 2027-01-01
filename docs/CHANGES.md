@@ -4,6 +4,26 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## P3: Classic and Enhanced
+
+| Change | Why | Tested |
+|---|---|---|
+| **A choice between Classic and Enhanced.** Classic is the default and plays as before | D-P0-07, ADR-0015 | Unit, and game |
+| **Every difference has its own switch**, in "Config" in the list of mods. It counts at once. All of them are in [SETTINGS](SETTINGS.md) | Nobody has to take the whole package | Game, English and Japanese |
+| A server's rules count for its players, who can look at them | Otherwise a screen would offer what the server refuses | Game: two players, changed while they play |
+| `/lmmx rules`, `preset` and `rule` for operators | A dedicated server has no screen | Game: also with wrong words |
+| Enhanced: new colours and Tracer are free | D-P0-13, D-GUI-02 | Game |
+| Enhanced: the first nine slots of a new maid are protected | D-GUI-03 | Game: hired with a cake |
+| Enhanced: a boost costs as much sugar as it says | D-AI-04. It was meant like this, but 8.0.1.66 took the smaller instead of the larger number | Game: nine meals, 9 pieces in Classic, 27 in Enhanced with a boost of 3 |
+| Enhanced: maids protect themselves, then you, then each other | D-AI-01. In Classic she fights whoever is next to you, even if another one is hitting her | Game: four husks, both presets |
+| Enhanced: "wait" and "go on" for maids who are far away | D-GUI-04 | Game: after a restart, obeyed when loaded. Another player's order ignored. No chunk loaded |
+| **Calling maids belongs to Enhanced now.** In Classic the buttons are gone until you switch `CallMaids` on | D-ADD-01 | Game |
+| "Config" opens these settings. The list of packs is the button beside the preset | One place for both | Game |
+
+**If you used an earlier 8.2.0-dev:** your file says `CallMaids=true` and `TeleportToOwner=true`. That counts as "on". Set them to "Preset" if they shall follow it.
+
+**For addon authors:** `Rule.X.isOn()` on the server, `isOnHere()` for screens. `LittleMaidReengaged.cfg_teleport` and `cfg_callMaids` are gone.
+
 ## After GUI-4
 
 | Change | Why | Tested |

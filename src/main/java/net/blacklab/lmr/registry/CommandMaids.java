@@ -7,6 +7,10 @@ import java.util.Locale;
 
 import javax.annotation.Nullable;
 
+import net.blacklab.lmr.rules.Choices;
+import net.blacklab.lmr.rules.Preset;
+import net.blacklab.lmr.rules.Rule;
+import net.blacklab.lmr.rules.Rules;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.ICommandSender;
@@ -17,7 +21,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.WorldServer;
 
-/** For operators: shows what the registry knows and brings missing maids back. */
+/** For operators: shows what the registry knows, brings missing maids back, and sets the rules. */
 public class CommandMaids extends CommandBase {
 
 	private static final int PAGE = 10;
@@ -29,7 +33,7 @@ public class CommandMaids extends CommandBase {
 
 	@Override
 	public String getUsage(ICommandSender sender) {
-		return "/lmmx list [page] | missing | info <id> | recover <id> [confirm]";
+		return "/lmmx list [page] | missing | info <id> | recover <id> [confirm] | rules | preset <Classic|Enhanced> | rule <name> <preset|on|off>";
 	}
 
 	@Override
@@ -60,6 +64,23 @@ public class CommandMaids extends CommandBase {
 			say(sender, maid.copy == null ? "No copy of her data." : "Copy of her data: " + age(server, maid.copyTime) + " old.");
 		} else if (action.equals("recover") && (args.length == 2 || args.length == 3 && args[2].equals("confirm"))) {
 			recover(server, sender, registry, find(registry, args[1]), args.length == 3);
+		} else if (action.equals("rules") && args.length == 1) {
+			Choices choices = Rules.now();
+			say(sender, "Preset: " + choices.preset.key);
+			for (Rule rule : Rule.values()) {
+				say(sender, rule.key + ": " + Choices.word(choices.isOn(rule)) + (choices.own(rule) == null ? " (preset)" : ""));
+			}
+		} else if (action.equals("preset") && args.length == 2 && Preset.byKey(args[1]) != null) {
+			Rules.change(Rules.now().with(Preset.byKey(args[1])));
+			notifyCommandListener(sender, this, "Preset: %s", Rules.now().preset.key);
+		} else if (action.equals("rule") && args.length == 3 && Rule.byKey(args[1]) != null) {
+			Rule rule = Rule.byKey(args[1]);
+			try {
+				Rules.change(Rules.now().with(rule, Choices.parse(args[2])));
+			} catch (IllegalArgumentException e) {
+				throw new WrongUsageException(getUsage(sender));
+			}
+			notifyCommandListener(sender, this, "%s: %s", rule.key, Choices.word(rule.isOn()));
 		} else {
 			throw new WrongUsageException(getUsage(sender));
 		}
@@ -125,7 +146,20 @@ public class CommandMaids extends CommandBase {
 	@Override
 	public List<String> getTabCompletions(MinecraftServer server, ICommandSender sender, String[] args, @Nullable BlockPos target) {
 		if (args.length == 1) {
-			return getListOfStringsMatchingLastWord(args, "list", "missing", "info", "recover");
+			return getListOfStringsMatchingLastWord(args, "list", "missing", "info", "recover", "rules", "preset", "rule");
+		}
+		if (args.length == 2 && args[0].equals("preset")) {
+			return getListOfStringsMatchingLastWord(args, Preset.CLASSIC.key, Preset.ENHANCED.key);
+		}
+		if (args.length == 2 && args[0].equals("rule")) {
+			List<String> keys = new ArrayList<>();
+			for (Rule rule : Rule.values()) {
+				keys.add(rule.key);
+			}
+			return getListOfStringsMatchingLastWord(args, keys);
+		}
+		if (args.length == 3 && args[0].equals("rule")) {
+			return getListOfStringsMatchingLastWord(args, "preset", "on", "off");
 		}
 		if (args.length == 2 && (args[0].equals("info") || args[0].equals("recover"))) {
 			List<String> ids = new ArrayList<>();

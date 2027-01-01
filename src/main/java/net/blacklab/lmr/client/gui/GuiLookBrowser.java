@@ -12,6 +12,7 @@ import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.maidmodel.TextureBox;
 import net.blacklab.lmr.network.EnumPacketMode;
 import net.blacklab.lmr.pack.PackFile;
+import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -262,7 +263,7 @@ public class GuiLookBrowser extends GuiBrowser<TextureBox> {
 			String name = I18n.format("item.fireworksCharge." + EnumDyeColor.byMetadata(column).getTranslationKey());
 			if (column == maid.getColor()) {
 				text.add(I18n.format("littleMaidMob.gui.browser.hercolor", name));
-			} else if (mc.player.capabilities.isCreativeMode) {
+			} else if (!Rule.DYES.isOnHere() || mc.player.capabilities.isCreativeMode) {
 				text.add(name);
 			} else if (mayHave(column)) {
 				text.add(I18n.format("littleMaidMob.gui.browser.dye", name));

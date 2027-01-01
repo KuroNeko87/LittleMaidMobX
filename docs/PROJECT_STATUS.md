@@ -18,7 +18,8 @@
 | GUI-3 | Done. Movement, temper, whom she fights, protected slots |
 | GUI-4 | Done. Maid Manager and "call all maids" |
 | First manual session | Done. Everything fine except missing models, now fixed (LMMX-073) |
-| **P3** | **Next: presets Classic and Enhanced. Needs approval** |
+| P3 | Done. Classic and Enhanced, settings screen, rules for servers |
+| **P3B** | **Next: the approved ideas for Enhanced. Needs approval** |
 
 ## Blocked or left for later
 
@@ -42,7 +43,7 @@
 - A maid is known to the registry after her area has been loaded once with this version.
 - A recovered maid is as she was at her last copy, up to one minute before she was last seen.
 - `/lmmx` answers in English only.
-- The Maid Manager gives no orders to maids who are far away or in another dimension.
+- The Maid Manager cannot call maids who are far away or in another dimension.
 
 Tested on Cleanroom 0.7.21 only, on Linux. The build with its unit tests also passes on Windows.
 

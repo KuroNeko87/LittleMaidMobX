@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.pathnavigate.MaidMoveNodeProcessor;
+import net.blacklab.lmr.rules.Rule;
 import net.minecraft.entity.ai.EntityAIBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.pathfinding.PathNodeType;
@@ -40,7 +40,7 @@ public class EntityAILMTeleport extends EntityAIBase {
 	@Override
 	public boolean shouldExecute() {
 		EntityPlayer owner = maid.getMaidMasterEntity();
-		if (!LittleMaidReengaged.cfg_teleport || owner == null || !mayLeave()) {
+		if (!Rule.TELEPORT.isOn() || owner == null || !mayLeave()) {
 			nearestSq = Double.MAX_VALUE;
 			return false;
 		}

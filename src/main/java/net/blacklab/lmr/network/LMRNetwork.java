@@ -12,6 +12,7 @@ import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.registry.MaidManager;
 import net.blacklab.lmr.registry.TargetSettings;
+import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.util.IFF;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.blacklab.lmr.util.helper.NetworkHelper;
@@ -201,12 +202,12 @@ public class LMRNetwork {
 		}
 	}
 
-	/** One dye for one change of colour. No dye, no change. Creative mode is free. */
+	/** One dye for one change of colour. No dye, no change. Free in creative mode, or if the rules say so. */
 	private static void dye(EntityPlayer owner, EntityLittleMaid maid, int color) {
 		if (color < 0 || color > 15 || color == maid.getColor()) {
 			return;
 		}
-		if (!owner.capabilities.isCreativeMode) {
+		if (Rule.DYES.isOn() && !owner.capabilities.isCreativeMode) {
 			ItemStack dye = findDye(owner, 15 - color);
 			if (dye.isEmpty()) {
 				return;

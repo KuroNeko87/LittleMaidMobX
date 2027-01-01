@@ -19,6 +19,7 @@ import net.blacklab.lmr.entity.EntityMarkerDummy;
 import net.blacklab.lmr.entity.renderfactory.RenderFactoryLittleMaid;
 import net.blacklab.lmr.entity.renderfactory.RenderFactoryMarkerDummy;
 import net.blacklab.lmr.entity.renderfactory.RenderFactoryModelSelect;
+import net.blacklab.lmr.rules.Rules;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.IFF;
 import net.blacklab.lmr.util.helper.NetworkHelper;
@@ -204,6 +205,10 @@ public class ProxyClient extends ProxyCommon
 			EnumSound lsound = EnumSound.getEnumSound(NetworkHelper.getIntFromPacket(contents, 1));
 			lemaid.setSwinging(larm, lsound, NetworkHelper.getIntFromPacket(contents, 5)==1);
 //			mod_LMM_littleMaidMob.Debug(String.format("SwingSound:%s", lsound.name()));
+			break;
+
+		case CLIENT_RULES :
+			Rules.hear(contents);
 			break;
 
 		case CLIENT_MAIDS :

@@ -11,6 +11,7 @@ import net.blacklab.lmr.entity.EntityLittleMaidAvatarMP;
 import net.blacklab.lmr.entity.IEntityLittleMaidAvatar;
 import net.blacklab.lmr.entity.mode.EntityMode_Basic;
 import net.blacklab.lmr.network.LMRNetwork;
+import net.blacklab.lmr.rules.Rules;
 import net.blacklab.lmr.util.IFF;
 import net.blacklab.lmr.util.helper.ItemHelper;
 import net.minecraft.entity.Entity;
@@ -130,6 +131,7 @@ public class EventHookLMRE
 	@SubscribeEvent
 	public void onLogin(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent event) {
 		IFF.readItems(event.player.getUniqueID());
+		Rules.tell(event.player);
 	}
 
 	@SubscribeEvent

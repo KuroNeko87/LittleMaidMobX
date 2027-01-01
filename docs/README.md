@@ -14,6 +14,7 @@
 | LittleMaidReBirth | [Audit](upstream/LMRB_ARCHITECTURY_AUDIT.md), [change list](upstream/LMRB_COMMIT_LEDGER.csv), [candidates](upstream/BACKPORT_CANDIDATES.md), [same problem compared](upstream/UPSTREAM_FIX_COMPARISON.md) |
 | Addons for Firis's Patch | [Compared](upstream/ADDON_COMPARISON.md) |
 | Model, texture and voice packs | [Architecture](model-framework/ARCHITECTURE.md), [loaders compared](model-framework/LOADER_COMPARISON.md), [old classes](model-framework/LEGACY_API.md), [each pack](model-framework/PACK_COMPATIBILITY.csv), [security](model-framework/SECURITY.md), [benchmarks](model-framework/BENCHMARKS.md), [native format](model-framework/NATIVE_FORMAT.md), [for authors](model-framework/PACK_AUTHOR_GUIDE.md) |
+| Settings | [All settings, Classic and Enhanced](SETTINGS.md) |
 | Interface | [What we need](gui/GUI_FEATURE_PARITY.md), [Maid Manager](gui/MAID_MANAGER_ARCHITECTURE.md) |
 | Saved worlds | [SAVE_COMPATIBILITY](SAVE_COMPATIBILITY.md) |
 | Other mods | [INTEROPERABILITY_MATRIX](INTEROPERABILITY_MATRIX.md) |

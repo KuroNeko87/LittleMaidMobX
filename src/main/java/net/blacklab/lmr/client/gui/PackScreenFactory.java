@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraftforge.fml.client.IModGuiFactory;
 
-/** The "Config" button in the list of mods opens the list of packs. */
+/** The "Config" button in the list of mods opens the rules. The list of packs is one click away. */
 public class PackScreenFactory implements IModGuiFactory {
 
 	@Override
@@ -20,7 +20,7 @@ public class PackScreenFactory implements IModGuiFactory {
 
 	@Override
 	public GuiScreen createConfigGui(GuiScreen parent) {
-		return new GuiPackList(parent);
+		return new GuiRules(parent);
 	}
 
 	@Override

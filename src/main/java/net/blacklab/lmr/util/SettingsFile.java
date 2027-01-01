@@ -68,6 +68,20 @@ public class SettingsFile {
 		}
 	}
 
+	public String getText(String name, String defaultValue) {
+		return get(name, defaultValue);
+	}
+
+	public void set(String name, String value) {
+		values.put(name, value);
+	}
+
+	/** The value makes no sense. */
+	public void complain(String name, String defaultValue) {
+		LittleMaidReengaged.LOGGER.warn("Setting {} cannot be \"{}\". Using {}", name, values.get(name), defaultValue);
+		values.put(name, defaultValue);
+	}
+
 	private String get(String name, String defaultValue) {
 		return values.computeIfAbsent(name, n -> defaultValue);
 	}

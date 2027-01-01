@@ -6,11 +6,11 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
-import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.network.EnumPacketMode;
 import net.blacklab.lmr.network.LMRNetwork;
 import net.blacklab.lmr.network.MaidList;
+import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
@@ -51,7 +51,7 @@ public final class MaidManager {
 				list.add(entry(record, player));
 			}
 		}
-		for (byte[] part : MaidList.write(list, LittleMaidReengaged.cfg_callMaids)) {
+		for (byte[] part : MaidList.write(list, Rule.CALL.isOn(), Rule.FAR_ORDERS.isOn())) {
 			LMRNetwork.sendToClient(EnumPacketMode.CLIENT_MAIDS, player, part);
 		}
 	}
@@ -69,7 +69,7 @@ public final class MaidManager {
 		if (maid != null) {
 			return new MaidList.Entry(record.maid, maid.getName(), record.state, maid.getModelNameMain(), maid.getColor(),
 					maid.getMaidModeString(maid.getMaidModeInt()), maid.getMovement(), maid.isMaidWait(), !maid.isContractEX(),
-					maid.getHealth(), maid.getMaxHealth(), record.dimension, dimension, new BlockPos(maid), 0);
+					maid.getHealth(), maid.getMaxHealth(), record.dimension, dimension, new BlockPos(maid), 0, false);
 		}
 		// What she did when she left is in her last copy.
 		NBTTagCompound last = record.copy != null ? record.copy : new NBTTagCompound();
@@ -77,8 +77,9 @@ public final class MaidManager {
 		long ticks = Math.max(0, player.world.getTotalWorldTime() - record.seen);
 		MaidState state = record.state == MaidState.LOADED ? MaidState.UNLOADED : record.state;
 		return new MaidList.Entry(record.maid, record.name, state, record.look, record.color, last.getString("Mode"), movement,
-				last.getBoolean("Wait"), last.hasKey("LimitCount") && last.getInteger("LimitCount") <= 0, record.health, 0F,
-				record.dimension, dimension, record.position, (int) Math.min(Integer.MAX_VALUE, Math.max(1, ticks / 20)));
+				record.order == MaidRecord.NO_ORDER ? last.getBoolean("Wait") : record.order == MaidRecord.WAIT, last.hasKey("LimitCount") && last.getInteger("LimitCount") <= 0, record.health, 0F,
+				record.dimension, dimension, record.position, (int) Math.min(Integer.MAX_VALUE, Math.max(1, ticks / 20)),
+				record.order != MaidRecord.NO_ORDER);
 	}
 
 	private static String dimensionName(int dimension) {
@@ -95,6 +96,11 @@ public final class MaidManager {
 		}
 		MaidRecord record = MaidRegistry.of(owner.world).get(id);
 		EntityLittleMaid maid = record == null ? null : find(record);
+		if (record != null && Rule.FAR_ORDERS.isOn() && (action == MaidList.WAIT || action == MaidList.FOLLOW)
+				&& CommonHelper.getPlayerUUID(owner).equals(record.owner) && (maid == null || maid.world != owner.world)) {
+			orderFromAfar(record, maid, action == MaidList.WAIT, owner);
+			return;
+		}
 		if (maid == null || !hears(maid, owner)) {
 			return;
 		}
@@ -115,7 +121,7 @@ public final class MaidManager {
 			}
 			break;
 		case MaidList.CALL:
-			if (LittleMaidReengaged.cfg_callMaids && !call(maid, owner)) {
+			if (Rule.CALL.isOn() && !call(maid, owner)) {
 				owner.sendMessage(new TextComponentTranslation("littleMaidMob.chat.manager.cannot", maid.getDisplayName()));
 			}
 			break;
@@ -124,12 +130,23 @@ public final class MaidManager {
 		}
 	}
 
+	/** @param maid null if she is not in the world. Then she is told when she is back */
+	private static void orderFromAfar(MaidRecord record, EntityLittleMaid maid, boolean wait, EntityPlayer owner) {
+		if (maid == null) {
+			if (record.state == MaidState.UNLOADED || record.state == MaidState.LOADED) {
+				MaidRegistry.of(owner.world).order(record, wait ? MaidRecord.WAIT : MaidRecord.GO_ON);
+			}
+		} else if (maid.isEntityAlive() && maid.isContractEX() && maid.isMaidContractOwner(owner)) {
+			maid.setMaidWait(wait);
+		}
+	}
+
 	private static boolean hears(EntityLittleMaid maid, EntityPlayer owner) {
 		return maid.world == owner.world && owner.isEntityAlive() && maid.isEntityAlive() && maid.isMaidContractOwner(owner);
 	}
 
 	private static void callAll(EntityPlayer owner, boolean freeOnesToo) {
-		if (!LittleMaidReengaged.cfg_callMaids) {
+		if (!Rule.CALL.isOn()) {
 			return;
 		}
 		int came = 0;

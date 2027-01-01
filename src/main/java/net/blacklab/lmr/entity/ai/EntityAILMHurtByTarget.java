@@ -2,6 +2,7 @@ package net.blacklab.lmr.entity.ai;
 
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.mode.EntityModeBase;
+import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.util.helper.MaidHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -16,6 +17,8 @@ public class EntityAILMHurtByTarget extends EntityAIHurtByTarget {
 	private boolean field_75303_a;
 	private int field_75301_b;
 	private int field_75302_c;
+	/** Her job is fighting. */
+	private final boolean fighter;
 
 
 	public EntityAILMHurtByTarget(EntityLittleMaid par1EntityLiving, boolean par2) {
@@ -25,11 +28,22 @@ public class EntityAILMHurtByTarget extends EntityAIHurtByTarget {
 		field_75303_a = false;
 		field_75301_b = 0;
 		field_75302_c = 0;
+		fighter = par2;
 	}
 
 	@Override
 	public boolean shouldExecute() {
 		if(theMaid.isMaidWaitEx()) return false;
+		if (Rule.PROTECT.isOn() && theMaid.isContract() && !theMaid.isBlocking()) {
+			EntityLivingBase first = Threats.first(theMaid, threat -> (fighter || Threats.of(threat, theMaid) != Threats.TO_OTHERS) && isSuitableTarget(threat, false));
+			if (first != null) {
+				if (first == theMaid.getAttackTarget()) {
+					return false;
+				}
+				theMaid.setRevengeTarget(first);
+				return true;
+			}
+		}
 		if (theMaid.isContract() && !theMaid.isBlocking() && theMaid.getMaidMasterEntity() != null) {
 			// フェンサー系は主に対する攻撃に反応
 			EntityLivingBase lentity = theMaid.getMaidMasterEntity().getRevengeTarget();

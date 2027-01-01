@@ -92,6 +92,13 @@ public class MaidRegistry extends WorldSavedData {
 			// Less than a second is a journey, or an area that was loaded again at once.
 			LittleMaidReengaged.LOGGER.info("Maid {} {} is back", maid.getName(), record.maid);
 		}
+		if (record.order != MaidRecord.NO_ORDER) {
+			// Things may have changed since: another owner, or a strike. She has only just been read, so her days are asked for.
+			if (maid.getContractLimitDays() > 0 && maid.getMaidMasterUUID().equals(record.owner)) {
+				maid.setMaidWait(record.order == MaidRecord.WAIT);
+			}
+			record.order = MaidRecord.NO_ORDER;
+		}
 		update(record, maid, withCopy || record.copy == null);
 		record.state = maid.getExperienceHandler().isWaitingForRevival() ? MaidState.REVIVING : MaidState.LOADED;
 		record.entityId = maid.getEntityId();
@@ -142,6 +149,12 @@ public class MaidRegistry extends WorldSavedData {
 				record.copyTime = record.seen;
 			}
 		}
+		markDirty();
+	}
+
+	/** For a maid who is not in the world. She is told when she is back. */
+	public void order(MaidRecord record, int order) {
+		record.order = order;
 		markDirty();
 	}
 

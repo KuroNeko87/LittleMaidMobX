@@ -24,6 +24,7 @@ import net.blacklab.lmr.util.DevMode;
 import net.blacklab.lmr.util.FileList;
 import net.blacklab.lmr.registry.CommandMaids;
 import net.blacklab.lmr.registry.RegistryEvents;
+import net.blacklab.lmr.rules.Rules;
 import net.blacklab.lmr.util.IFF;
 import net.blacklab.lmr.util.SettingsFile;
 import net.blacklab.lmr.util.helper.CommonHelper;
@@ -106,10 +107,6 @@ public class LittleMaidReengaged {
 	public static boolean cfg_checkOwnerName = false;
 	/** Client: her inventory looks as her model pack wants it. */
 	public static boolean cfg_packInventory = false;
-	/** She comes to her owner if she cannot walk to him. */
-	public static boolean cfg_teleport = true;
-	/** The owner may call his maids from the Maid Manager. */
-	public static boolean cfg_callMaids = true;
 	// @MLProp(info="Enable LMM SpawnEgg Recipe. ")
 	public static boolean cfg_enableSpawnEgg = true;
 
@@ -208,6 +205,7 @@ public class LittleMaidReengaged {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
+		Rules.load(cfg, cfgFile);
 		cfg_Aggressive = cfg.getBoolean("Aggressive", true);
 		cfg.setComment("canDespawn", "Whether a LittleMaid(no-contract) can despawn.");
 		cfg_canDespawn = cfg.getBoolean("canDespawn", false);
@@ -236,8 +234,6 @@ public class LittleMaidReengaged {
 		cfg_isFixedWildMaid = cfg.getBoolean("isFixedWildMaid", false);
 		cfg.setComment("ModelPackInventory", "If 'true', her inventory uses the picture of her model pack, if it has one.");
 		cfg_packInventory = cfg.getBoolean("ModelPackInventory", false);
-		cfg_teleport = cfg.getBoolean("TeleportToOwner", true);
-		cfg_callMaids = cfg.getBoolean("CallMaids", true);
 		cfg_voiceRate = cfg.getFloat("voiceRate", 0.2f);
 		cfg.setComment("voiceRate", "Ratio of playing non-force sound");
 

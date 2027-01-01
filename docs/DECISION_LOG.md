@@ -35,6 +35,7 @@
 | D-P2-12 | 2026-12-31 | P2A-4 starts | Approved, done |
 | D-P2-14 | 2027-01-01 | GUI-3 starts | Approved, done. Until the presets come in P3, it uses the Classic side of D-GUI-02 and D-GUI-03: redstone for Tracer, no slot protected at first |
 | D-P2-15 | 2027-01-01 | GUI-4 starts | Approved, done. "Call all" leaves free maids at home unless Shift is held. `CallMaids` is on until the presets come in P3 |
+| D-P3-01 | 2027-01-01 | P3 starts | Approved, done. Classic is the default. Each difference follows the preset or is set by itself |
 | D-P2-13 | 2026-12-31 | GUI-2 starts | Approved, done |
 | D-P0-16 | 2026-12-31 | The gallery of the project page shows character: group pictures, silly close-ups and details from real games, not only orderly screenshots | Approved. Used in P7S |
 | D-MP-01 | 2026-12-31 | Only her owner may put a lead on a hired maid | Approved, done |
@@ -47,12 +48,12 @@
 | ID | Question | Proposal |
 |---|---|---|
 | D-GUI-01 | What stands where "InsideSkirt" is now? | Since GUI-1 the old title is still there, and the model names are the tooltip of her picture. Proposal now: keep it so |
-| D-GUI-02 | Does the Tracer button cost redstone? | Classic: one redstone dust, as today. Enhanced: free |
-| D-GUI-03 | How many protected slots at first? | Classic: none, as today. Enhanced: the first nine |
-| D-GUI-04 | Commands from the Maid Manager to far maids | Both presets: loaded maids in the same dimension. Unloaded maids: Enhanced only, done when she loads |
+| D-GUI-02 | Does the Tracer button cost redstone? | Classic: one redstone dust, as today. Enhanced: free. **Done in P3** |
+| D-GUI-03 | How many protected slots at first? | Classic: none, as today. Enhanced: the first nine. **Done in P3** |
+| D-GUI-04 | Commands from the Maid Manager to far maids | Both presets: loaded maids in the same dimension. Unloaded maids: Enhanced only, done when she loads. **Done in P3** |
 | D-GUI-05 | Key for the Maid Manager | None set at first, because M is used by map mods |
 | D-AI-03 | Should a cook earn the furnace experience she misses today (LMMX-045)? | Yes, in both presets: it was intended. **Approved 1 January 2027, done** |
-| D-AI-04 | With a boost, 8.0.1.66 never eats more than one piece of sugar at a time, because of a mistaken minimum (`353efce`). Correct it? | Not in Classic. Enhanced: yes, with the presets in P3. **Approved 1 January 2027**, comes with P3 |
+| D-AI-04 | With a boost, 8.0.1.66 never eats more than one piece of sugar at a time, because of a mistaken minimum (`353efce`). Correct it? | Not in Classic. Enhanced: yes, with the presets in P3. **Approved 1 January 2027**, done in P3 |
 | D-AI-05 | Maids can hurt tamed animals and maids of other players (`2742ebd`). Forbid it? | Yes, in both presets, unless player fights are allowed on the server. **Approved 1 January 2027, done** |
-| D-AI-01 | Fighting: protect herself, then you, then others; share targets | Enhanced only |
+| D-AI-01 | Fighting: protect herself, then you, then others; share targets | Enhanced only. **Done in P3** |
 | D-AI-02 | Swords, shears and bows of maids whose owner is in creative mode never wear out | Keep |

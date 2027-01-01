@@ -72,7 +72,8 @@ Every action goes to the server with the maid's UUID and is checked there: owner
 
 ## As built in GUI-4
 
-- Calling works for loaded maids in the owner's dimension, near or far. Everything for unloaded maids waits for Enhanced.
+- Calling works for loaded maids in the owner's dimension, near or far.
+- Since P3 "wait" and "go on" also reach maids who are away, in Enhanced. The newest order is kept with her entry and carried out when she loads, if she still has the same owner and is not on strike.
 - The list is sent in parts below 1,000 bytes instead of pages of 20, because names can be long and a message may have 1,024. The search is done by the client and needs the whole list.
 - The preview is the picture in the list. There is no second page with details: everything fits into the row.
 

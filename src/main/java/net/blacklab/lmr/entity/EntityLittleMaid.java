@@ -67,6 +67,7 @@ import net.blacklab.lmr.entity.pathnavigate.PathNavigatorLittleMaid;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
 import net.blacklab.lmr.item.ItemTriggerRegisterKey;
 import net.blacklab.lmr.registry.MaidRegistry;
+import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.network.EnumPacketMode;
 import net.blacklab.lmr.network.GuiHandler;
 import net.blacklab.lmr.network.LMRNetwork;
@@ -3158,7 +3159,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 									if (!world.isRemote) {
 										setColor(15 - par3ItemStack.getItemDamage());
 									}
-									CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
+									if (Rule.DYES.isOn(world)) {
+										CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
+									}
 									return true;
 								} else {
 									// TODO print block-message
@@ -3231,7 +3234,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 							}
 							else if (isFreedom() && par3ItemStack.getItem() == Items.REDSTONE) {
 								// Tracer
-								CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
+								if (Rule.TRACER.isOn(world)) {
+									CommonHelper.useUp(par1EntityPlayer, par3ItemStack, 1);
+								}
 								setMaidWait(false);
 								setTracer(!isTracer());
 								if (isTracer()) {
@@ -3272,6 +3277,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 							AchievementsLMRE.grantAdvancement(par1EntityPlayer, "contract");
 							setContract(true);
 							OwnableEntityHelper.setOwner(this, CommonHelper.getPlayerUUID(par1EntityPlayer));
+							if (Rule.FIRST_SLOTS.isOn()) {
+								maidInventory.setProtectedSlots(0x1ff);
+								LMRNetwork.sendProtectedSlots(this, par1EntityPlayer);
+							}
 							setHealth(20);
 							setMaidMode("Escorter");
 							setMaidWait(false);
@@ -3649,7 +3658,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		if (mode == EnumConsumeSugar.RECONTRACT) {
 			addMaidExperience(3.5f);
 		}
-		maidInventory.decrStackSize(index, Math.min(1, mode == EnumConsumeSugar.OTHER ? 1 : getExpBooster()));
+		maidInventory.decrStackSize(index, mode == EnumConsumeSugar.OTHER || !Rule.BOOST_SUGAR.isOn() ? 1 : Math.max(1, getExpBooster()));
 	}
 
 	/** 主に砂糖を食べる仕草やその後のこと。consumeSugar()から呼ばれる．
@@ -3791,12 +3800,12 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		return !isFreedom() ? MOVE_ESCORT : isTracer() ? MOVE_TRACER : MOVE_FREEDOM;
 	}
 
-	/** From the owner's screen. To follow redstone she needs one redstone dust, as when he gives it to her by hand. */
+	/** From the owner's screen. To follow redstone she needs one redstone dust, as when he gives it to her by hand, unless the rules make it free. */
 	public void changeMovement(EntityPlayer owner, int movement) {
 		if (movement == getMovement() || movement < MOVE_ESCORT || movement > MOVE_TRACER) {
 			return;
 		}
-		if (movement == MOVE_TRACER && !CommonHelper.pay(owner, Items.REDSTONE)) {
+		if (movement == MOVE_TRACER && Rule.TRACER.isOn() && !CommonHelper.pay(owner, Items.REDSTONE)) {
 			return;
 		}
 		setTracer(movement == MOVE_TRACER);

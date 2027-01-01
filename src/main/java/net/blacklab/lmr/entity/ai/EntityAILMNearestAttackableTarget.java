@@ -1,12 +1,16 @@
 package net.blacklab.lmr.entity.ai;
 
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.mode.EntityModeBase;
 import net.blacklab.lmr.entity.mode.EntityMode_Fencer;
+import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.util.helper.MaidHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
@@ -73,7 +77,13 @@ public class EntityAILMNearestAttackableTarget<T extends EntityLivingBase> exten
 		}
 		// Some jobs ask for things that do not live, such as lit TNT. They cannot be attacked.
 		llist.removeIf(found -> !EntityLivingBase.class.isInstance(found));
-		Collections.sort(llist, theNearestAttackableTargetSorter);
+		if (Rule.PROTECT.isOn() && theMaid.isContract()) {
+			Map<T, Integer> danger = new IdentityHashMap<>();
+			llist.forEach(found -> danger.put(found, Threats.of(found, theMaid)));
+			llist.sort(Comparator.<T>comparingInt(danger::get).thenComparing(theNearestAttackableTargetSorter));
+		} else {
+			Collections.sort(llist, theNearestAttackableTargetSorter);
+		}
 		Iterator<T> nearEntityCollectionsIterator = llist.iterator();
 		while (nearEntityCollectionsIterator.hasNext()) {
 			T lentity = (T)nearEntityCollectionsIterator.next();

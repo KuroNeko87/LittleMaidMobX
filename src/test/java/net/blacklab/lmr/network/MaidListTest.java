@@ -18,7 +18,7 @@ class MaidListTest {
 
 	private static MaidList.Entry maid(String name, String look) {
 		return new MaidList.Entry(UUID.randomUUID(), name, MaidState.NOT_FOUND, look, 15, "Farmer", 2, true, false, 17.5F, 20F, -1, "the_nether",
-				new BlockPos(-3000, 70, 12345), 7200);
+				new BlockPos(-3000, 70, 12345), 7200, true);
 	}
 
 	@Test
@@ -27,7 +27,7 @@ class MaidListTest {
 		for (int i = 0; i < 300; i++) {
 			sent.add(maid("メイド " + i, "SomePack_Model" + i));
 		}
-		List<byte[]> parts = MaidList.write(sent, true);
+		List<byte[]> parts = MaidList.write(sent, true, true);
 		List<MaidList.Entry> read = new ArrayList<>();
 		for (int i = 0; i < parts.size(); i++) {
 			byte[] part = parts.get(i);
@@ -42,7 +42,7 @@ class MaidListTest {
 
 	@Test
 	void anEmptyListIsAlsoAnAnswer() {
-		List<byte[]> parts = MaidList.write(Collections.emptyList(), false);
+		List<byte[]> parts = MaidList.write(Collections.emptyList(), false, false);
 		assertEquals(1, parts.size());
 		assertEquals(MaidList.FIRST | MaidList.LAST, parts.get(0)[0]);
 		assertTrue(MaidList.read(parts.get(0)).isEmpty());
@@ -52,14 +52,14 @@ class MaidListTest {
 	void veryLongNamesStillFit() {
 		char[] name = new char[2000];
 		Arrays.fill(name, '狼');
-		for (byte[] part : MaidList.write(Arrays.asList(maid(new String(name), new String(name)), maid("Mei", "default_Orign")), true)) {
+		for (byte[] part : MaidList.write(Arrays.asList(maid(new String(name), new String(name)), maid("Mei", "default_Orign")), true, false)) {
 			assertTrue(part.length < LMRMessage.MAX_SIZE, "part of " + part.length);
 		}
 	}
 
 	@Test
 	void aBrokenPartEndsWhereItIsBroken() {
-		byte[] part = MaidList.write(Arrays.asList(maid("a", "b"), maid("c", "d")), true).get(0);
+		byte[] part = MaidList.write(Arrays.asList(maid("a", "b"), maid("c", "d")), true, true).get(0);
 		assertEquals(1, MaidList.read(Arrays.copyOf(part, part.length - 3)).size());
 	}
 }

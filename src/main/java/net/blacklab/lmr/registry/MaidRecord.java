@@ -26,6 +26,11 @@ public class MaidRecord {
 	public NBTTagCompound copy;
 	public long copyTime;
 
+	/** Her owner said so while she was away: {@link #NO_ORDER}, {@link #WAIT} or {@link #GO_ON}. Only the newest counts. */
+	public int order;
+
+	public static final int NO_ORDER = 0, WAIT = 1, GO_ON = 2;
+
 	/** Number of the entity in the world now. Not saved. */
 	transient int entityId = -1;
 
@@ -53,6 +58,9 @@ public class MaidRecord {
 		tag.setLong("Seen", seen);
 		tag.setString("State", state.name());
 		tag.setInteger("Generation", generation);
+		if (order != NO_ORDER) {
+			tag.setInteger("Order", order);
+		}
 		if (copy != null) {
 			tag.setTag("Copy", copy);
 			tag.setLong("CopyTime", copyTime);
@@ -81,6 +89,7 @@ public class MaidRecord {
 			record.state = MaidState.UNLOADED;
 		}
 		record.generation = tag.getInteger("Generation");
+		record.order = tag.getInteger("Order");
 		if (tag.hasKey("Copy", 10)) {
 			record.copy = tag.getCompoundTag("Copy");
 			record.copyTime = tag.getLong("CopyTime");

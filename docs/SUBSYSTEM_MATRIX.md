@@ -17,5 +17,5 @@
 | Voices | 8.0.1.66 | Function: ReBirth's selection screen | ADR-0007 | P2A-3 |
 | Main screen | 8.0.1.66 layout and texture | Function: ReBirth | GUI_FEATURE_PARITY | GUI-1 |
 | Target settings | New | Function: ReBirth | ADR-0012 | GUI-3 |
-| Settings, presets | New | Options: Firis | | P3 |
+| Settings, presets | New | Options: Firis | ADR-0015 | P3 |
 | EBLib | Removed | | ADR-0013 | P2 |
