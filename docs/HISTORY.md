@@ -2,7 +2,9 @@
 
 | Years | Version | By |
 |---|---|---|
+| Before 2012 | Begins among users of the Japanese board 2ch, in the days of Minecraft 1.2 as KuroNeko87 remembers it | Not known by name |
 | 2011 to 2013 | littleMaidMob, up to Minecraft 1.6.2 | MMM |
+| 3 Dec 2012 | [Thread on the Minecraft Forum](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1287042-1-7-10-1-8-littlemaidmob-final-versions-updated) for English-speaking players, kept up to date until April 2016 | KuroNeko87 |
 | 2013 to 2016 | LittleMaidMobX, 1.7.2 and 1.7.10 | EMB4 |
 | Nov 2014 | First upload to CurseForge project 221976 | KuroNeko87 |
 | 2015 to 2016 | LittleMaidMobNX, 1.8 | Verclene |
@@ -14,6 +16,16 @@
 | 31 Dec 2026 | This continuation begins | KuroNeko87 |
 
 The start years of the earliest versions come from forum posts and are approximate.
+
+## Where it began
+
+The thread of 2012 says that littleMaidMob was made by users of 2ch and later had its home on the Japanese Minecraft forum, minecraftuser.jp. That forum is gone. The thread is the oldest record in English that we know of.
+
+It also passes on the terms of the original: free to use at your own risk and to share, not for money, and never to be presented as one's own work. They agree with [LICENSE.md](../LICENSE.md).
+
+## Old pictures
+
+The thread names two sources for its drawings: the page about littleMaidMob in the encyclopedia of Nico Nico (dic.nicovideo.jp), and クルター (Culter) on pixiv for the picture of the Fencer. Whoever uses an old picture checks it against these first. If the artist cannot be found, the picture is shown as "old fan art, artist unknown", with the offer to credit or remove it.
 
 ## Version numbers
 
