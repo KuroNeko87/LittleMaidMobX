@@ -34,7 +34,7 @@ The first new version since 2019. For **Minecraft 1.12.2 with CleanroomMC and Ja
 - **Worlds of 8.0.1.66 and of Firis's Patch open as they are,** with all maids and everything they have. Do not go back to Firis's Patch with such a world: it deletes maids.
 - **Old packs load again,** from Minecraft 1.5 to 1.12.2. Put them into the folder `LittleMaidPacks`. Packs with programs in them ask you first.
 - **New screens** for her look, armour, voice, targets and protected slots, and the **Maid Manager.**
-- **Classic or Enhanced.** Classic is the default and plays like before. Enhanced adds calling maids, the Maid's Totem, shields, guarding, breeding, sorting, and chests of other mods.
+- **Classic or Enhanced.** Classic is the default and plays like before. Enhanced adds calling maids, the Maid's Totem and chests of other mods, and maids can use shields, stand guard, breed farm animals and sort chests.
 - Every job works again, and doors, rails and steps are no problem.
 - Works together with Epic Fight, Carry On, Ice and Fire, Metallurgy, MineFantasy Reforged and many others: [what was tried](https://github.com/KuroNeko87/LittleMaidMobX/blob/main/docs/INTEROPERABILITY_MATRIX.md).
 - Addons can add jobs and buttons: [how](https://github.com/KuroNeko87/LittleMaidMobX/blob/main/docs/ADDON_API.md).

@@ -13,6 +13,26 @@ This is an **unofficial continuation** of LittleMaidReengaged 8.0.1.66 for [Clea
 
 <p align="center"><img src="docs/guide/images/maids.png" alt="Three maids in front of a field, a fourth is hoeing" width="520"></p>
 
+## What makes this version different from the other ports?
+
+There are a few little maid mods around, and each is good at something. This one is for people who want the classic maid on Minecraft 1.12.2, without the old troubles.
+
+- **She plays like you remember.** Classic is the default. Extras only come if you switch to Enhanced: you can call your maids, and they can use shields, breed your farm animals and sort your chests.
+- **She doesn't get lost.** The world remembers every maid, and an operator can bring a missing one back.
+- **She is yours, also on a server.** Nobody else can open, change or lead her.
+- **Your old world comes along.** Worlds from 8.0.1.66 and from Firis's Patch open with their maids and their things.
+- **Your old packs come along, too.** Packs made for Minecraft 1.5 up to 1.12.2 load, even some converted for newer versions. If a pack contains programs, the mod asks you first.
+- **Regular Forge or Cleanroom.** Same maids, same worlds, and both can play on one server.
+- **One file.** No library or other mod needed.
+
+| You want | Take |
+|---|---|
+| Classic maids on 1.12.2, looked after today | This one |
+| The extra items of Firis's Patch, like the baton | [Firis's Patch](https://github.com/firis-games/LittleMaidReengagedFirisPatch) |
+| Maids on newer Minecraft | [LittleMaidReBirth](https://github.com/SistrScarlet/LittleMaidReBirth-Architectury) |
+
+Many of the repairs here were first worked out by firis-games.
+
 ## Credits
 
 | | |
