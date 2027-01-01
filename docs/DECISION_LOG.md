@@ -51,6 +51,8 @@
 | D-P1-06 | 2026-12-31 | The ReBirth change list is included with the original titles, unchanged | Approved, done |
 | D-P1-05 | 2026-12-31 | "peko build" is never used: its author forbids redistribution | Recorded |
 | D-P9-02 | 2027-01-01 | The wiki of GitHub has the full reference for players, the guide stays as the short version. Whoever changes what players notice changes both | Wanted by the maintainer: jobs, how to get them and what they do |
+| D-P10-03 | 2027-01-01 | The versions for Cleanroom and for regular Forge are released together and have the same number, from 8.2.1 on | Approved |
+| D-P10-04 | 2027-01-01 | The mod has its own tab in creative mode | Approved |
 
 ## Open
 

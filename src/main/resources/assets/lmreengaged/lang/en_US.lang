@@ -1,6 +1,7 @@
 entity.lmreengaged.LittleMaid.name=LittleMaid
 entity.LittleMaid.name=LittleMaid
 
+itemGroup.lmreengaged=LittleMaidMobX
 item.lmreengaged:spawn_littlemaid_egg.name=Spawn LittleMaid
 item.lmreengaged:registerkey.name=§eTrigger Item Registerer
 item.lmreengaged:maidporter.name=Maid Porter

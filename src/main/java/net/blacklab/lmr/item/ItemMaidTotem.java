@@ -8,7 +8,6 @@ import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.rules.Rule;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.inventory.InventoryCrafting;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -29,7 +28,7 @@ public class ItemMaidTotem extends Item {
 		setMaxStackSize(1);
 		setRegistryName(NAME);
 		setTranslationKey(LittleMaidReengaged.DOMAIN + ":maidtotem");
-		setCreativeTab(CreativeTabs.COMBAT);
+		setCreativeTab(LittleMaidReengaged.TAB);
 	}
 
 	@Override

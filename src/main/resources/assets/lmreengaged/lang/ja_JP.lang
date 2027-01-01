@@ -1,6 +1,7 @@
 entity.lmreengaged.LittleMaid.name=リトルメイド
 entity.LittleMaid.name=リトルメイド
 
+itemGroup.lmreengaged=LittleMaidMobX
 item.lmreengaged:spawn_littlemaid_egg.name=スポーン リトルメイド
 item.lmreengaged:registerkey.name=§eトリガー登録アイテム
 item.lmreengaged:maidporter.name=メイドポーター

@@ -39,6 +39,7 @@ import net.blacklab.lmr.util.helper.CommonHelper;
 import net.blacklab.lmr.util.manager.EntityModeManager;
 import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.entity.EnumCreatureType;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -65,6 +66,8 @@ import net.minecraftforge.fml.common.registry.EntityRegistry;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.common.registry.GameRegistry;
 import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 @Mod(
 		modid = LittleMaidReengaged.DOMAIN,
@@ -77,7 +80,7 @@ public class LittleMaidReengaged {
 
 	public static final String DOMAIN = "lmreengaged";
 	public static final String NAME = "LittleMaidMobX";
-	public static final String VERSION = "8.2.0";
+	public static final String VERSION = "8.2.1";
 	public static final String ACCEPTED_MCVERSION = "[1.12.2]";
 	public static final int VERSION_CODE = 1;
 	public static final String DEPENDENCIES = "required-after:forge@[1.12.2-14.23.0.2517,)";
@@ -148,6 +151,15 @@ public class LittleMaidReengaged {
 
 	@Instance(DOMAIN)
 	public static LittleMaidReengaged instance;
+
+	/** Everything of this mod, in one tab of creative mode. */
+	public static final CreativeTabs TAB = new CreativeTabs(DOMAIN) {
+		@Override
+		@SideOnly(Side.CLIENT)
+		public ItemStack createIcon() {
+			return new ItemStack(spawnEgg);
+		}
+	};
 
 	// Item
 	public static ItemMaidSpawnEgg spawnEgg;

@@ -4,10 +4,13 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
-## After 8.2.0
+## 8.2.1
+
+For Cleanroom and for regular Forge, with the same changes and the same number.
 
 | Change | Why | Tested |
 |---|---|---|
+| Creative mode has a tab LittleMaidMobX with the spawn egg, the Trigger Item Registerer and the Maid's Totem. They are no longer under Miscellaneous and Combat. The search finds them as before | The maintainer looked for a tab himself and thought that the mod had not loaded, because most mods have one | Opened in the client |
 | Heads of Chloe2, Beverly7 and other models that bend at the hip no longer lie on the ground | Sine and cosine of an angle below zero were wrong: 360 was added to an angle that is not in degrees (LMMX-093). The bend of a body is below zero. The game's own functions take every angle, so the correction is removed. Arms and skirts that move by these functions may look a little smoother | Unit. 41 looks were wrong in the client and are right now |
 | Models made for the first version of the ReBirth loader work | It was called `lmml` then. Only the later name was known, so Elsa5, Chloe2 and Beverly7 of one pack could not be used (LMMX-094). Both names now lead to our own classes | Unit, and drawn in the client |
 | The [wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki) describes every job, item, level, setting and command. README links to it. Nothing changes in the mod | The guide says what one needs at first, but not everything one may want to know | Every statement compared with the code of 8.2.0, all links checked |

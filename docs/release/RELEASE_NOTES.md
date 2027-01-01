@@ -1,5 +1,28 @@
 # Release notes
 
+## 8.2.1
+
+**LittleMaidMobX now runs on regular Forge.** For Minecraft 1.12.2, and there are two files:
+
+| Your game | File |
+|---|---|
+| **Regular Forge** with Java 8 | `LittleMaidMobX-8.2.1-forge-14.23.5.2860.jar` |
+| **CleanroomMC** with Java 25 | `LittleMaidMobX-8.2.1.jar` |
+
+Both do the same. Worlds can be moved between them, and players of both can meet on one server.
+
+- **Heads stay on.** Models like Chloe2 and Beverly7 had theirs on the ground beside them.
+- **More packs work:** those made for the first version of the ReBirth loader.
+- **Creative mode has a tab LittleMaidMobX** with the spawn egg, the Trigger Item Registerer and the Maid's Totem.
+
+On a server, everybody needs 8.2.1; 8.2.0 cannot join. Your worlds and settings stay as they are. Coming from 8.0.1.66 or Firis's Patch? Read the notes of 8.2.0 as well, and **make a backup first.**
+
+**On Forge, not yet tried:** versions older than 14.23.5.2860, and large packs of mods. Please report what you find.
+
+[Wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki) | [All changes, with reasons](https://github.com/KuroNeko87/LittleMaidMobX/blob/main/docs/CHANGES.md)
+
+Free and non-commercial. An unofficial continuation; thanks to MMM, EMB4, Verclene, ArcusMaximus and firis-games.
+
 ## 8.2.0
 
 The first new version since 2019. For **Minecraft 1.12.2 with CleanroomMC and Java 25**; 0.7.21 is the recommended Cleanroom version. It does not run on regular Forge. No other mod is needed. On a server, everybody needs it.
