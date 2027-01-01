@@ -4,6 +4,12 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## After GUI-4
+
+| Change | Why | Tested |
+|---|---|---|
+| The mod makes the folder `LittleMaidPacks`, with an empty file "Put skins, models and voice packs here.txt" | Asked for by KuroNeko87: nobody can guess the folder's name. Made only if it is missing, so the file stays away if you delete it | Unit, and game: server and client |
+
 ## GUI-4: Maid Manager
 
 | Change | Why | Tested |

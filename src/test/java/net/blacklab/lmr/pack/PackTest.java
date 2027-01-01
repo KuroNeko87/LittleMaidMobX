@@ -82,6 +82,17 @@ class PackTest {
 	}
 
 	@Test
+	void folderForPacksIsMadeOnceAndThenLeftAlone() throws IOException {
+		Path packs = folder.resolve("LittleMaidPacks");
+		PackLibrary.createFolder(folder);
+		Path note = packs.resolve("Put skins, models and voice packs here.txt");
+		assertEquals(0, Files.size(note));
+		Files.delete(note);
+		PackLibrary.createFolder(folder);
+		assertFalse(Files.exists(note));
+	}
+
+	@Test
 	void capitalsDoNotMatterButAreKept() throws IOException {
 		PackFile pack = pack(LOOK, "picture", "readme.txt", "x", "textures/other.png", "x");
 		assertEquals(List.of(LOOK), pack.pictures());

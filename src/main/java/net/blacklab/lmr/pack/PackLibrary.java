@@ -23,8 +23,10 @@ import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
 /** All packs, in the order in which they count: this mod, other mods, then packs by name. */
 public final class PackLibrary {
 
+	private static final String OWN_FOLDER = "LittleMaidPacks";
 	/** Folders of the game that are searched. The last two are those of Firis's Patch and of ReBirth. */
-	private static final List<String> FOLDERS = List.of("mods", "mods/1.12.2", "LittleMaidPacks", "LittleMaidResource", "LMMLResources");
+	private static final List<String> FOLDERS = List.of("mods", "mods/1.12.2", OWN_FOLDER, "LittleMaidResource", "LMMLResources");
+	private static final String NOTE = "Put skins, models and voice packs here.txt";
 	private static final int MAX_PACKS = 512;
 	/** Archives may lie in folders inside those. */
 	private static final int MAX_DEPTH = 3;
@@ -72,6 +74,7 @@ public final class PackLibrary {
 		for (File mod : mods) {
 			modFiles.add(PackFile.real(mod.toPath()));
 		}
+		createFolder(gameFolder.toPath());
 		List<Path> found = new ArrayList<>();
 		for (String folder : FOLDERS) {
 			collect(gameFolder.toPath().resolve(folder), 0, found);
@@ -106,6 +109,20 @@ public final class PackLibrary {
 			fileProblems.put(pack, pack.problems().size());
 		}
 		index();
+	}
+
+	/** Makes the folder for packs, with an empty file whose name says what it is for. A folder that exists is left alone. */
+	static void createFolder(Path gameFolder) {
+		Path folder = gameFolder.resolve(OWN_FOLDER);
+		if (Files.exists(folder)) {
+			return;
+		}
+		try {
+			Files.createDirectories(folder);
+			Files.createFile(folder.resolve(NOTE));
+		} catch (IOException e) {
+			LittleMaidReengaged.LOGGER.warn("Folder {} cannot be made: {}", OWN_FOLDER, e.toString());
+		}
 	}
 
 	private static void collect(Path folder, int depth, List<Path> found) {
