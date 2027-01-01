@@ -4,6 +4,12 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## 8.2.0
+
+| Change | Why | Tested |
+|---|---|---|
+| Version 8.2.0 instead of 8.2.0-dev. Nothing else changes in the game | Release | All game tests |
+
 ## P7: Guide
 
 | Change | Why | Tested |

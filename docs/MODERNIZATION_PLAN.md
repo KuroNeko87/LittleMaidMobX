@@ -25,9 +25,8 @@ Order: maids and items first, then servers and multiplayer, then packs, then com
 | P6, done | Audit and speed | All targets below met |
 | P7, GUI-7, done | Guide, screenshots | `guide/`, and PACK_AUTHOR_GUIDE for pack authors |
 | P7S | CurseForge page | Draft approved |
-| P8 | Release candidate | Checklist, lowest Cleanroom version decided |
-| P9 | Release | Maintainer's approval |
-| P10 | The same version for regular Forge 1.12.2 with Java 8 | Same features and same saves. Every test of P4 passes on Forge 14.23.5.2860, client and server. A world can be moved between both versions without a loss |
+| P8, P9, done | Release 8.2.0 | Approved by the maintainer on 1 January 2027. Recommended: Cleanroom 0.7.21 |
+| P10, branch `1.12.2-forge` | The same version for regular Forge 1.12.2 with Java 8 | Same features and same saves. Every test of P4 passes on Forge 14.23.5.2860, client and server. A world can be moved between both versions without a loss |
 
 GUI-0 is done: `gui/GUI_FEATURE_PARITY.md`. GUI-6 is part of P8.
 

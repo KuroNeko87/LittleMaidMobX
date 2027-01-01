@@ -28,8 +28,9 @@
 | P5 | Done. 75 mods of Primitive Start together, server and client. Six faults found and repaired |
 | P6 | Done. All targets met, two hours with 74 mods without an error |
 | P7, GUI-7 | Done. Guide with screenshots |
-| P7S | Draft of the CurseForge page is with the maintainer |
-| **P8** | **Next: release candidate.** Needs a manual session |
+| P7S | Done. The text of the CurseForge page is approved |
+| P8, P9 | 8.2.0 released without the third manual session, as the maintainer decided. `main` is frozen: only repairs |
+| **P10** | **Next: regular Forge 1.12.2 with Java 8,** in the branch `1.12.2-forge` |
 
 ## Blocked or left for later
 
@@ -43,9 +44,9 @@
 | 387 ReBirth changes | Sorted by their title only | When needed |
 | Reward setting of the CurseForge project | Only the maintainer can see it | P7S |
 
-## Known limits of 8.2.0-dev
+## Known limits of 8.2.0
 
-**For testing. Make a backup of the world first.**
+**Make a backup of the world first.**
 
 - Models for ModchuLib need ModchuLib v21d. Other versions were not tried.
 - A maid is known to the registry after her area has been loaded once with this version.
