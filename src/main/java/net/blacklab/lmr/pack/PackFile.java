@@ -1,5 +1,7 @@
 package net.blacklab.lmr.pack;
 
+import com.google.common.io.ByteStreams;
+
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
@@ -12,9 +14,11 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -43,11 +47,11 @@ public final class PackFile {
 	}
 
 	/** Folders with pictures, in small letters. */
-	public static final List<String> PICTURE_FOLDERS = new ArrayList<>(List.of(
+	public static final List<String> PICTURE_FOLDERS = new ArrayList<>(Arrays.asList(
 			"assets/minecraft/textures/entity/modelmulti/", "assets/minecraft/textures/entity/littlemaid/",
 			"mob/modelmulti/", "mob/littlemaid/"));
 	/** The class name of a model contains one of these. The rest is the name of the model. */
-	public static final List<String> MODEL_CLASSES = new ArrayList<>(List.of("ModelMulti_", "ModelLittleMaid_"));
+	public static final List<String> MODEL_CLASSES = new ArrayList<>(Arrays.asList("ModelMulti_", "ModelLittleMaid_"));
 	/** The class name of a job contains this. "EntityModel" is something else and exists in many mods. */
 	private static final String JOB_CLASS = "EntityMode";
 
@@ -225,7 +229,7 @@ public final class PackFile {
 
 	/** It has models or jobs, which are programs. */
 	public boolean hasCode() {
-		return !modelClasses().isEmpty() || !classes(List.of(JOB_CLASS)).isEmpty();
+		return !modelClasses().isEmpty() || !classes(Collections.singletonList(JOB_CLASS)).isEmpty();
 	}
 
 	static Path real(Path path) {
@@ -250,7 +254,7 @@ public final class PackFile {
 			return false;
 		}
 		try {
-			if (real(Path.of(URI.create(text))).startsWith(realPath)) {
+			if (real(Paths.get(URI.create(text))).startsWith(realPath)) {
 				return true;
 			}
 		} catch (IllegalArgumentException e) {
@@ -279,7 +283,7 @@ public final class PackFile {
 			throw new IOException(entry + " is not in " + name);
 		}
 		try (InputStream in = stream(real)) {
-			byte[] content = in.readNBytes(limit + 1);
+			byte[] content = ByteStreams.toByteArray(ByteStreams.limit(in, limit + 1L));
 			if (content.length > limit) {
 				throw new IOException(entry + " in " + name + " is larger than " + (limit >> 10) + " KB");
 			}
@@ -289,7 +293,7 @@ public final class PackFile {
 
 	private synchronized InputStream stream(String real) throws IOException {
 		if (folder) {
-			return Files.newInputStream(Path.of(real));
+			return Files.newInputStream(Paths.get(real));
 		}
 		if (zip == null) {
 			zip = new ZipFile(path.toFile(), charset);
@@ -331,7 +335,7 @@ public final class PackFile {
 				MessageDigest digest = MessageDigest.getInstance("SHA-256");
 				if (folder) {
 					for (String entry : new TreeSet<>(entries.keySet())) {
-						byte[] content = Files.readAllBytes(Path.of(entries.get(entry)));
+						byte[] content = Files.readAllBytes(Paths.get(entries.get(entry)));
 						digest.update((entry + '\n' + content.length + '\n').getBytes(StandardCharsets.UTF_8));
 						digest.update(content);
 					}

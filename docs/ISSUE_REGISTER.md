@@ -110,6 +110,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-089 | With MineFantasy Reforged the log fills with "Skill Stats are null" | It prepares a player when he enters the world, which her stand-in never does | Run | INT-07 | P6 | **Fixed in P6** |
 | LMMX-090 | The last of the 32 uses of the Trigger Item Registerer causes an error, and the item stays | The empty hand of older versions of the game is used | Read | REG-052 | P7 | **Fixed in P7** |
 | LMMX-091 | A torch of another mod, registered with the Trigger Item Registerer, gives her the job of Torch Layer, but she never places it | `EntityMode_TorchLayer.executeBlock` accepts only the torch of the game | Read | | After 8.2.0 | Open. The wiki says so |
+| LMMX-092 | On regular Forge, 31 models of three packs cannot be used: `IllegalArgumentException` | They were compiled for Java 17, and the game runs on Java 8 | Client | PackTest, tour of all looks | P10 | **Fixed in P10** |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced

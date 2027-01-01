@@ -1,5 +1,7 @@
 package net.blacklab.lmr.entity;
 
+import com.google.common.collect.ImmutableMap;
+
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Aimebow;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Bloodsuck;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Freedom;
@@ -239,7 +241,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	private int savedAvatarExperience;
 
 	/** Firis's Patch renamed four jobs. Its worlds must open here. */
-	private static final Map<String, String> OTHER_JOB_NAMES = Map.of(
+	private static final Map<String, String> OTHER_JOB_NAMES = ImmutableMap.of(
 			"Escort", "Escorter", "FarmPort", "FarmPorter", "TorchLayer", "Torcher", "Shearer", "Ripper");
 	/** A job this version does not know. It is written back until she gets another job. */
 	private String unknownJob;

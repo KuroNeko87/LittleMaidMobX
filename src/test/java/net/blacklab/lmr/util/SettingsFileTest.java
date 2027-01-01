@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ class SettingsFileTest {
 	@Test
 	void keepsTheSettingsOfAnOldFile() throws IOException {
 		Path file = folder.resolve("LittleMaidReengaged.cfg");
-		Files.write(file, List.of("#Print chat message when your maid dies.", "DeathMessage=false", "spawnWeight=0", "voiceRate=0.5", "OldSetting=a=b"));
+		Files.write(file, Arrays.asList("#Print chat message when your maid dies.", "DeathMessage=false", "spawnWeight=0", "voiceRate=0.5", "OldSetting=a=b"));
 		SettingsFile settings = new SettingsFile();
 		settings.load(file.toFile());
 		assertFalse(settings.getBoolean("DeathMessage", true));
@@ -29,7 +30,7 @@ class SettingsFileTest {
 		assertTrue(settings.getBoolean("Aggressive", true));
 		settings.setComment("DeathMessage", "Print chat message when your maid dies.");
 		settings.save(file.toFile());
-		assertEquals(List.of("#Print chat message when your maid dies.", "DeathMessage=false", "spawnWeight=0", "voiceRate=0.5", "OldSetting=a=b", "Aggressive=true"),
+		assertEquals(Arrays.asList("#Print chat message when your maid dies.", "DeathMessage=false", "spawnWeight=0", "voiceRate=0.5", "OldSetting=a=b", "Aggressive=true"),
 				Files.readAllLines(file));
 	}
 
@@ -37,7 +38,7 @@ class SettingsFileTest {
 	@Test
 	void aWrongNumberBecomesTheDefault() throws IOException {
 		Path file = folder.resolve("wrong.cfg");
-		Files.write(file, List.of("spawnWeight=many"));
+		Files.write(file, Arrays.asList("spawnWeight=many"));
 		SettingsFile settings = new SettingsFile();
 		settings.load(file.toFile());
 		assertEquals(5, settings.getInt("spawnWeight", 5));

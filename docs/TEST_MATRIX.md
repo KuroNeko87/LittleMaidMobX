@@ -141,6 +141,11 @@ NET tests use a dedicated server with two real game clients, or a local network 
 
 | ID | Test | Result |
 |---|---|---|
-| BUILD-001 | Java 25 and Cleanroom classes present, transformation works | Pass |
+| BUILD-001 | Java 8 and Forge present, no class of Cleanroom | Pass |
+| FORGE-001 | `gameTest` on a real server of Forge 14.23.5.2860 | 100 of 100, and 18 of 18 after a restart |
+| FORGE-002 | A world of Forge opens on Cleanroom | 18 of 18 |
+| FORGE-003 | A world of Cleanroom opens on Forge | 18 of 18 |
+| FORGE-004 | Client: every screen, 321 looks of 50 packs | Pass |
+| FORGE-005 | Players of Forge and Cleanroom on one server | Pass. Both see the same, a stranger can change nothing |
 | BUILD-002 | Baseline source is in the history | Pass |
 | BUILD-003 | Built from a fresh clone | Pass. Same test computer, downloads already present |

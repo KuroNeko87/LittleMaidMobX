@@ -77,14 +77,14 @@ public final class PackDrawing {
 	}
 
 	public static void glGetFloat(int name, FloatBuffer target) {
-		GL11.glGetFloatv(name, target);
+		GL11.glGetFloat(name, target);
 	}
 
 	public static void glLoadMatrix(FloatBuffer matrix) {
-		GL11.glLoadMatrixf(matrix);
+		GL11.glLoadMatrix(matrix);
 	}
 
 	public static void glMultMatrix(FloatBuffer matrix) {
-		GL11.glMultMatrixf(matrix);
+		GL11.glMultMatrix(matrix);
 	}
 }

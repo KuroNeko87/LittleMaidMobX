@@ -6,12 +6,15 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.maidmodel.TextureBox;
@@ -27,7 +30,38 @@ import net.blacklab.lmr.util.manager.ModelManager;
 public class SoundLoader {
 
 	/** A sound file in a pack. */
-	private record Sound(PackFile pack, String entry) {}
+	private static final class Sound {
+
+		private final PackFile pack;
+		private final String entry;
+
+		private Sound(PackFile pack, String entry) {
+			this.pack = pack;
+			this.entry = entry;
+		}
+
+		PackFile pack() {
+			return pack;
+		}
+
+		String entry() {
+			return entry;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (!(other instanceof Sound)) {
+				return false;
+			}
+			Sound that = (Sound) other;
+			return Objects.equals(pack, that.pack) && Objects.equals(entry, that.entry);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(pack, entry);
+		}
+	}
 
 	private static final int MAX_SETTINGS = 256 << 10;
 
@@ -188,7 +222,7 @@ public class SoundLoader {
 		if (texture != null) {
 			registry.mark(texture);
 		}
-		List<String> readLines = text(pack.read(entry, MAX_SETTINGS)).lines().map(String::trim).toList();
+		List<String> readLines = Arrays.stream(text(pack.read(entry, MAX_SETTINGS)).split("\\r\\n|\\r|\\n")).map(String::trim).collect(Collectors.toList());
 
 		// 先にlivingVoiceRateのみを読み込み
 		float livingVoiceRate = LittleMaidReengaged.cfg_voiceRate;

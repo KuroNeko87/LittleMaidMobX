@@ -4,9 +4,9 @@
 
 Little maids for Minecraft 1.12.2. Hire them with a cake, pay them in sugar, and they fight, farm, cook and keep you company.
 
-This is an **unofficial continuation** of LittleMaidReengaged 8.0.1.66 for [CleanroomMC](https://github.com/CleanroomMC/Cleanroom) and Java 25. The original authors are not involved and do not endorse it.
+This is an **unofficial continuation** of LittleMaidReengaged 8.0.1.66 for Minecraft Forge. **This branch is for regular Forge 1.12.2 with Java 8.** The version for [CleanroomMC](https://github.com/CleanroomMC/Cleanroom) is in the branch [main](https://github.com/KuroNeko87/LittleMaidMobX). The original authors are not involved and do not endorse it.
 
-**Version 8.2.0:** [download](https://github.com/KuroNeko87/LittleMaidMobX/releases). It runs on Cleanroom, in single-player and on servers, and the known faults that lost maids or items are fixed. Only its owner can change a maid, old texture, model and voice packs load again, and every job works. New screens make it easy to choose her look, armour and voice, whom she fights, and what she keeps for herself. The Maid Manager lists all your maids and can call them to you. Play it as it was, or with more comfort: [Classic or Enhanced](docs/SETTINGS.md). Make a backup before you open an old world. A version for regular Forge 1.12.2 is being made in the branch `1.12.2-forge`. The 2019 release and older versions are on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/littlemaidmobx).
+**Version 8.2.0:** [download](https://github.com/KuroNeko87/LittleMaidMobX/releases). It runs in single-player and on servers, and the known faults that lost maids or items are fixed. Only its owner can change a maid, old texture, model and voice packs load again, and every job works. New screens make it easy to choose her look, armour and voice, whom she fights, and what she keeps for herself. The Maid Manager lists all your maids and can call them to you. Play it as it was, or with more comfort: [Classic or Enhanced](docs/SETTINGS.md). Make a backup before you open an old world. Both versions do the same, open the same worlds, and can play on one server. The 2019 release and older versions are on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/littlemaidmobx).
 
 **[Wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki):** every job, item, level and setting in detail.
 **[Guide](docs/guide/README.md):** the short version, with pictures.
@@ -30,13 +30,13 @@ Claude did me a solid with this one.
 
 ## Building
 
-You need Java 25 and Git.
+You need Java 25 and Git. Gradle downloads Java 8, with which the mod is made and tested.
 
 ```
 gradlew build
 ```
 
-The JAR is written to `build/libs`. Use the one without `-mcp` in its name. No other mod is needed.
+The JAR is written to `build/libs`. Use the one with `-forge-` in its name. No other mod is needed.
 
 `gradlew gameTest -Peula=true` also runs the tests in a real server. With it you accept the [EULA](https://aka.ms/MinecraftEULA) of Minecraft.
 

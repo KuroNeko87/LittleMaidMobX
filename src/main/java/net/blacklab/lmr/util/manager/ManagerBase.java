@@ -1,6 +1,7 @@
 package net.blacklab.lmr.util.manager;
 
 import java.lang.reflect.Modifier;
+import java.util.Collections;
 import java.util.List;
 
 import net.blacklab.lmr.LittleMaidReengaged;
@@ -19,7 +20,7 @@ public abstract class ManagerBase {
 
 	protected void load() {
 		for (PackFile pack : PackLibrary.packs()) {
-			List<String> classes = pack.classes(List.of(getPreFix()));
+			List<String> classes = pack.classes(Collections.singletonList(getPreFix()));
 			if (classes.isEmpty()) {
 				continue;
 			}

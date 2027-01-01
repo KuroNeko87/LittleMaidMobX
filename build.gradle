@@ -1,6 +1,7 @@
 plugins {
     id 'java'
-    id 'com.cleanroommc.cleanroomgradle'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+    id 'net.minecraftforge.renamer' version '1.1.5'
 }
 
 group = mod_group
@@ -10,19 +11,41 @@ base {
     archivesName = mod_name
 }
 
+// The Java of Minecraft 1.12.2. Gradle downloads it if there is none on this computer.
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(java_version.toInteger())
     }
 }
 
-// CleanroomGradle adds the Minecraft, Forge and Cleanroom repositories itself.
+// The game looks for classes, pictures and mcmod.info of a mod in one place.
+sourceSets.configureEach {
+    def dir = layout.buildDirectory.dir("mods/$name")
+    output.resourcesDir = dir
+    java.destinationDirectory = dir
+}
+
 repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
     mavenCentral()
 }
 
+minecraft {
+    mappings 'stable', mappings_version
+    runs {
+        register('client') {
+            workingDir = layout.projectDirectory.dir('run/client')
+        }
+        register('server') {
+            workingDir = layout.projectDirectory.dir('run/server')
+        }
+    }
+}
+
 dependencies {
-    implementation cleanroom.userdev(cleanroom_version)
+    implementation minecraft.dependency("net.minecraftforge:forge:1.12.2-${forge_version}")
 
     testImplementation platform("org.junit:junit-bom:${junit_version}")
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -40,9 +63,22 @@ tasks.withType(AbstractArchiveTask).configureEach {
     reproducibleFileOrder = true
 }
 
-tasks.withType(JavaExec).configureEach {
-    systemProperty 'foundation.loadsall', 'true'
+// ---------------------------------------------------------------- the JAR
+
+// "jar" has the names of the development environment. What goes into the folder "mods" has those of the running game.
+def forTheGame(String name, String jar, String file) {
+    return renamer.classes(name, tasks.named(jar, Jar)) {
+        map.from minecraft.dependency.toSrgFile
+        libraries.from(sourceSets.main.compileClasspath, sourceSets.main.java.classesDirectory)
+        output = layout.buildDirectory.file("libs/${file}.jar")
+    }
 }
+
+jar {
+    archiveClassifier = 'mcp'
+}
+def gameJar = forTheGame('gameJar', 'jar', "${mod_name}-${mod_version}-forge-${forge_version}")
+tasks.named('assemble') { dependsOn gameJar }
 
 processResources {
     def values = [name: mod_name, version: mod_version]
@@ -71,19 +107,8 @@ tasks.register('exampleJar', Jar) {
     from sourceSets.example.output
 }
 // The same with the names of the running game, as for the mod itself.
-afterEvaluate {
-    def example = forTheGame('reobfExampleJar', 'exampleJar', 'LittleMaidGardener-example')
-    tasks.named('assemble') { dependsOn example }
-}
-
-def forTheGame(String name, String jar, String file) {
-    def reobf = tasks.named('reobfJar').get()
-    return renamer.classes(name, tasks.named(jar)) {
-        map.setFrom(reobf.map)
-        libraries.from(reobf.libraries, sourceSets.main.output.classesDirs)
-        output = layout.buildDirectory.file("libs/${file}.jar")
-    }
-}
+def example = forTheGame('exampleGameJar', 'exampleJar', 'LittleMaidGardener-example')
+tasks.named('assemble') { dependsOn example }
 
 // ---------------------------------------------------------------- tests
 
@@ -118,62 +143,73 @@ tasks.register('gametestJar', Jar) {
 
 def gametestDir = layout.projectDirectory.dir('run/gametest')
 def gametestReports = layout.buildDirectory.dir('reports/gametest')
+def gametestRuns = ['gameTestFirst', 'gameTestAgain']
 
-cleanroom.runs {
-    ['gameTestFirst', 'gameTestAgain'].each { name ->
+minecraft.runs {
+    gametestRuns.each { name ->
         register(name) {
-            inherit = 'server'
-            configure(JavaExec) {
-                def again = name.endsWith('Again')
-                def report = gametestReports.get().file(again ? 'after-restart.xml' : 'game.xml').asFile
-                def dir = gametestDir.asFile
-                def accepted = providers.gradleProperty('eula').getOrElse('false')
-                description = again ? 'Second start of the game tests.' : 'First start of the game tests.'
-                classpath sourceSets.gametest.output
-                timeout = java.time.Duration.ofMinutes(15)
-                workingDir = dir
-                systemProperty 'lmmx.gametest.report', report.path
-                systemProperty 'lmmx.gametest.again', again
-                systemProperty 'lmmx.gametest.only', providers.gradleProperty('only').getOrElse('')
-                systemProperty 'fml.queryResult', 'confirm'
-                doFirst {
-                    if (!again) {
-                        dir.deleteDir()
-                        dir.mkdirs()
-                        new File(dir, 'eula.txt').text = "eula=${accepted}\n"
-                        new File(dir, 'server.properties').text = ['online-mode=false', 'level-type=FLAT', 'generate-structures=false', 'spawn-monsters=true',
-                            'server-ip=127.0.0.1', 'server-port=25599', 'level-seed=1', 'max-tick-time=-1', 'view-distance=4', ''].join('\n')
-                    }
-                    report.delete()
-                }
-                doLast {
-                    if (!report.exists()) {
-                        throw new GradleException("The game tests did not finish. See ${dir}/logs/latest.log"
-                            + (accepted == 'true' ? '' : '. Minecraft needs your consent to its EULA (https://aka.ms/MinecraftEULA): -Peula=true'))
-                    }
-                    def suite = new groovy.xml.XmlSlurper().parse(report)
-                    suite.testcase.findAll { it.failure.size() > 0 }.each { println "FAILED ${it.@classname} ${it.@name}: ${it.failure.@message}" }
-                    println "${suite.@tests} tests, ${suite.@failures} failed (${report.name})"
-                    if (suite.'@failures'.toInteger() > 0) {
-                        throw new GradleException('Some game tests failed')
-                    }
-                }
-            }
+            // As the run "server" of Forge. Runs with other names start empty.
+            mainClass = 'net.minecraftforge.legacydev.MainServer'
+            environment 'mainClass', 'net.minecraft.launchwrapper.Launch'
+            environment 'tweakClass', 'net.minecraftforge.fml.common.launcher.FMLServerTweaker'
+            environment 'MCP_TO_SRG', '{mcp_to_srg}'
+            environment 'MCP_MAPPINGS', '{mcp_mappings}'
+            environment 'FORGE_GROUP', 'net.minecraftforge'
+            environment 'FORGE_VERSION', forge_version
+            environment 'MC_VERSION', '1.12.2'
+            workingDir = gametestDir
+            args 'nogui'
+            systemProperty 'lmmx.gametest.report', gametestReports.get().file(name.endsWith('Again') ? 'after-restart.xml' : 'game.xml').asFile.path
+            systemProperty 'lmmx.gametest.again', name.endsWith('Again').toString()
+            systemProperty 'lmmx.gametest.only', providers.gradleProperty('only').getOrElse('')
+            systemProperty 'fml.queryResult', 'confirm'
         }
+    }
+}
+
+tasks.withType(JavaExec).matching { it.name in ['runGameTestFirst', 'runGameTestAgain'] }.configureEach {
+    def again = name.endsWith('Again')
+    def report = gametestReports.get().file(again ? 'after-restart.xml' : 'game.xml').asFile
+    def dir = gametestDir.asFile
+    def accepted = providers.gradleProperty('eula').getOrElse('false')
+    timeout = java.time.Duration.ofMinutes(15)
+    classpath sourceSets.gametest.output
+    doFirst {
+        if (!again) {
+            dir.deleteDir()
+            dir.mkdirs()
+            new File(dir, 'eula.txt').text = "eula=${accepted}\n"
+            new File(dir, 'server.properties').text = ['online-mode=false', 'level-type=FLAT', 'generate-structures=false', 'spawn-monsters=true',
+                'server-ip=127.0.0.1', 'server-port=25599', 'level-seed=1', 'max-tick-time=-1', 'view-distance=4', ''].join('\n')
+        }
+        report.delete()
+    }
+    doLast {
+        if (!report.exists()) {
+            throw new GradleException("The game tests did not finish. See ${dir}/logs/latest.log"
+                + (accepted == 'true' ? '' : '. Minecraft needs your consent to its EULA (https://aka.ms/MinecraftEULA): -Peula=true'))
+        }
+        def suite = new groovy.xml.XmlSlurper().parse(report)
+        suite.testcase.findAll { it.failure.size() > 0 }.each { println "FAILED ${it.@classname} ${it.@name}: ${it.failure.@message}" }
+        println "${suite.@tests} tests, ${suite.@failures} failed (${report.name})"
+        if (suite.'@failures'.toInteger() > 0) {
+            throw new GradleException('Some game tests failed')
+        }
+    }
+    if (again) {
+        dependsOn 'runGameTestFirst'
     }
 }
 
 tasks.register('gameTest') {
     group = 'verification'
     description = 'Runs the tests in a running game: gradlew gameTest -Peula=true'
+    dependsOn 'runGameTestAgain'
 }
-afterEvaluate {
-    // "gradlew gametestModJar": the tests as a mod, to run them in a server together with other mods.
-    def mod = forTheGame('reobfGametestJar', 'gametestJar', 'LittleMaidMobX-gametest')
-    tasks.register('gametestModJar') { dependsOn mod }
-    tasks.named('runGameTestAgain') { dependsOn 'runGameTestFirst' }
-    tasks.named('gameTest') { dependsOn 'runGameTestAgain' }
-}
+
+// "gradlew gametestModJar": the tests as a mod, to run them in a server together with other mods.
+def gametestMod = forTheGame('gametestGameJar', 'gametestJar', 'LittleMaidMobX-gametest')
+tasks.register('gametestModJar') { dependsOn gametestMod }
 
 // ---------------------------------------------------------------- baseline
 

@@ -2,6 +2,7 @@ package net.blacklab.lmr.setup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -9,6 +10,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -18,11 +20,11 @@ import org.junit.jupiter.api.Test;
 /** Checks the development environment and the parts of the mod that saved worlds depend on. */
 class EnvironmentTest {
 
-	private static final Path MAIN = Path.of("src", "main");
+	private static final Path MAIN = Paths.get("src", "main");
 
 	@Test
 	void runsOnThePinnedJava() {
-		assertEquals(Integer.getInteger("lmmx.java"), Runtime.version().feature());
+		assertEquals("1." + System.getProperty("lmmx.java"), System.getProperty("java.specification.version"));
 	}
 
 	@Test
@@ -32,14 +34,14 @@ class EnvironmentTest {
 	}
 
 	@Test
-	void cleanroomIsThePlatform() {
-		assertNotNull(resource("com/cleanroommc/common/CleanroomContainer.class"), "Cleanroom");
+	void regularForgeIsThePlatform() {
+		assertNull(resource("com/cleanroommc/common/CleanroomContainer.class"), "Cleanroom");
 	}
 
 	@Test
 	void modIdIsTheHistoricalOne() throws IOException {
 		assertEquals("lmreengaged", System.getProperty("lmmx.modId"));
-		String source = Files.readString(MAIN.resolve("java/net/blacklab/lmr/LittleMaidReengaged.java"), StandardCharsets.UTF_8);
+		String source = new String(Files.readAllBytes(MAIN.resolve("java/net/blacklab/lmr/LittleMaidReengaged.java")), StandardCharsets.UTF_8);
 		assertTrue(source.contains("DOMAIN = \"lmreengaged\""), "DOMAIN constant");
 	}
 

@@ -1,5 +1,7 @@
 package net.blacklab.lmr.gametest;
 
+import com.google.common.collect.ImmutableMap;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -33,7 +35,7 @@ final class OldWorlds {
 	private static final Set<String> OTHERWISE = new HashSet<>(Arrays.asList("Pos", "Motion", "Rotation", "OnGround", "FallDistance", "id",
 			"Sitting", "texName", "texArmor", "lmreengaged:MODETRIGGER", "WaitMotion"));
 	/** Firis's Patch has other names for these. */
-	private static final Map<String, String> JOBS = Map.of("Escort", "Escorter", "Shearer", "Ripper", "TorchLayer", "Torcher");
+	private static final Map<String, String> JOBS = ImmutableMap.of("Escort", "Escorter", "Shearer", "Ripper", "TorchLayer", "Torcher");
 
 	private OldWorlds() {}
 

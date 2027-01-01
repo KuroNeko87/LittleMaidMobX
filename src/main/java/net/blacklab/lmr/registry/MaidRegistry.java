@@ -12,6 +12,7 @@ import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 import net.blacklab.lmr.LittleMaidReengaged;
@@ -42,7 +43,44 @@ public class MaidRegistry extends WorldSavedData {
 	private final List<NBTTagCompound> unreadable = new ArrayList<>();
 	private final Deque<Check> checks = new ArrayDeque<>();
 
-	private record Check(UUID maid, int dimension, long time) {}
+	private static final class Check {
+
+		private final UUID maid;
+		private final int dimension;
+		private final long time;
+
+		private Check(UUID maid, int dimension, long time) {
+			this.maid = maid;
+			this.dimension = dimension;
+			this.time = time;
+		}
+
+		UUID maid() {
+			return maid;
+		}
+
+		int dimension() {
+			return dimension;
+		}
+
+		long time() {
+			return time;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (!(other instanceof Check)) {
+				return false;
+			}
+			Check that = (Check) other;
+			return Objects.equals(maid, that.maid) && dimension == that.dimension && time == that.time;
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(maid, dimension, time);
+		}
+	}
 
 	/** Needed by the game. */
 	public MaidRegistry(String name) {

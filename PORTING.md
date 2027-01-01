@@ -4,7 +4,7 @@ Every intentional difference from LittleMaidReengaged 8.0.1.66 is listed here, b
 
 | Area | Difference | Decision |
 |---|---|---|
-| Platform | Cleanroom with Java 25 only | D-P0-03 |
+| Platform | This branch: regular Forge 1.12.2 with Java 8. Branch `main`: Cleanroom with Java 25 | D-P0-03, D-P10-01 |
 | Name | Shown as LittleMaidMobX. The mod ID stays `lmreengaged` | D-P0-01 |
 | Libraries | EBLib is no longer needed | LMMX-008 |
 | Settings | Same file, same names. A wrong number becomes the default instead of stopping the game | - |

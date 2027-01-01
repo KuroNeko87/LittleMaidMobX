@@ -35,6 +35,8 @@
 | D-P2-12 | 2026-12-31 | P2A-4 starts | Approved, done |
 | D-P2-14 | 2027-01-01 | GUI-3 starts | Approved, done. Until the presets come in P3, it uses the Classic side of D-GUI-02 and D-GUI-03: redstone for Tracer, no slot protected at first |
 | D-P2-15 | 2027-01-01 | GUI-4 starts | Approved, done. "Call all" leaves free maids at home unless Shift is held. `CallMaids` is on until the presets come in P3 |
+| D-P10-02 | 2027-01-01 | The version of Forge is part of the file name | Wanted by the maintainer |
+| D-P10-01 | 2027-01-01 | P10 starts. Java 8, Forge 14.23.5.2860, ForgeGradle 7 with the same Gradle as `main` | Approved. ForgeGradle 6 does not run with this Gradle |
 | D-P9-01 | 2027-01-01 | 8.2.0 is frozen and released from `main`. Work for regular Forge goes into the branch `1.12.2-forge` | Approved |
 | D-P7-01 | 2027-01-01 | The guide is in `docs/guide` of the repository. The wiki of GitHub stays empty (until D-P9-02) | Done while the maintainer was away. Can be copied there at any time |
 | D-P5-01 | 2027-01-01 | Chests and drawers of other mods only by name, only in Enhanced, with a setting | Done while the maintainer was away. Can be taken back without a trace in any world |

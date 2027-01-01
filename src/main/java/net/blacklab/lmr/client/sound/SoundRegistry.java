@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.TreeSet;
 
 import net.blacklab.lmr.LittleMaidReengaged;
@@ -20,7 +21,38 @@ import net.blacklab.lmr.util.EnumSound;
 public class SoundRegistry {
 
 	/** The look a voice belongs to. Color -1 means every color. */
-	private record VoiceKey(String texture, int color) {}
+	private static final class VoiceKey {
+
+		private final String texture;
+		private final int color;
+
+		private VoiceKey(String texture, int color) {
+			this.texture = texture;
+			this.color = color;
+		}
+
+		String texture() {
+			return texture;
+		}
+
+		int color() {
+			return color;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (!(other instanceof VoiceKey)) {
+				return false;
+			}
+			VoiceKey that = (VoiceKey) other;
+			return Objects.equals(texture, that.texture) && color == that.color;
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(texture, color);
+		}
+	}
 
 	public static final String DEFAULT_TEXTURE_REGISTRATION_KEY = "!#DEFAULT#!";
 

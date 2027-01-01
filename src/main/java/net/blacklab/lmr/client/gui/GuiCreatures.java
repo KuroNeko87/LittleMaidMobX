@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.TreeSet;
 
 import net.blacklab.lmr.entity.EntityLittleMaid;
@@ -20,7 +21,50 @@ import net.minecraftforge.fml.common.ModContainer;
 public class GuiCreatures extends GuiBrowser<GuiCreatures.Entry> {
 
 	/** @param id empty for her own look */
-	record Entry(String id, String name, String title, String mod) {}
+	static final class Entry {
+
+		private final String id;
+		private final String name;
+		private final String title;
+		private final String mod;
+
+		Entry(String id, String name, String title, String mod) {
+			this.id = id;
+			this.name = name;
+			this.title = title;
+			this.mod = mod;
+		}
+
+		public String id() {
+			return id;
+		}
+
+		public String name() {
+			return name;
+		}
+
+		public String title() {
+			return title;
+		}
+
+		public String mod() {
+			return mod;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (!(other instanceof Entry)) {
+				return false;
+			}
+			Entry that = (Entry) other;
+			return Objects.equals(id, that.id) && Objects.equals(name, that.name) && Objects.equals(title, that.title) && Objects.equals(mod, that.mod);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(id, name, title, mod);
+		}
+	}
 
 	private static final int LOOKS = 10;
 	private static final int MOD = 11;

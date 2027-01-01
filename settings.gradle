@@ -1,15 +1,6 @@
-pluginManagement {
-    repositories {
-        maven {
-            name = 'CleanroomMC'
-            url = 'https://maven.cleanroommc.com'
-        }
-        gradlePluginPortal()
-    }
-}
-
 plugins {
-    id 'com.cleanroommc.cleanroomgradle.settings' version '0.22.0'
+    // Downloads Java 8 if it is missing.
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
 rootProject.name = 'LittleMaidMobX'

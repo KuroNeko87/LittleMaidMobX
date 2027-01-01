@@ -6,6 +6,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -27,7 +29,7 @@ import net.minecraft.util.ResourceLocation;
 /** Gives the pictures and sounds of all packs to the game, straight from their archives. */
 public class PackResources implements IResourcePack {
 
-	private static final Set<String> DOMAINS = Set.of("minecraft", LittleMaidReengaged.DOMAIN);
+	private static final Set<String> DOMAINS = new HashSet<>(Arrays.asList("minecraft", LittleMaidReengaged.DOMAIN));
 	private static final Pattern SOUND = Pattern.compile("sounds/voice/([0-9]{1,6})\\.ogg");
 
 	@Override

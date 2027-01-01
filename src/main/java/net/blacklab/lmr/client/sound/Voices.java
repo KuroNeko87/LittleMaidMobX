@@ -3,6 +3,7 @@ package net.blacklab.lmr.client.sound;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 
 import net.blacklab.lmr.pack.PackFile;
@@ -25,10 +26,97 @@ public final class Voices {
 	 * @param look the voice was made for this look. Null if it is for every maid
 	 * @param prefix stands before the names of this pack, because two packs may use the same name
 	 */
-	public record Voice(String id, String title, String pack, String look, SoundRegistry sounds, String prefix) {}
+	public static final class Voice {
+
+		private final String id;
+		private final String title;
+		private final String pack;
+		private final String look;
+		private final SoundRegistry sounds;
+		private final String prefix;
+
+		public Voice(String id, String title, String pack, String look, SoundRegistry sounds, String prefix) {
+			this.id = id;
+			this.title = title;
+			this.pack = pack;
+			this.look = look;
+			this.sounds = sounds;
+			this.prefix = prefix;
+		}
+
+		public String id() {
+			return id;
+		}
+
+		public String title() {
+			return title;
+		}
+
+		public String pack() {
+			return pack;
+		}
+
+		public String look() {
+			return look;
+		}
+
+		public SoundRegistry sounds() {
+			return sounds;
+		}
+
+		public String prefix() {
+			return prefix;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (!(other instanceof Voice)) {
+				return false;
+			}
+			Voice that = (Voice) other;
+			return Objects.equals(id, that.id) && Objects.equals(title, that.title) && Objects.equals(pack, that.pack)
+					&& Objects.equals(look, that.look) && Objects.equals(sounds, that.sounds) && Objects.equals(prefix, that.prefix);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(id, title, pack, look, sounds, prefix);
+		}
+	}
 
 	/** What to play. The rate says how often she talks without a reason. */
-	public record Line(String event, float rate) {}
+	public static final class Line {
+
+		private final String event;
+		private final float rate;
+
+		public Line(String event, float rate) {
+			this.event = event;
+			this.rate = rate;
+		}
+
+		public String event() {
+			return event;
+		}
+
+		public float rate() {
+			return rate;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (!(other instanceof Line)) {
+				return false;
+			}
+			Line that = (Line) other;
+			return Objects.equals(event, that.event) && Float.compare(rate, that.rate) == 0;
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(event, rate);
+		}
+	}
 
 	private static List<Voice> voices = new ArrayList<>();
 	private static List<Voice> registries = new ArrayList<>();

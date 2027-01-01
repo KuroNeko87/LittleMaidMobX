@@ -102,12 +102,8 @@ public class GuiPackList extends GuiScreen {
 			break;
 		default:
 			PackFile pack = packs.get(page * rows + button.id - FIRST_ROW);
-			choices.put(pack, switch (choices.get(pack)) {
-				case ASK -> Choice.ALLOW;
-				case ALLOW -> Choice.PICTURES;
-				case PICTURES -> Choice.BLOCK;
-				case BLOCK -> Choice.ALLOW;
-			});
+			Choice now = choices.get(pack);
+			choices.put(pack, now == Choice.ALLOW ? Choice.PICTURES : now == Choice.PICTURES ? Choice.BLOCK : Choice.ALLOW);
 			break;
 		}
 		initGui();

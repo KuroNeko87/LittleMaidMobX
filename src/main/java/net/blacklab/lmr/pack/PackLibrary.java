@@ -6,13 +6,16 @@ import java.net.URL;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import net.blacklab.lmr.LittleMaidReengaged;
@@ -25,7 +28,7 @@ public final class PackLibrary {
 
 	private static final String OWN_FOLDER = "LittleMaidPacks";
 	/** Folders of the game that are searched. The last two are those of Firis's Patch and of ReBirth. */
-	private static final List<String> FOLDERS = List.of("mods", "mods/1.12.2", OWN_FOLDER, "LittleMaidResource", "LMMLResources");
+	private static final List<String> FOLDERS = Arrays.asList("mods", "mods/1.12.2", OWN_FOLDER, "LittleMaidResource", "LMMLResources");
 	private static final String NOTE = "Put skins, models and voice packs here.txt";
 	/** Part of a note about a pack. The log has one line for all of them. */
 	public static final String WAITS = " waits for your approval";
@@ -34,7 +37,38 @@ public final class PackLibrary {
 	private static final int MAX_DEPTH = 3;
 
 	/** A picture in a pack. */
-	public record Picture(PackFile pack, String entry) {}
+	public static final class Picture {
+
+		private final PackFile pack;
+		private final String entry;
+
+		public Picture(PackFile pack, String entry) {
+			this.pack = pack;
+			this.entry = entry;
+		}
+
+		public PackFile pack() {
+			return pack;
+		}
+
+		public String entry() {
+			return entry;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (!(other instanceof Picture)) {
+				return false;
+			}
+			Picture that = (Picture) other;
+			return Objects.equals(pack, that.pack) && Objects.equals(entry, that.entry);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(pack, entry);
+		}
+	}
 
 	private static final List<PackFile> packs = new ArrayList<>();
 	private static final Map<PackFile, Integer> fileProblems = new HashMap<>();
@@ -63,7 +97,7 @@ public final class PackLibrary {
 		Path ownPath = PackFile.real(own.toPath());
 		try {
 			PackFile mod = PackFile.open(ownPath, Origin.OWN);
-			if (mod.pictures().isEmpty() && ownPath.endsWith(Path.of("build", "classes", "java", "main"))) {
+			if (mod.pictures().isEmpty() && ownPath.endsWith(Paths.get("build", "classes", "java", "main"))) {
 				mod.readFolder(ownPath.resolve("../../../resources/main").normalize());
 			}
 			packs.add(mod);

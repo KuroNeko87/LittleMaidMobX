@@ -7,7 +7,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -26,29 +29,29 @@ import org.objectweb.asm.commons.Remapper;
  */
 class ReleaseContentTest {
 
-	private static final Path CLASSES = Path.of(System.getProperty("lmmx.classes"));
-	private static final Path RESOURCES = Path.of(System.getProperty("lmmx.resources"));
+	private static final Path CLASSES = Paths.get(System.getProperty("lmmx.classes"));
+	private static final Path RESOURCES = Paths.get(System.getProperty("lmmx.resources"));
 
 	/** REG-008, fails on 8.0.1.66: EBLib was needed but never declared. */
 	@Test
 	void needsNoOtherLibrary() throws IOException {
-		assertEquals(List.of(), usesOf(files(CLASSES, ".class"), "net/blacklab/lib/", "scala/"));
+		assertEquals(Collections.emptyList(), usesOf(files(CLASSES, ".class"), "net/blacklab/lib/", "scala/"));
 	}
 
 	/** REG-007, fails on 8.0.1.66: Forge inspects these two classes at the start, on servers too. */
 	@Test
 	void entryClassesUseNoClientClass() throws IOException {
-		List<Path> entry = List.of(
+		List<Path> entry = Arrays.asList(
 				CLASSES.resolve("net/blacklab/lmr/LittleMaidReengaged.class"),
 				CLASSES.resolve("net/blacklab/lmr/event/EventHookLMRE.class"));
-		assertEquals(List.of(), usesOf(entry, "net/minecraft/client/", "net/blacklab/lmr/client/resource/", "org/lwjgl/"));
+		assertEquals(Collections.emptyList(), usesOf(entry, "net/minecraft/client/", "net/blacklab/lmr/client/resource/", "org/lwjgl/"));
 	}
 
 	/** REG-013, fails on 8.0.1.66: its own steve.png changed the default skin of every player. */
 	@Test
 	void replacesNoFileOfTheGame() throws IOException {
 		String own = "assets/minecraft/textures/entity/littlemaid/";
-		assertEquals(List.of(), files(RESOURCES, "").stream()
+		assertEquals(Collections.emptyList(), files(RESOURCES, "").stream()
 				.map(file -> RESOURCES.relativize(file).toString().replace('\\', '/'))
 				.filter(name -> name.startsWith("assets/minecraft/") && !name.startsWith(own))
 				.sorted().collect(Collectors.toList()));
@@ -57,11 +60,11 @@ class ReleaseContentTest {
 	/** REG-021, fails on 8.0.1.66: she was called "entity.LittleMaid.name". */
 	@Test
 	void everyNameIsTranslated() throws IOException {
-		for (String language : List.of("en_US", "ja_JP", "zh_CN")) {
+		for (String language : Arrays.asList("en_US", "ja_JP", "zh_CN")) {
 			Path file = RESOURCES.resolve("assets/lmreengaged/lang/" + language + ".lang");
 			Set<String> keys = Files.readAllLines(file, StandardCharsets.UTF_8).stream()
 					.filter(line -> line.contains("=")).map(line -> line.substring(0, line.indexOf('='))).collect(Collectors.toSet());
-			for (String key : List.of("entity.LittleMaid.name", "item.lmreengaged:spawn_littlemaid_egg.name",
+			for (String key : Arrays.asList("entity.LittleMaid.name", "item.lmreengaged:spawn_littlemaid_egg.name",
 					"item.lmreengaged:registerkey.name", "item.lmreengaged:maidporter.name")) {
 				assertTrue(keys.contains(key), language + " has no " + key);
 			}
@@ -71,7 +74,7 @@ class ReleaseContentTest {
 	@Test
 	void versionIsTheSameEverywhere() throws IOException {
 		String version = System.getProperty("lmmx.version");
-		String info = Files.readString(RESOURCES.resolve("mcmod.info"), StandardCharsets.UTF_8);
+		String info = new String(Files.readAllBytes(RESOURCES.resolve("mcmod.info")), StandardCharsets.UTF_8);
 		assertTrue(info.contains("\"version\": \"" + version + "\""), "mcmod.info");
 		byte[] main = Files.readAllBytes(CLASSES.resolve("net/blacklab/lmr/LittleMaidReengaged.class"));
 		assertTrue(new String(main, StandardCharsets.ISO_8859_1).contains(version), "LittleMaidReengaged.VERSION");

@@ -12,7 +12,7 @@ Also: [settings](../SETTINGS.md), [writing addons](../ADDON_API.md).
 
 ## Installing
 
-You need Minecraft 1.12.2 with [CleanroomMC](https://github.com/CleanroomMC/Cleanroom) and Java 25. Get the JAR from [Releases](https://github.com/KuroNeko87/LittleMaidMobX/releases) and put it into `mods`. It needs no other mod. On a server, everybody needs it.
+You need Minecraft 1.12.2 with Forge, best 14.23.5.2860, and Java 8. There is another file for [CleanroomMC](https://github.com/CleanroomMC/Cleanroom): take the one that fits your game. Get the JAR from [Releases](https://github.com/KuroNeko87/LittleMaidMobX/releases) and put it into `mods`. It needs no other mod. On a server, everybody needs it.
 
 ## Finding and hiring a maid
 

@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +21,7 @@ import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
+import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -27,10 +31,10 @@ import org.objectweb.asm.tree.MethodNode;
  */
 class ServerSafetyTest {
 
-	private static final Path CLASSES = Path.of(System.getProperty("lmmx.classes"));
+	private static final Path CLASSES = Paths.get(System.getProperty("lmmx.classes"));
 
 	/** Drawing code. Servers load the model classes too, but never call these methods. */
-	private static final List<String> CLIENT_CODE = List.of(
+	private static final List<String> CLIENT_CODE = Arrays.asList(
 			"net/blacklab/lmr/client/", "net/blacklab/lmr/network/ProxyClient", "net/blacklab/lmr/entity/renderfactory/",
 			"net/blacklab/lmr/entity/maidmodel/", "net/blacklab/lmr/pack/old/", "net/blacklab/lmr/util/helper/RendererHelper");
 
@@ -49,12 +53,14 @@ class ServerSafetyTest {
 				if (clientOnly(method.visibleAnnotations)) {
 					continue;
 				}
-				for (AbstractInsnNode instruction : method.instructions) {
+				for (AbstractInsnNode instruction : method.instructions.toArray()) {
 					String use = null;
-					if (instruction instanceof MethodInsnNode call && isClientOnly(call.owner, call.name + call.desc)) {
-						use = call.owner + "." + call.name;
-					} else if (instruction instanceof FieldInsnNode field && isClientOnly(field.owner, field.name)) {
-						use = field.owner + "." + field.name;
+					if (instruction instanceof MethodInsnNode) {
+						MethodInsnNode call = (MethodInsnNode) instruction;
+						use = isClientOnly(call.owner, call.name + call.desc) ? call.owner + "." + call.name : null;
+					} else if (instruction instanceof FieldInsnNode) {
+						FieldInsnNode field = (FieldInsnNode) instruction;
+						use = isClientOnly(field.owner, field.name) ? field.owner + "." + field.name : null;
 					}
 					if (use != null) {
 						found.add(node.name + "." + method.name + " uses " + use);
@@ -62,7 +68,7 @@ class ServerSafetyTest {
 				}
 			}
 		}
-		assertEquals(Set.of(), found);
+		assertEquals(Collections.emptySet(), found);
 	}
 
 	private boolean isClientOnly(String owner, String member) throws IOException {
@@ -79,7 +85,7 @@ class ServerSafetyTest {
 					return clientOnly(method.visibleAnnotations);
 				}
 			}
-			for (var field : node.fields) {
+			for (FieldNode field : node.fields) {
 				if (member.equals(field.name)) {
 					return clientOnly(field.visibleAnnotations);
 				}
@@ -98,7 +104,7 @@ class ServerSafetyTest {
 				ClassNode node = null;
 				if (in != null) {
 					node = new ClassNode();
-					new ClassReader(in.readAllBytes()).accept(node, ClassReader.SKIP_CODE);
+					new ClassReader(in).accept(node, ClassReader.SKIP_CODE);
 				}
 				game.put(name, node);
 			}

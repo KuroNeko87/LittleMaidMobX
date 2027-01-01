@@ -4,6 +4,20 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## P10: Regular Forge 1.12.2
+
+Only in the branch `1.12.2-forge`. What she does is the same as in 8.2.0 for Cleanroom.
+
+| Change | Why | Tested |
+|---|---|---|
+| The mod runs on Forge 14.23.5.2860 with Java 8 | Not everybody uses Cleanroom | 100 tests in the game and 18 after a restart on a real Forge server. Every screen opened in the client, 321 looks of 50 packs drawn |
+| The build uses ForgeGradle 7. The file is called `LittleMaidMobX-8.2.0-forge-14.23.5.2860.jar` | The build for Cleanroom cannot make a mod for Forge. With the version of Forge in its name, nobody takes the wrong file | Two clean builds are equal |
+| Records, `switch` with arrows and a few short functions are written in the old way | Java 8 does not know them | Unit tests. The JAR uses the same 1,009 names of the game as the one for Cleanroom |
+| Three graphics functions have their names of LWJGL 2, and ASM is used in version 5 | Forge has older libraries | All looks drawn |
+| Model packs made with a Java newer than 8 run as well | 31 models of three known packs were refused (LMMX-092). Most of these classes need nothing that Java 8 does not have: only the way of joining texts, and access to private parts of a class that belongs to them. Both are translated while the pack is loaded. The pack itself is not changed | Unit, and drawn in the client |
+
+Worlds were moved from Forge to Cleanroom and back: all 18 tests after a restart pass on the other side. A player with Forge and one with Cleanroom played on one server of Cleanroom.
+
 ## After 8.2.0
 
 | Change | Why | Tested |

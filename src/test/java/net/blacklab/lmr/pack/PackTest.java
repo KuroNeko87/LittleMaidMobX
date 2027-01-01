@@ -15,9 +15,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -27,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 
@@ -47,10 +51,10 @@ class PackTest {
 	@AfterEach
 	void nothingStaysOpen() throws IOException {
 		opened.forEach(PackFile::close);
-		Path handles = Path.of("/proc/self/fd");
+		Path handles = Paths.get("/proc/self/fd");
 		if (Files.isDirectory(handles)) {
 			try (Stream<Path> all = Files.list(handles)) {
-				for (Path handle : all.toList()) {
+				for (Path handle : all.collect(Collectors.toList())) {
 					if (Files.isSymbolicLink(handle)) {
 						Path file = Files.readSymbolicLink(handle);
 						assertFalse(file.startsWith(folder.toRealPath()), "still open: " + file);
@@ -71,7 +75,7 @@ class PackTest {
 		try (OutputStream out = Files.newOutputStream(file); ZipOutputStream zip = new ZipOutputStream(out, charset)) {
 			for (int i = 0; i < content.length; i += 2) {
 				zip.putNextEntry(new ZipEntry((String) content[i]));
-				zip.write(content[i + 1] instanceof byte[] bytes ? bytes : ((String) content[i + 1]).getBytes(StandardCharsets.UTF_8));
+				zip.write(content[i + 1] instanceof byte[] ? (byte[]) content[i + 1] : ((String) content[i + 1]).getBytes(StandardCharsets.UTF_8));
 			}
 		}
 		return file;
@@ -95,7 +99,7 @@ class PackTest {
 	@Test
 	void capitalsDoNotMatterButAreKept() throws IOException {
 		PackFile pack = pack(LOOK, "picture", "readme.txt", "x", "textures/other.png", "x");
-		assertEquals(List.of(LOOK), pack.pictures());
+		assertEquals(Arrays.asList(LOOK), pack.pictures());
 		assertEquals(LOOK, pack.find("mob/littlemaid/foo_sr2/mob_littlemaid_0c.png"));
 		assertEquals("mob/littlemaid/foo_sr2/mob_littlemaid_0c.png", PackLibrary.location(LOOK));
 		assertEquals("textures/entity/littlemaid/a/b_1.png", PackLibrary.location("assets/minecraft/textures/entity/littleMaid/A/b_1.png"));
@@ -125,13 +129,13 @@ class PackTest {
 	void forbiddenPathsAndDoubleNamesAreReported() throws IOException {
 		PackFile pack = pack("../mob/littleMaid/A_SR2/a_1.png", "x", "/mob/littleMaid/A_SR2/a_1.png", "x", "C:/mob/littleMaid/a_1.png", "x",
 				LOOK, "first", LOOK.toLowerCase(Locale.ROOT), "second");
-		assertEquals(List.of(LOOK), pack.pictures());
+		assertEquals(Arrays.asList(LOOK), pack.pictures());
 		assertEquals(4, pack.problems().size());
 	}
 
 	@Test
 	void damagedAndHugeFilesAreRefused() throws IOException {
-		Path broken = Files.writeString(folder.resolve("broken.zip"), "this is no archive");
+		Path broken = Files.write(folder.resolve("broken.zip"), ("this is no archive").getBytes(StandardCharsets.UTF_8));
 		assertThrows(IOException.class, () -> PackFile.open(broken, Origin.PACK));
 
 		PackFile pack = pack(LOOK, new byte[5000]);
@@ -150,11 +154,11 @@ class PackTest {
 	void anUnpackedFolderIsAPackToo() throws IOException {
 		Path file = folder.resolve("unpacked").resolve(LOOK);
 		Files.createDirectories(file.getParent());
-		Files.writeString(file, "picture");
+		Files.write(file, ("picture").getBytes(StandardCharsets.UTF_8));
 		PackFile pack = open(folder.resolve("unpacked"));
-		assertEquals(List.of(LOOK), pack.pictures());
+		assertEquals(Arrays.asList(LOOK), pack.pictures());
 		String before = pack.hash();
-		Files.writeString(file, "changed");
+		Files.write(file, ("changed").getBytes(StandardCharsets.UTF_8));
 		assertFalse(before.equals(open(folder.resolve("unpacked")).hash()));
 	}
 
@@ -181,8 +185,8 @@ class PackTest {
 	void aDamagedListAllowsNothing() throws IOException {
 		PackFile pack = pack("MMM_ModelLittleMaid_Foo.class", "one");
 		Path config = Files.createDirectories(folder.resolve("config"));
-		for (String content : List.of("{", "[]", "{\"" + pack.hash() + "\":{\"choice\":\"YES\",\"name\":\"a\"}}", "")) {
-			Files.writeString(config.resolve("pack-trust.json"), content);
+		for (String content : Arrays.asList("{", "[]", "{\"" + pack.hash() + "\":{\"choice\":\"YES\",\"name\":\"a\"}}", "")) {
+			Files.write(config.resolve("pack-trust.json"), (content).getBytes(StandardCharsets.UTF_8));
 			PackTrust trust = new PackTrust(config);
 			assertThrows(IOException.class, trust::load, content);
 			assertEquals(Choice.ASK, trust.of(pack));
@@ -193,7 +197,7 @@ class PackTest {
 	void aRecommendationIsNoApproval() throws IOException {
 		PackFile pack = pack("MMM_ModelLittleMaid_Foo.class", "one");
 		Path config = Files.createDirectories(folder.resolve("config"));
-		Files.writeString(config.resolve("recommended-packs.json"), "[\"" + pack.hash() + "\"]");
+		Files.write(config.resolve("recommended-packs.json"), ("[\"" + pack.hash() + "\"]").getBytes(StandardCharsets.UTF_8));
 		PackTrust trust = new PackTrust(config);
 		trust.load();
 		assertTrue(trust.isRecommended(pack));
@@ -204,7 +208,7 @@ class PackTest {
 	void classesOfOtherModsAreNotTakenForJobs() throws IOException {
 		assertFalse(pack("foo/EntityModelLoader.class", "x").hasCode());
 		assertTrue(pack("foo/EntityMode_Baker.class", "x").hasCode());
-		assertEquals(List.of("a/ModelMulti_B.class"), pack("a/ModelMulti_B.class", "x", "a/ModelMulti_B$1.class", "x").modelClasses());
+		assertEquals(Arrays.asList("a/ModelMulti_B.class"), pack("a/ModelMulti_B.class", "x", "a/ModelMulti_B$1.class", "x").modelClasses());
 	}
 
 	@Test
@@ -262,9 +266,42 @@ class PackTest {
 		assertEquals(7D, model.getMethod("test").invoke(null));
 	}
 
+	/** Java 17 joins texts through the system and lets classes that belong together use each other's private parts. */
+	@Test
+	void packsMadeWithANewerJavaRun() throws Exception {
+		ClassWriter out = new ClassWriter(0);
+		out.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC | Opcodes.ACC_SUPER, "Newer", null, "java/lang/Object", null);
+		out.visitInnerClass("Newer$Part", "Newer", "Part", Opcodes.ACC_STATIC);
+		MethodVisitor text = out.visitMethod(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC, "text", "(ILjava/lang/String;)Ljava/lang/String;", null, null);
+		text.visitCode();
+		text.visitVarInsn(Opcodes.ILOAD, 0);
+		text.visitVarInsn(Opcodes.ALOAD, 1);
+		text.visitInvokeDynamicInsn("makeConcatWithConstants", "(ILjava/lang/String;)Ljava/lang/String;",
+				new Handle(Opcodes.H_INVOKESTATIC, "java/lang/invoke/StringConcatFactory", "makeConcatWithConstants",
+						"(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/invoke/CallSite;"),
+				"\u0001 maids, \u0002: \u0001", "named");
+		text.visitInsn(Opcodes.ARETURN);
+		text.visitMaxs(2, 2);
+		text.visitEnd();
+		out.visitEnd();
+		byte[] code = out.toByteArray();
+		code[7] = 61;
+		byte[] now = PackClassLoader.rename(code);
+		Class<?> type = new ClassLoader(getClass().getClassLoader()) {
+			Class<?> define() {
+				return defineClass("Newer", now, 0, now.length);
+			}
+		}.define();
+		java.lang.reflect.Method method = type.getDeclaredMethod("text", int.class, String.class);
+		assertFalse(java.lang.reflect.Modifier.isPrivate(method.getModifiers()));
+		method.setAccessible(true);
+		assertEquals("3 maids, named: null", method.invoke(null, 3, null));
+		assertEquals(61, code[7], "the pack itself stays as it is");
+	}
+
 	@Test
 	void classesInAPackAreRecognisedByTheirAddress() throws IOException {
-		for (String name : List.of("plain.zip", "with space #1 100%.zip", "\u30E1\u30A4\u30C9.zip")) {
+		for (String name : Arrays.asList("plain.zip", "with space #1 100%.zip", "\u30E1\u30A4\u30C9.zip")) {
 			Path file;
 			try {
 				file = folder.resolve(name);

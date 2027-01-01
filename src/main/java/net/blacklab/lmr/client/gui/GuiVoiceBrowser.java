@@ -13,11 +13,49 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.util.text.TextFormatting;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 /** Her voice: that of her look, one from a pack, sounds of the game, or none. */
 public class GuiVoiceBrowser extends GuiBrowser<GuiVoiceBrowser.Entry> {
 
-	record Entry(String id, String title, String below) {}
+	static final class Entry {
+
+		private final String id;
+		private final String title;
+		private final String below;
+
+		Entry(String id, String title, String below) {
+			this.id = id;
+			this.title = title;
+			this.below = below;
+		}
+
+		public String id() {
+			return id;
+		}
+
+		public String title() {
+			return title;
+		}
+
+		public String below() {
+			return below;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (!(other instanceof Entry)) {
+				return false;
+			}
+			Entry that = (Entry) other;
+			return Objects.equals(id, that.id) && Objects.equals(title, that.title) && Objects.equals(below, that.below);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(id, title, below);
+		}
+	}
 
 	private static final int LISTEN = 20;
 

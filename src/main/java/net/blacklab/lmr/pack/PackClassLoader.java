@@ -11,10 +11,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import net.blacklab.lmr.pack.old.NewJava;
 import net.blacklab.lmr.pack.old.OldGame;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
+import org.objectweb.asm.FieldVisitor;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
@@ -28,6 +31,8 @@ import org.objectweb.asm.tree.FieldNode;
  * It keeps packs apart. It does not protect the computer from them.
  */
 final class PackClassLoader extends ClassLoader {
+
+	private static final int JAVA_11 = 55;
 
 	private static final Map<String, String> NAMES = new HashMap<>();
 	/** Methods and fields: "class name" and the name today. */
@@ -127,7 +132,15 @@ final class PackClassLoader extends ClassLoader {
 		}
 	}
 
-	static byte[] rename(byte[] code) {
+	static byte[] rename(byte[] original) {
+		int version = (original[6] & 255) << 8 | original[7] & 255;
+		byte[] code = original;
+		if (version > Opcodes.V1_8) {
+			// Made with a newer Java than that of the game. Most such classes only say so, and use little of it.
+			code = original.clone();
+			code[6] = 0;
+			code[7] = Opcodes.V1_8;
+		}
 		ClassReader in = new ClassReader(code);
 		ClassNode content = new ClassNode();
 		in.accept(content, ClassReader.SKIP_CODE);
@@ -163,10 +176,17 @@ final class PackClassLoader extends ClassLoader {
 						: now == null ? name : now;
 			}
 		});
-		in.accept(new ClassVisitor(Opcodes.ASM9, names) {
+		// Since Java 11, a class may use private parts of the class it lies in, and the other way round.
+		int hidden = version >= JAVA_11 && !content.innerClasses.isEmpty() ? Opcodes.ACC_PRIVATE : 0;
+		in.accept(new ClassVisitor(Opcodes.ASM5, names) {
+			@Override
+			public FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
+				return super.visitField(access & ~hidden, name, descriptor, signature, value);
+			}
+
 			@Override
 			public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-				return new CallVisitor(super.visitMethod(access, name, descriptor, signature, exceptions));
+				return new CallVisitor(super.visitMethod(access & ~hidden, name, descriptor, signature, exceptions));
 			}
 		}, 0);
 		return out.toByteArray();
@@ -186,7 +206,7 @@ final class PackClassLoader extends ClassLoader {
 	private static final class CallVisitor extends MethodVisitor {
 
 		CallVisitor(MethodVisitor next) {
-			super(Opcodes.ASM9, next);
+			super(Opcodes.ASM5, next);
 		}
 
 		private void call(String function) {
@@ -201,6 +221,13 @@ final class PackClassLoader extends ClassLoader {
 			} else {
 				call(function);
 			}
+		}
+
+		@Override
+		public void visitInvokeDynamicInsn(String name, String descriptor, Handle maker, Object... constants) {
+			Handle own = maker.getOwner().equals("java/lang/invoke/StringConcatFactory")
+					? new Handle(maker.getTag(), Type.getInternalName(NewJava.class), maker.getName(), maker.getDesc()) : maker;
+			super.visitInvokeDynamicInsn(name, descriptor, own, constants);
 		}
 
 		@Override

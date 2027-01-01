@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import net.blacklab.lmr.registry.MaidState;
@@ -35,8 +36,134 @@ public final class MaidList {
 	 * @param movement as in EntityLittleMaid
 	 * @param ordered she does not know yet whether she shall wait, because she is away
 	 */
-	public record Entry(UUID maid, String name, MaidState state, String look, String creature, int color, String job, int movement, boolean waiting, boolean strike,
-			float health, float maxHealth, int dimension, String dimensionName, BlockPos position, int secondsAgo, boolean ordered) {}
+	public static final class Entry {
+
+		private final UUID maid;
+		private final String name;
+		private final MaidState state;
+		private final String look;
+		private final String creature;
+		private final int color;
+		private final String job;
+		private final int movement;
+		private final boolean waiting;
+		private final boolean strike;
+		private final float health;
+		private final float maxHealth;
+		private final int dimension;
+		private final String dimensionName;
+		private final BlockPos position;
+		private final int secondsAgo;
+		private final boolean ordered;
+
+		public Entry(UUID maid, String name, MaidState state, String look, String creature, int color, String job, int movement, boolean waiting,
+				boolean strike, float health, float maxHealth, int dimension, String dimensionName, BlockPos position, int secondsAgo, boolean ordered) {
+			this.maid = maid;
+			this.name = name;
+			this.state = state;
+			this.look = look;
+			this.creature = creature;
+			this.color = color;
+			this.job = job;
+			this.movement = movement;
+			this.waiting = waiting;
+			this.strike = strike;
+			this.health = health;
+			this.maxHealth = maxHealth;
+			this.dimension = dimension;
+			this.dimensionName = dimensionName;
+			this.position = position;
+			this.secondsAgo = secondsAgo;
+			this.ordered = ordered;
+		}
+
+		public UUID maid() {
+			return maid;
+		}
+
+		public String name() {
+			return name;
+		}
+
+		public MaidState state() {
+			return state;
+		}
+
+		public String look() {
+			return look;
+		}
+
+		public String creature() {
+			return creature;
+		}
+
+		public int color() {
+			return color;
+		}
+
+		public String job() {
+			return job;
+		}
+
+		public int movement() {
+			return movement;
+		}
+
+		public boolean waiting() {
+			return waiting;
+		}
+
+		public boolean strike() {
+			return strike;
+		}
+
+		public float health() {
+			return health;
+		}
+
+		public float maxHealth() {
+			return maxHealth;
+		}
+
+		public int dimension() {
+			return dimension;
+		}
+
+		public String dimensionName() {
+			return dimensionName;
+		}
+
+		public BlockPos position() {
+			return position;
+		}
+
+		public int secondsAgo() {
+			return secondsAgo;
+		}
+
+		public boolean ordered() {
+			return ordered;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (!(other instanceof Entry)) {
+				return false;
+			}
+			Entry that = (Entry) other;
+			return Objects.equals(maid, that.maid) && Objects.equals(name, that.name) && Objects.equals(state, that.state)
+					&& Objects.equals(look, that.look) && Objects.equals(creature, that.creature) && color == that.color
+					&& Objects.equals(job, that.job) && movement == that.movement && waiting == that.waiting && strike == that.strike
+					&& Float.compare(health, that.health) == 0 && Float.compare(maxHealth, that.maxHealth) == 0 && dimension == that.dimension
+					&& Objects.equals(dimensionName, that.dimensionName) && Objects.equals(position, that.position)
+					&& secondsAgo == that.secondsAgo && ordered == that.ordered;
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(maid, name, state, look, creature, color, job, movement, waiting, strike, health, maxHealth, dimension, dimensionName, position, secondsAgo, ordered);
+		}
+	}
 
 	private MaidList() {}
 

@@ -645,7 +645,7 @@ public class ModelRenderer {
 	 */
 	protected void renderObject(float par1, boolean pRendering) {
 		// レンダリング、あと子供も
-		GL11.glGetFloatv(GL11.GL_MODELVIEW_MATRIX, matrix);
+		GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, matrix);
 		if (pRendering && isRendering) {
 			GL11.glPushMatrix();
 			GL11.glScalef(scaleX, scaleY, scaleZ);
@@ -664,7 +664,7 @@ public class ModelRenderer {
 	 * パーツ描画時点のマトリクスを設定する。 これ以前に設定されたマトリクスは破棄される。
 	 */
 	public ModelRenderer loadMatrix() {
-		GL11.glLoadMatrixf(matrix);
+		GL11.glLoadMatrix(matrix);
 		if (isInvertX) {
 			GL11.glScalef(-1F, 1F, 1F);
 		}

@@ -28,6 +28,7 @@
 | P5 | Done. 75 mods of Primitive Start together, server and client. Six faults found and repaired |
 | P6 | Done. All targets met, two hours with 74 mods without an error |
 | P7, GUI-7 | Done. Guide with screenshots |
+| P10 | Done in the branch `1.12.2-forge`: the same on regular Forge 14.23.5.2860 with Java 8 |
 | P7S | Done. The text of the CurseForge page is approved |
 | P8, P9 | 8.2.0 released without the third manual session, as the maintainer decided. `main` is frozen: only repairs |
 | **P10** | **Next: regular Forge 1.12.2 with Java 8,** in the branch `1.12.2-forge` |
@@ -55,7 +56,9 @@
 - `/lmmx` answers in English only.
 - The Maid Manager cannot call maids who are far away or in another dimension.
 
-Tested on Cleanroom 0.7.21, and on 0.7.14 with the game tests on a server (99 of 99), on Linux. The build with its unit tests also passes on Windows.
+This branch is tested on Forge 14.23.5.2860, server and client, on Linux. Not yet tried: an older Forge, a large pack of mods, a long time, and a real graphics card.
+
+The branch `main` is tested on Cleanroom 0.7.21, and on 0.7.14 with the game tests on a server (99 of 99), on Linux. The build with its unit tests also passes on Windows.
 
 Rarely, the game can freeze while leaving a single-player world. This is the game's own fault and comes after the world is saved, see LMMX-054.
 

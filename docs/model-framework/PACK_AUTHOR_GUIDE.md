@@ -26,6 +26,8 @@ Class names start with `ModelLittleMaid_` or `ModelMulti_`. Extend `net.blacklab
 
 Players must approve packs with code. Keep your files unchanged after release: every change asks the player again.
 
+Compile models for **Java 8** (`javac --release 8`). Then they run on regular Forge and on Cleanroom.
+
 ## Voice packs
 
 `littleMaidMob.cfg` beside a folder of `.ogg` files. Capitals do not matter, other files are ignored:

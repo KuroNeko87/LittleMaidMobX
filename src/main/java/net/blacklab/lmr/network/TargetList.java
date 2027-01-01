@@ -4,6 +4,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /** Names with the rule for each and its default, as they travel between the game and the server. */
 public final class TargetList {
@@ -13,7 +14,44 @@ public final class TargetList {
 	/** One message is never larger. A long list takes several. */
 	static final int MAX_BYTES = 1_000;
 
-	public record Entry(String name, int rule, int standard) {}
+	public static final class Entry {
+
+		private final String name;
+		private final int rule;
+		private final int standard;
+
+		public Entry(String name, int rule, int standard) {
+			this.name = name;
+			this.rule = rule;
+			this.standard = standard;
+		}
+
+		public String name() {
+			return name;
+		}
+
+		public int rule() {
+			return rule;
+		}
+
+		public int standard() {
+			return standard;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (!(other instanceof Entry)) {
+				return false;
+			}
+			Entry that = (Entry) other;
+			return Objects.equals(name, that.name) && rule == that.rule && standard == that.standard;
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(name, rule, standard);
+		}
+	}
 
 	private TargetList() {}
 
