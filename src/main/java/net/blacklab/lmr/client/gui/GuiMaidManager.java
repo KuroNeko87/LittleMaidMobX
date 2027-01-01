@@ -266,9 +266,9 @@ public class GuiMaidManager extends GuiBrowser<MaidList.Entry> {
 	}
 
 	private static String work(MaidList.Entry maid) {
-		String[] movements = {"escort", "freedom", "tracer"};
+		String[] movements = {"escort", "freedom", "tracer", "guard"};
 		String first = maid.strike() ? I18n.format("littleMaidMob.mode.Strike") : maid.waiting() ? I18n.format("littleMaidMob.mode.Wait")
-				: I18n.format("littleMaidMob.gui.movement." + movements[MathHelper.clamp(maid.movement(), 0, 2)]);
+				: I18n.format("littleMaidMob.gui.movement." + movements[MathHelper.clamp(maid.movement(), 0, 3)]);
 		return maid.job().isEmpty() || maid.job().equals("Escorter") ? first : first + ": " + I18n.format("littleMaidMob.mode." + maid.job());
 	}
 

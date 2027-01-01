@@ -20,7 +20,8 @@
 | First manual session | Done. Everything fine except missing models, now fixed (LMMX-073) |
 | P3 | Done. Classic and Enhanced, settings screen, rules for servers |
 | Trial | Done. Maids may look like creatures of other mods |
-| **P3B** | **In progress: the approved ideas for Enhanced** |
+| P3B | Done. Totem, shield, hotbar, sorting, breeder, guard |
+| **P3A** | **Next: old worlds upgrade. Needs approval** |
 
 ## Blocked or left for later
 

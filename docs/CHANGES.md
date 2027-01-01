@@ -4,6 +4,23 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## P3B: Extras for Enhanced
+
+All of them were approved in D-ADD-01. Each has its own switch and does nothing in Classic.
+
+| Change | Why | Tested |
+|---|---|---|
+| **The maid's totem** saves her life once, from anywhere in her inventory: a golden apple, 4 gold ingots and 4 diamonds. Not against the void | Losing a maid of many levels to one accident hurts. Modelled on the Totem of Undying, own picture | Game: two maids on fire, one with a totem. Crafted in Enhanced, not in Classic |
+| **Blocking with a shield** in her other hand: blows and arrows from the front, one in two seconds. The shield wears out as a player's does | A shield did nothing for her. Without the pause nothing could hurt her from the front | Game: arrows from the front and from behind |
+| **Refilling your hotbar:** a maid who follows you fills stacks that are less than half full, one each second, from her unprotected slots. Never sugar | Less clicking while building. She needs her sugar | Game: 10 cobblestone became 64, 40 dirt stayed 40 |
+| **Sorting into chests:** a full maid first looks for chests that already hold the same things. If there are none, any chest will do | She filled the nearest chest with everything | Game: diamonds went past a chest with dirt to the one with diamonds |
+| **New job: breeder**, with wheat or seeds in her hand. She feeds pairs of animals with any food she has for them, up to `BreedLimit` of a kind (10). Never animals of other players | Ranches. Without a limit it would slow down the server | Game: 4 cows became 6. 11 cows stayed 11 |
+| **Guarding a place:** "Guard" on the movement button. She stays where she is, fights within 12 blocks and goes back | A free maid wandered up to 20 blocks away | Game: pulled away by an enemy, back at her post |
+
+**Walking a route** needs nothing new: a maid with a sword who is set to Tracer already walks along redstone.
+
+**For addon authors:** new job `Breeder` (0x0025), `MOVE_GUARD`, `EntityLittleMaid.isGuarding()`.
+
 ## Trial: looking like a creature
 
 | Change | Why | Tested |

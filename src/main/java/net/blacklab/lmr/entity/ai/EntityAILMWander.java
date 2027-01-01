@@ -17,7 +17,7 @@ public class EntityAILMWander extends EntityAIWander implements IEntityAI {
 
 	@Override
 	public boolean shouldExecute() {
-		return isEnable && super.shouldExecute() && !theMaid.isMaidWaitEx();
+		return isEnable && !theMaid.isGuarding() && super.shouldExecute() && !theMaid.isMaidWaitEx();
 	}
 	
 	@Override

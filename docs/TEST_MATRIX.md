@@ -97,6 +97,8 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | AI-013 | 60 idle farmers, cooks and brewers | LMMX-070. **Now passes**, game: 5 ms per tick |
 | AI-011 | What is in a protected slot is never put into a chest, and nothing new is put into an empty one | **Now passes**, unit and game. She may still use it |
 | AI-014 | Every target setting against real creatures: first, back, never, not hand to hand, no bow, stay away; calm and aggressive | LMMX-071. **Now passes**, game: 11 pens |
+| P3B-T1 | Totem, shield, hotbar, sorting, breeder and guard, each in Classic and in Enhanced | **Passes**, game |
+| P3B-T2 | All old jobs with the new ones present | **Passes**, game: same results as before |
 
 ## Packs
 

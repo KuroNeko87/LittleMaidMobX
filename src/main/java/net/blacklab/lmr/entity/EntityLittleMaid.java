@@ -3,6 +3,7 @@ package net.blacklab.lmr.entity;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Aimebow;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Bloodsuck;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Freedom;
+import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Guard;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_LooksSugar;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_OverDrive;
 import static net.blacklab.lmr.util.Statics.dataWatch_Flags_Register;
@@ -42,6 +43,7 @@ import net.blacklab.lmr.entity.ai.EntityAILMCollectItem;
 import net.blacklab.lmr.entity.ai.EntityAILMFindBlock;
 import net.blacklab.lmr.entity.ai.EntityAILMFleeRain;
 import net.blacklab.lmr.entity.ai.EntityAILMFollowOwner;
+import net.blacklab.lmr.entity.ai.EntityAILMGuardPost;
 import net.blacklab.lmr.entity.ai.EntityAILMOpenDoor;
 import net.blacklab.lmr.entity.ai.EntityAILMRestrictOpenDoor;
 import net.blacklab.lmr.entity.ai.EntityAILMRestrictRain;
@@ -85,6 +87,9 @@ import net.blacklab.lmr.util.manager.EntityModeManager;
 import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.EnumAction;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.init.MobEffects;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityAgeable;
@@ -326,6 +331,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public EntityAILMFollowOwner aiFollow;
 	public EntityAILMTeleport aiTeleport;
 	public EntityAIBase aiGoHome;
+	public EntityAIBase aiGuardPost;
 	public EntityAIBase aiKeepAway;
 	public EntityAILMAttackOnCollide aiAttack;
 	public EntityAILMAttackArrow aiShooting;
@@ -623,10 +629,11 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		aiSit = new EntityAILMWait(this);
 		aiTeleport = new EntityAILMTeleport(this);
 		aiKeepAway = new EntityAILMKeepAway(this);
+		aiGuardPost = new EntityAILMGuardPost(this);
 		aiGoHome = new EntityAIMoveTowardsRestriction(this, 1.0D) {
 			@Override
 			public boolean shouldExecute() {
-				return isFreedom() && !isTracer() && !isMaidWaitEx() && super.shouldExecute();
+				return isFreedom() && !isTracer() && !isGuarding() && !isMaidWaitEx() && super.shouldExecute();
 			}
 		};
 
@@ -660,6 +667,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		ltasks[0].addTask(31, aiFollow);
 		// Only a free maid has a home.
 		ltasks[0].addTask(31, aiGoHome);
+		ltasks[0].addTask(31, aiGuardPost);
 		ltasks[0].addTask(32, aiWander);
 		ltasks[0].addTask(33, new EntityAILeapAtTarget(this, 0.3F));
 		// Mutexの影響しない特殊行動
@@ -1530,6 +1538,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		if (isAggressive()) {
 			own.setBoolean("aggressive", true);
 		}
+		if (getMaidFlags(dataWatch_Flags_Guard)) {
+			own.setBoolean("guard", true);
+		}
 		if (maidInventory.getProtectedSlots() != 0) {
 			own.setInteger("protectedSlots", maidInventory.getProtectedSlots());
 		}
@@ -1546,6 +1557,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		voice = own.getString("voice");
 		creature = own.getString("creature");
 		setMaidFlags(own.getBoolean("aggressive"), dataWatch_Flags_Aggressive);
+		setMaidFlags(own.getBoolean("guard"), dataWatch_Flags_Guard);
 		maidInventory.setProtectedSlots(own.getInteger("protectedSlots"));
 		unreadData = own.hasKey("unread", 10) ? own.getCompoundTag("unread") : null;
 
@@ -1927,6 +1939,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		}
 
 		LittleMaidReengaged.Debug("LMM_EntityLittleMaid.attackEntityFrom "+this+"("+maidAvatar+") <= "+entity);
+
+		if (blocksWithShield(par1DamageSource, par2)) {
+			return false;
+		}
 
 		// ダメージソースを特定して音声の設定
 		setMaidDamegeSound(EnumSound.hurt);
@@ -2458,6 +2474,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			updateRemainsContract();
 			// Five seconds for the place, a minute for the complete copy. Not all maids in the same tick.
 			int registryTick = ticksExisted + getEntityId();
+			if (registryTick % 20 == 0) {
+				refillHotbar();
+			}
 			if (registryTick % 100 == 0) {
 				MaidRegistry.of(world).seen(this, registryTick % 1200 == 0);
 			}
@@ -2685,6 +2704,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 
 	@Override
 	public void onDeath(DamageSource par1DamageSource) {
+		if (!world.isRemote && saveWithTotem(par1DamageSource)) {
+			return;
+		}
 		if (world.isRemote || getExperienceHandler().onDeath(par1DamageSource)) {
 			return;
 		}
@@ -2700,6 +2722,91 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				getMaidMasterEntity().sendMessage(new TextComponentTranslation("littleMaidMob.chat.text.death", getDisplayName(), CommonHelper.getDeadSource(par1DamageSource)));
 			}
 //		}
+	}
+
+	/** As the Totem of Undying, but from anywhere in her inventory. Nothing helps against the void. */
+	private boolean saveWithTotem(DamageSource source) {
+		if (!Rule.TOTEM.isOn() || source.canHarmInCreative() || !isContract()) {
+			return false;
+		}
+		for (int slot = 0; slot < maidInventory.getSizeInventory(); slot++) {
+			ItemStack stack = maidInventory.getStackInSlot(slot);
+			if (!stack.isEmpty() && stack.getItem() == LittleMaidReengaged.maidTotem) {
+				maidInventory.decrStackSize(slot, 1);
+				setHealth(1F);
+				deathTime = 0;
+				clearActivePotions();
+				addPotionEffect(new PotionEffect(MobEffects.REGENERATION, 900, 1));
+				addPotionEffect(new PotionEffect(MobEffects.ABSORPTION, 100, 1));
+				// The picture and sound of the totem.
+				world.setEntityState(this, (byte) 35);
+				EntityPlayer owner = getMaidMasterEntity();
+				if (owner != null) {
+					owner.sendMessage(new TextComponentTranslation("littleMaidMob.chat.totem", getDisplayName()));
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private int nextBlock;
+
+	/** A blow or an arrow from the front, if her shield is ready. */
+	private boolean blocksWithShield(DamageSource source, float amount) {
+		ItemStack shield = getHeldItemOffhand();
+		Vec3d from = source.getDamageLocation();
+		if (amount <= 0F || ticksExisted < nextBlock || !Rule.SHIELD.isOn() || !isContractEX() || source.isUnblockable() || from == null
+				|| shield.isEmpty() || shield.getItemUseAction() != EnumAction.BLOCK) {
+			return false;
+		}
+		Vec3d way = new Vec3d(from.x - posX, 0D, from.z - posZ).normalize();
+		if (way.dotProduct(Vec3d.fromPitchYaw(0F, rotationYawHead)) <= 0D) {
+			return false;
+		}
+		nextBlock = ticksExisted + 40;
+		if (amount >= 3F) {
+			shield.damageItem(1 + MathHelper.floor(amount), this);
+			if (shield.isEmpty()) {
+				setItemStackToSlot(EntityEquipmentSlot.OFFHAND, ItemStack.EMPTY);
+			}
+		}
+		playSound(SoundEvents.ITEM_SHIELD_BLOCK, 1F, 0.8F + rand.nextFloat() * 0.4F);
+		Entity attacker = source.getImmediateSource();
+		if (attacker instanceof EntityLivingBase) {
+			((EntityLivingBase) attacker).knockBack(this, 0.5F, posX - attacker.posX, posZ - attacker.posZ);
+		}
+		// She knows who it was.
+		if (source.getTrueSource() instanceof EntityLivingBase) {
+			setRevengeTarget((EntityLivingBase) source.getTrueSource());
+		}
+		return true;
+	}
+
+	/** Stacks in her owner's hotbar that are less than half full. One each second, from what she does not keep for herself. */
+	private void refillHotbar() {
+		EntityPlayer owner = Rule.HOTBAR.isOn() && isContractEX() && !isFreedom() && !isMaidWait() ? getMaidMasterEntity() : null;
+		if (owner == null || !owner.isEntityAlive() || owner.openContainer != owner.inventoryContainer || getDistanceSq(owner) > 64D) {
+			return;
+		}
+		for (int place = 0; place < 9; place++) {
+			ItemStack wanted = owner.inventory.getStackInSlot(place);
+			if (wanted.isEmpty() || wanted.getCount() * 2 >= wanted.getMaxStackSize()) {
+				continue;
+			}
+			for (int slot = 0; slot < InventoryLittleMaid.maxInventorySize; slot++) {
+				ItemStack hers = maidInventory.getStackInSlot(slot);
+				if (!hers.isEmpty() && !maidInventory.isProtected(slot) && !ItemHelper.isSugar(hers.getItem())
+						&& ItemStack.areItemsEqual(hers, wanted) && ItemStack.areItemStackTagsEqual(hers, wanted)) {
+					int count = Math.min(hers.getCount(), wanted.getMaxStackSize() - wanted.getCount());
+					maidInventory.decrStackSize(slot, count);
+					wanted.grow(count);
+					owner.inventory.markDirty();
+					playSound("entity.item.pickup");
+					return;
+				}
+			}
+		}
 	}
 
 	/**
@@ -3820,28 +3927,41 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public static final int MOVE_ESCORT = 0;
 	public static final int MOVE_FREEDOM = 1;
 	public static final int MOVE_TRACER = 2;
+	/** Free, but she stays where she was told to. */
+	public static final int MOVE_GUARD = 3;
+
+	public boolean isGuarding() {
+		return isFreedom() && !isTracer() && Rule.GUARD.isOn(world) && getMaidFlags(dataWatch_Flags_Guard);
+	}
 
 	public int getMovement() {
-		return !isFreedom() ? MOVE_ESCORT : isTracer() ? MOVE_TRACER : MOVE_FREEDOM;
+		return !isFreedom() ? MOVE_ESCORT : isTracer() ? MOVE_TRACER : isGuarding() ? MOVE_GUARD : MOVE_FREEDOM;
 	}
 
 	/** From the owner's screen. To follow redstone she needs one redstone dust, as when he gives it to her by hand, unless the rules make it free. */
 	public void changeMovement(EntityPlayer owner, int movement) {
-		if (movement == getMovement() || movement < MOVE_ESCORT || movement > MOVE_TRACER) {
+		if (movement == getMovement() || movement < MOVE_ESCORT || movement > MOVE_GUARD || movement == MOVE_GUARD && !Rule.GUARD.isOn()) {
 			return;
 		}
 		if (movement == MOVE_TRACER && Rule.TRACER.isOn() && !CommonHelper.pay(owner, Items.REDSTONE)) {
 			return;
 		}
 		setTracer(movement == MOVE_TRACER);
+		setMaidFlags(movement == MOVE_GUARD, dataWatch_Flags_Guard);
 		if (isFreedom() != (movement != MOVE_ESCORT)) {
 			setFreedom(movement != MOVE_ESCORT);
+		} else if (movement == MOVE_GUARD) {
+			// Here, and not where she lived before.
+			setHomePosAndDistance(getPosition(), (int) getMaximumHomeDistance());
 		}
 		world.setEntityState(this, (byte) (movement == MOVE_TRACER ? 14 : movement == MOVE_FREEDOM ? 12 : 13));
 	}
 
 	@Override
 	public float getMaximumHomeDistance() {
+		if (isGuarding()) {
+			return 12F;
+		}
 		if (getActiveModeClass() != null) {
 			return MathHelper.sqrt(getActiveModeClass().getFreedomTrackingRangeSq());
 		}

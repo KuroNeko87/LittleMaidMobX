@@ -10,6 +10,7 @@ import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.ai.EntityAILMHurtByTarget;
 import net.blacklab.lmr.entity.ai.EntityAILMWildWatchClosest;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
+import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.blacklab.lmr.util.helper.ItemHelper;
@@ -41,6 +42,8 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 	private List<IInventory> fusedTiles;
 	private double lastdistance;
 	private int maidSearchCount;
+	/** No chest holds what she carries. Now any chest will do. */
+	private boolean anywhere;
 
 	/**
 	 * Wild, Escorter
@@ -226,6 +229,11 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 			owner.setTilePos((TileEntity)myInventory);
 			return myInventory != null;
 		}
+		if (Rule.SORT.isOn() && !anywhere && !fusedTiles.isEmpty()) {
+			// All chests were asked. The second round is not so particular.
+			anywhere = true;
+			fusedTiles.clear();
+		}
 		//1.8検討
 		//owner.setTarget((Entity)myInventory);
 		return false;
@@ -366,7 +374,7 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 
 			if (!is.isEmpty() && !owner.maidInventory.isProtected(maidSearchCount)){
 				EventLMRE.ItemPutChestEvent event = new EventLMRE.ItemPutChestEvent(owner,myChest,is,maidSearchCount);
-				if(!MinecraftForge.EVENT_BUS.post(event)){
+				if(!MinecraftForge.EVENT_BUS.post(event) && (anywhere || !Rule.SORT.isOn() || ItemHelper.holds(myChest, is))){
 //					mod_littleMaidMob.Debug("getchest2.");
 					boolean f = ItemHelper.store(myChest, is);
 					if (is.isEmpty()) {
@@ -391,6 +399,7 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 				if (owner.maidInventory.getFirstEmptyStack() > -1) {
 					LittleMaidReengaged.Debug("Search clear.");
 					fusedTiles.clear();
+					anywhere = false;
 //					if(owner.getMaidModeInt()==mmode_FarmerChest){
 //						owner.setMaidMode("Farmer");
 //					}

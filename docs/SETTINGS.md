@@ -21,11 +21,17 @@ Each of these can follow the preset (`preset`) or be set by itself (`on`, `off`)
 | `CallMaids` | off | on | The Maid Manager can bring maids to you |
 | `OrdersForFarMaids` | off | on | "Wait" and "go on" also for maids who are far away or in another dimension. Who is not in the world obeys when she is back |
 | `CreatureLooks` | off | on | A maid may look like a creature of the game or of another mod. Only her look changes |
+| `MaidTotem` | off | on | The maid's totem can be crafted, and saves her life once from anywhere in her inventory |
+| `BlockWithShield` | off | on | With a shield in her other hand she blocks blows and arrows from the front, at most one in two seconds |
+| `RefillHotbar` | off | on | A maid who follows you refills stacks in your hotbar that are less than half full, from her unprotected slots |
+| `SortIntoChests` | off | on | A full maid looks first for chests that already hold the same things |
+| `BreedAnimals` | off | on | A maid with wheat or seeds in her hand breeds animals |
+| `GuardPlace` | off | on | "Guard" on the movement button |
 | `TeleportToOwner` | on | on | A maid who cannot walk to you appears beside you |
 
 ## Everything else
 
-These count after a restart. They are as in 8.0.1.66, except for `ModelPackInventory`, which is new.
+These count after a restart. They are as in 8.0.1.66, except for `ModelPackInventory` and `BreedLimit`, which are new.
 
 | Setting | At first | What it does |
 |---|---|---|
@@ -38,6 +44,7 @@ These count after a restart. They are as in 8.0.1.66, except for `ModelPackInven
 | `enableSpawnEgg` | true | The spawn egg can be crafted |
 | `checkOwnerName` | true | In a world for one player, a maid obeys only the player who hired her. On servers this is always so |
 | `Aggressive` | true | Maids may attack things that do not live, for example minecarts |
+| `BreedLimit` | 10 | A breeder stops if there are so many animals of a kind within 12 blocks |
 | `maidOverdriveDelay` | 32 | How long it takes until she runs fast, 1 to 128 |
 | `DeathMessage` | true | A message when your maid dies |
 | `voiceRate` | 0.2 | How often she talks by herself, if her voice pack does not say |

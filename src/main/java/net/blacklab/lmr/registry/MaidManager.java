@@ -73,7 +73,8 @@ public final class MaidManager {
 		}
 		// What she did when she left is in her last copy.
 		NBTTagCompound last = record.copy != null ? record.copy : new NBTTagCompound();
-		int movement = !last.getBoolean("Freedom") ? EntityLittleMaid.MOVE_ESCORT : last.getBoolean("Tracer") ? EntityLittleMaid.MOVE_TRACER : EntityLittleMaid.MOVE_FREEDOM;
+		int movement = !last.getBoolean("Freedom") ? EntityLittleMaid.MOVE_ESCORT : last.getBoolean("Tracer") ? EntityLittleMaid.MOVE_TRACER
+				: Rule.GUARD.isOn() && last.getCompoundTag("lmmx").getBoolean("guard") ? EntityLittleMaid.MOVE_GUARD : EntityLittleMaid.MOVE_FREEDOM;
 		long ticks = Math.max(0, player.world.getTotalWorldTime() - record.seen);
 		MaidState state = record.state == MaidState.LOADED ? MaidState.UNLOADED : record.state;
 		return new MaidList.Entry(record.maid, record.name, state, record.look, record.color, last.getString("Mode"), movement,

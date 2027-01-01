@@ -83,4 +83,13 @@ public class ItemHelper {
 		return (li instanceof ItemBlock && Block.getBlockFromItem(li).getMaterial(Block.getBlockFromItem(li).getDefaultState()) == Material.TNT);
 	}
 
+	/** Is something of this kind in it? */
+	public static boolean holds(IInventory chest, ItemStack stack) {
+		for (int slot = 0; slot < chest.getSizeInventory(); slot++) {
+			if (ItemStack.areItemsEqual(chest.getStackInSlot(slot), stack)) {
+				return true;
+			}
+		}
+		return false;
+	}
 }

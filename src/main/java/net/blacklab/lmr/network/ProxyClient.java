@@ -19,6 +19,7 @@ import net.blacklab.lmr.entity.EntityMarkerDummy;
 import net.blacklab.lmr.entity.renderfactory.RenderFactoryLittleMaid;
 import net.blacklab.lmr.entity.renderfactory.RenderFactoryMarkerDummy;
 import net.blacklab.lmr.entity.renderfactory.RenderFactoryModelSelect;
+import net.blacklab.lmr.item.ItemMaidTotem;
 import net.blacklab.lmr.rules.Rules;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.IFF;
@@ -57,6 +58,7 @@ public class ProxyClient extends ProxyCommon
 				new ModelResourceLocation(LittleMaidReengaged.DOMAIN+":registerkey",
 						"inventory"));
 
+		ModelLoader.setCustomModelResourceLocation(LittleMaidReengaged.maidTotem, 0, new ModelResourceLocation(ItemMaidTotem.NAME, "inventory"));
 		String porter_modelName_A = LittleMaidReengaged.DOMAIN + ":maidporter_0";
 		String porter_modelName_B = LittleMaidReengaged.DOMAIN + ":maidporter_1";
 //		ModelLoader.addVariantName(LittleMaidReengaged.maidPorter, LittleMaidReengaged.DOMAIN + ":maidporter_0", LittleMaidReengaged.DOMAIN + ":maidporter_1");

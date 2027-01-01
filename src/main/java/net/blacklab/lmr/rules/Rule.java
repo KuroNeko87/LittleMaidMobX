@@ -13,7 +13,13 @@ public enum Rule {
 	CALL("CallMaids", false, true, "Maids can be called from the Maid Manager."),
 	FAR_ORDERS("OrdersForFarMaids", false, true, "\"Wait\" and \"go on\" can be given to maids who are far away. They obey as soon as they are in the world again."),
 	TELEPORT("TeleportToOwner", true, true, "A maid who cannot walk to you appears beside you."),
-	CREATURES("CreatureLooks", false, true, "A maid may look like a creature of the game or of another mod.");
+	CREATURES("CreatureLooks", false, true, "A maid may look like a creature of the game or of another mod."),
+	TOTEM("MaidTotem", false, true, "The maid's totem can be crafted. In her inventory it saves her life once."),
+	SHIELD("BlockWithShield", false, true, "With a shield in her other hand she blocks blows and arrows from the front, at most one in two seconds."),
+	HOTBAR("RefillHotbar", false, true, "A maid who follows you refills stacks in your hotbar that are less than half full, from her unprotected slots."),
+	SORT("SortIntoChests", false, true, "A full maid looks first for chests that already hold the same items."),
+	BREED("BreedAnimals", false, true, "A maid with wheat or seeds in her hand breeds animals, up to BreedLimit of a kind."),
+	GUARD("GuardPlace", false, true, "Maids can guard the place where they stand: they fight around it and go back to it.");
 
 	/** In the settings file. */
 	public final String key;

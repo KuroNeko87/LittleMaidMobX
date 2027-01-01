@@ -15,6 +15,7 @@ import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.event.EventHookLMRE;
 import net.blacklab.lmr.item.ItemMaidPorter;
 import net.blacklab.lmr.item.ItemMaidSpawnEgg;
+import net.blacklab.lmr.item.ItemMaidTotem;
 import net.blacklab.lmr.item.ItemTriggerRegisterKey;
 import net.blacklab.lmr.network.GuiHandler;
 import net.blacklab.lmr.network.LMRNetwork;
@@ -132,6 +133,8 @@ public class LittleMaidReengaged {
 	// @MLProp(info="true: Will be hostile, false: Is a pacifist")
 	public static boolean cfg_Aggressive = true;
 	public static int cfg_maidOverdriveDelay = 64;
+	/** No more animals of a kind near her than this. */
+	public static int cfg_breedLimit = 10;
 
 	@SidedProxy(clientSide = "net.blacklab.lmr.network.ProxyClient", serverSide = "net.blacklab.lmr.network.ProxyCommon")
 	public static ProxyCommon proxy;
@@ -143,6 +146,7 @@ public class LittleMaidReengaged {
 	public static ItemMaidSpawnEgg spawnEgg;
 	public static ItemTriggerRegisterKey registerKey;
 	public static ItemMaidPorter maidPorter;
+	public static ItemMaidTotem maidTotem;
 
 	/** For problems a player or server owner should see. {@link #Debug} is for developers. */
 	public static final Logger LOGGER = LogManager.getLogger(NAME);
@@ -237,6 +241,8 @@ public class LittleMaidReengaged {
 		cfg_voiceRate = cfg.getFloat("voiceRate", 0.2f);
 		cfg.setComment("voiceRate", "Ratio of playing non-force sound");
 
+		cfg.setComment("BreedLimit", "A maid breeds no more animals if there are so many of a kind within 12 blocks.");
+		cfg_breedLimit = cfg.getInt("BreedLimit", 10);
 		cfg_maidOverdriveDelay = cfg.getInt("maidOverdriveDelay", 32);
 		if (cfg_maidOverdriveDelay < 1) {
 			cfg_maidOverdriveDelay = 1;
@@ -283,6 +289,10 @@ public class LittleMaidReengaged {
 
 		maidPorter = new ItemMaidPorter();
 		ForgeRegistries.ITEMS.register(maidPorter);
+
+		maidTotem = new ItemMaidTotem();
+		ForgeRegistries.ITEMS.register(maidTotem);
+		ForgeRegistries.RECIPES.register(new ItemMaidTotem.Recipe(maidTotem, "dgd", "gag", "dgd", 'd', "gemDiamond", 'g', "ingotGold", 'a', Items.GOLDEN_APPLE));
 		
 
 		// アイテムスロット更新用のパケット

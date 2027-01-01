@@ -35,6 +35,7 @@
 | D-P2-12 | 2026-12-31 | P2A-4 starts | Approved, done |
 | D-P2-14 | 2027-01-01 | GUI-3 starts | Approved, done. Until the presets come in P3, it uses the Classic side of D-GUI-02 and D-GUI-03: redstone for Tracer, no slot protected at first |
 | D-P2-15 | 2027-01-01 | GUI-4 starts | Approved, done. "Call all" leaves free maids at home unless Shift is held. `CallMaids` is on until the presets come in P3 |
+| D-P3-03 | 2027-01-01 | P3B starts | Approved, done. The pause of the shield and the limit for animals are first values, to be changed after play testing |
 | D-P3-02 | 2027-01-01 | Trial of BL-19, looks of creatures, with Grimoire of Gaia. Then P3B | Approved. Trial done |
 | D-P3-01 | 2027-01-01 | P3 starts | Approved, done. Classic is the default. Each difference follows the preset or is set by itself |
 | D-P2-13 | 2026-12-31 | GUI-2 starts | Approved, done |

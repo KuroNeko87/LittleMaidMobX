@@ -192,18 +192,29 @@ public class GuiMaidInventory extends GuiContainer {
 		if (!entitylittlemaid.isFreedom()) {
 			return new ItemStack(Items.LEAD);
 		}
-		return new ItemStack(entitylittlemaid.isTracer() ? Items.REDSTONE : Items.FEATHER);
+		return entitylittlemaid.isGuarding() ? new ItemStack(Blocks.OAK_FENCE) : new ItemStack(entitylittlemaid.isTracer() ? Items.REDSTONE : Items.FEATHER);
 	}
 
 	private static String movementName(int movement) {
-		String[] names = {"escort", "freedom", "tracer"};
+		String[] names = {"escort", "freedom", "tracer", "guard"};
 		return I18n.format("littleMaidMob.gui.movement." + names[movement]);
 	}
 
-	/** Escort, freedom, tracer. Without redstone there is no tracer. */
+	/** Escort, freedom, guard, tracer. Without redstone there is no tracer. */
 	private int nextMovement() {
-		int next = (entitylittlemaid.getMovement() + 1) % 3;
-		return next == EntityLittleMaid.MOVE_TRACER && !hasRedstone() ? EntityLittleMaid.MOVE_ESCORT : next;
+		switch (entitylittlemaid.getMovement()) {
+		case EntityLittleMaid.MOVE_ESCORT:
+			return EntityLittleMaid.MOVE_FREEDOM;
+		case EntityLittleMaid.MOVE_FREEDOM:
+			if (Rule.GUARD.isOnHere()) {
+				return EntityLittleMaid.MOVE_GUARD;
+			}
+			// Without guards the next one is the tracer.
+		case EntityLittleMaid.MOVE_GUARD:
+			return hasRedstone() ? EntityLittleMaid.MOVE_TRACER : EntityLittleMaid.MOVE_ESCORT;
+		default:
+			return EntityLittleMaid.MOVE_ESCORT;
+		}
 	}
 
 	private boolean hasRedstone() {
@@ -215,7 +226,7 @@ public class GuiMaidInventory extends GuiContainer {
 		text.add(I18n.format("littleMaidMob.gui.button.movement", movementName(entitylittlemaid.getMovement())));
 		int next = nextMovement();
 		text.add(TextFormatting.GRAY + I18n.format("littleMaidMob.gui.button.movement.next", movementName(next)));
-		if (Rule.TRACER.isOnHere() && entitylittlemaid.getMovement() == EntityLittleMaid.MOVE_FREEDOM) {
+		if (Rule.TRACER.isOnHere() && entitylittlemaid.getMovement() == (Rule.GUARD.isOnHere() ? EntityLittleMaid.MOVE_GUARD : EntityLittleMaid.MOVE_FREEDOM)) {
 			text.add((next == EntityLittleMaid.MOVE_TRACER ? TextFormatting.GRAY : TextFormatting.RED) + I18n.format("littleMaidMob.gui.button.movement.redstone"));
 		}
 		return text;
