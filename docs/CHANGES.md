@@ -4,6 +4,22 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## P5: Together with other mods
+
+Tested with 75 mods of the pack Primitive Start, see [INTEROPERABILITY_MATRIX](INTEROPERABILITY_MATRIX.md).
+
+| Change | Why | Tested |
+|---|---|---|
+| **Her stand-in player has the values that other mods give to players.** They are not saved with her | With Epic Fight, the first blow against a maid stopped the server (LMMX-082) | 126 monsters of 10 mods; game |
+| While a blow is being worked out, nothing that comes from it can hurt her again | Shadow Steel armour killed its wearer (LMMX-083) | 619 pieces of armour |
+| **She harvests what has its full age** | Before, she asked a question that other mods answer differently (LMMX-084) | Crops of three kinds of mods and wheat |
+| **She never uses chests of Lootr** | Things would be lost there (LMMX-085) | Game |
+| **New setting `OtherChests`, on in Enhanced:** a full maid also uses Iron Chests and Storage Drawers, or what you name in `ChestBlocks`. A drawer only gets what it already holds | She knew only ordinary chests. Only named blocks, because many machines look like a chest to her | Game: everything arrives once |
+| A hoe always makes a farmer and a torch always lights the dark, also if they burn. With `BreedAnimals` on, wheat makes a breeder also where it is food | A wooden hoe made a cook (LMMX-086) | Game |
+| She waits for a slow weapon, at most two seconds, and hits before she swings her arm, as players do | The axes of Ice and Fire's trolls did nothing (LMMX-087). Nothing changes for weapons of the game itself | 1,158 weapons |
+| A maid who is recovered after another mod took her has at least half a heart | Carry On takes the health away first; she would have died on arrival | Read |
+| The game tests can also run as a mod in a server with other mods | That is how all of this was found | Itself |
+
 ## P4: Tests in the running game
 
 | Change | Why | Tested |

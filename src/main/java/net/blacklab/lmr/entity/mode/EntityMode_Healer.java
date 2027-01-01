@@ -6,6 +6,7 @@ import java.util.List;
 import net.blacklab.lmr.achievements.AchievementsLMRE;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
+import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.minecraft.entity.ai.EntityAIHurtByTarget;
@@ -59,7 +60,8 @@ public class EntityMode_Healer extends EntityModeBase {
 	public boolean changeMode(EntityPlayer pentityplayer) {
 		ItemStack litemstack = owner.getHandSlotForModeChange();
 		if (!litemstack.isEmpty()) {
-			if (isTriggerItem(mmode_Healer, litemstack)) {
+			// Some mods make wheat and seeds eatable.
+			if (isTriggerItem(mmode_Healer, litemstack) && !(Rule.BREED.isOn(owner.world) && EntityMode_Breeder.isFeed(litemstack))) {
 				owner.setMaidMode("Healer");
 				if (pentityplayer != null) {
 					AchievementsLMRE.grantAdvancement(pentityplayer, "healer");

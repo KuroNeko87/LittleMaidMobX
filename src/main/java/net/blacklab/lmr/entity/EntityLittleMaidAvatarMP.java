@@ -39,6 +39,7 @@ import net.minecraftforge.fml.common.FMLCommonHandler;
 public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittleMaidAvatar
 {
 	public EntityLittleMaid avatar;
+	private StandInAttributes attributes;
 	/** いらん？ **/
 	public boolean isItemTrigger;
 	/** いらん？ **/
@@ -121,7 +122,7 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 
 	@Override
 	public IAttributeInstance getEntityAttribute(IAttribute attribute) {
-		return avatar==null? super.getEntityAttribute(attribute) : avatar.getEntityAttribute(attribute);
+		return avatar==null? super.getEntityAttribute(attribute) : getAttributeMap().getAttributeInstance(attribute);
 	}
 
 	@Override
@@ -463,7 +464,13 @@ public class EntityLittleMaidAvatarMP extends FakePlayer implements IEntityLittl
 	 */
 	public AbstractAttributeMap getAttributeMap() {
 //		return super.func_110140_aT();
-		return avatar == null ? super.getAttributeMap() : avatar.getAttributeMap();
+		if (avatar == null) {
+			return super.getAttributeMap();
+		}
+		if (attributes == null) {
+			attributes = new StandInAttributes(avatar.getAttributeMap(), super.getAttributeMap());
+		}
+		return attributes;
 	}
 
 	@Override

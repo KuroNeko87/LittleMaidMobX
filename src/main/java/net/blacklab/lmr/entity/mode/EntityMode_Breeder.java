@@ -32,7 +32,7 @@ public class EntityMode_Breeder extends EntityModeBase {
 		owner.addMaidMode(tasks, "Breeder", mmode_Breeder);
 	}
 
-	private static boolean isFeed(ItemStack stack) {
+	static boolean isFeed(ItemStack stack) {
 		Item item = stack.getItem();
 		return item == Items.WHEAT || item == Items.WHEAT_SEEDS || item == Items.BEETROOT_SEEDS || item == Items.MELON_SEEDS || item == Items.PUMPKIN_SEEDS;
 	}

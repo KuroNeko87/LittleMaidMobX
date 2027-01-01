@@ -10,6 +10,7 @@ import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.ai.EntityAILMHurtByTarget;
 import net.blacklab.lmr.entity.ai.EntityAILMWildWatchClosest;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
+import net.blacklab.lmr.inventory.OtherChest;
 import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.helper.CommonHelper;
@@ -172,16 +173,17 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 
 	@Override
 	public boolean shouldBlock(int pMode) {
-		return myInventory instanceof TileEntity;
+		return OtherChest.tileOf(myInventory) != null;
 	}
 
 	@Override
 	public boolean checkBlock(int pMode, int px, int py, int pz) {
 		TileEntity ltile = owner.world.getTileEntity(new BlockPos(px, py, pz));
-		if (!(ltile instanceof IInventory)) {
+		IInventory found = OtherChest.of(ltile);
+		if (found == null) {
 			return false;
 		}
-		if (((IInventory)ltile).getSizeInventory() < 18) {
+		if (found instanceof TileEntity && found.getSizeInventory() < 18) {
 			// インベントリのサイズが１８以下なら対象としない。
 			return false;
 		}
@@ -189,14 +191,14 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 		// 世界のメイドから
 		if (checkWorldMaid(ltile)) return false;
 		// 使用済みチェック
-		if (fusedTiles.contains(ltile)) {
+		if (fusedTiles.contains(found)) {
 			// 既に通り過ぎた場所よッ！
 			return false;
 		}
 
 		double ldis = owner.getDistanceTilePosSq(ltile);
 		if (fDistance > ldis) {
-			myInventory = (IInventory)ltile;
+			myInventory = found;
 			fDistance = ldis;
 		}
 		return false;
@@ -207,9 +209,10 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 		// チェストカートの検索
 		List<TileEntity> list = owner.world.loadedTileEntityList;
 		for (TileEntity lentity : list) {
-			if(!(lentity instanceof TileEntityChest)) continue;
-			if (!fusedTiles.contains(lentity)) {
-				if (((IInventory)lentity).getSizeInventory() < 18) {
+			IInventory found = OtherChest.of(lentity);
+			if (found == null) continue;
+			if (!fusedTiles.contains(found)) {
+				if (found instanceof TileEntity && found.getSizeInventory() < 18) {
 					// インベントリが一定サイズ以下はスキップ
 					continue;
 				}
@@ -217,7 +220,7 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 				// 見える位置にある最も近い調べていないカートチェスト
 
 				if (fDistance > lr/* && owner.getEntitySenses().canSee(lentity)*/) {
-					myInventory = (IInventory)lentity;
+					myInventory = found;
 					fDistance = lr;
 				}
 			}
@@ -225,9 +228,10 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 		lastdistance = -1;
 		myChest = null;
 		maidSearchCount = 0;
-		if (myInventory instanceof TileEntity) {
-			owner.setTilePos((TileEntity)myInventory);
-			return myInventory != null;
+		TileEntity tile = OtherChest.tileOf(myInventory);
+		if (tile != null) {
+			owner.setTilePos(tile);
+			return true;
 		}
 		if (Rule.SORT.isOn() && !anywhere && !fusedTiles.isEmpty()) {
 			// All chests were asked. The second round is not so particular.
@@ -262,9 +266,9 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 	@Override
 	public boolean executeBlock(int pMode, int px, int py, int pz) {
 //		isMaidChaseWait = true;
-		if (myInventory instanceof TileEntityChest) {
+		TileEntity lchest = OtherChest.tileOf(myInventory);
+		if (lchest != null) {
 			// ブロック系のチェスト
-			TileEntityChest lchest = (TileEntityChest)myInventory;
 			if (!lchest.isInvalid()) {
 				// 使用直前に可視判定
 				//if (MMM_Helper.canBlockBeSeen(owner, lchest.getPos().getX(), lchest.getPos().getY(), lchest.getPos().getZ(), false, true, false)) {
@@ -304,7 +308,7 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 		boolean lf = false;
 		if (!owner.isMaidWaitEx()) {
 			double distance;
-			if (myInventory instanceof TileEntity) {
+			if (OtherChest.tileOf(myInventory) != null) {
 				distance = owner.getDistanceTilePos();
 				if (distance == lastdistance) {
 					// TODO:現状無意味
@@ -312,7 +316,7 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 					LittleMaidReengaged.Debug("Assert.");
 					lf = true;
 				} else {
-					lf = CommonHelper.setPathToTile(owner, (TileEntity)myInventory, false);
+					lf = CommonHelper.setPathToTile(owner, OtherChest.tileOf(myInventory), false);
 				}
 			} else {
 				distance = 0;
@@ -352,7 +356,7 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 			fusedTiles.add(lchest.adjacentChestZPos);
 		}
 
-		TileEntity ltile = (TileEntity)myInventory;
+		TileEntity ltile = OtherChest.tileOf(myInventory);
 		Block lblock = owner.world.getBlockState(ltile.getPos()).getBlock();
 		myChest = myInventory;
 		if (lblock instanceof BlockChest) {
@@ -376,7 +380,7 @@ public class EntityMode_Basic extends EntityModeBlockBase {
 				EventLMRE.ItemPutChestEvent event = new EventLMRE.ItemPutChestEvent(owner,myChest,is,maidSearchCount);
 				if(!MinecraftForge.EVENT_BUS.post(event) && (anywhere || !Rule.SORT.isOn() || ItemHelper.holds(myChest, is))){
 //					mod_littleMaidMob.Debug("getchest2.");
-					boolean f = ItemHelper.store(myChest, is);
+					boolean f = myChest instanceof OtherChest ? ((OtherChest) myChest).store(is) : ItemHelper.store(myChest, is);
 					if (is.isEmpty()) {
 						owner.maidInventory.setInventorySlotContents(maidSearchCount, ItemStack.EMPTY);
 					} else if (f) {

@@ -5,6 +5,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.Block;
 import net.blacklab.lmr.registry.Addons;
 import net.blacklab.lmr.registry.FirisWorlds;
+import net.blacklab.lmr.inventory.OtherChest;
 import net.blacklab.lmr.item.ItemFromFiris;
 import java.io.File;
 import java.io.IOException;
@@ -255,6 +256,8 @@ public class LittleMaidReengaged {
 
 		cfg.setComment("BreedLimit", "A maid breeds no more animals if there are so many of a kind within 12 blocks.");
 		cfg_breedLimit = cfg.getInt("BreedLimit", 10);
+		cfg.setComment("ChestBlocks", "Blocks of other mods where a maid may store things, with OtherChests. \"mod:block\" or \"mod:*\". No machines.");
+		OtherChest.setBlocks(cfg.getText("ChestBlocks", OtherChest.DEFAULT_BLOCKS));
 		cfg_maidOverdriveDelay = cfg.getInt("maidOverdriveDelay", 32);
 		if (cfg_maidOverdriveDelay < 1) {
 			cfg_maidOverdriveDelay = 1;

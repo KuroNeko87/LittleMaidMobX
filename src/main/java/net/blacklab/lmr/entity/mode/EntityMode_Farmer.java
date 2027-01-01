@@ -292,8 +292,8 @@ public class EntityMode_Farmer extends EntityModeBase {
 		Block block = state.getBlock();
 
 		if(block instanceof BlockCrops){
-			// Max age -> Cannot glow(#34)
-			return !((BlockCrops)block).canGrow(owner.world, position, state, owner.world.isRemote);
+			// Not "can it grow": another mod may have its own answer, and in its winter nothing can.
+			return ((BlockCrops)block).isMaxAge(state);
 		}
 		return false;
 	}

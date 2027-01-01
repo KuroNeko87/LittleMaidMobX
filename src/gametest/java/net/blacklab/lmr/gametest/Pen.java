@@ -126,13 +126,22 @@ public final class Pen {
 	}
 
 	public static void hand(EntityLittleMaid maid, String item, int count) {
-		maid.maidInventory.setInventorySlotContents(InventoryLittleMaid.handInventoryOffset, item(item, count));
+		maid.maidInventory.setInventorySlotContents(InventoryLittleMaid.handInventoryOffset, count == 1 ? lasting(item) : item(item, count));
 	}
 
 	public static ItemStack item(String name, int count) {
 		Item item = Item.getByNameOrId(name);
 		Check.that(item != null, "no item " + name);
 		return new ItemStack(item, count);
+	}
+
+	/** Some mods make ordinary tools wear out after a few uses. */
+	public static ItemStack lasting(String name) {
+		ItemStack stack = item(name, 1);
+		if (stack.isItemStackDamageable()) {
+			stack.setTagCompound(tag("{Unbreakable:1b}"));
+		}
+		return stack;
 	}
 
 	public static NBTTagCompound tag(String data) {

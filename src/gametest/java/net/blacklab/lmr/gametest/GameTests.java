@@ -103,7 +103,11 @@ public class GameTests {
 			tests.addAll(Saved.afterRestart(DimensionManager.getWorld(0)));
 		} else {
 			tests.addAll(Tests.all());
-			tests.addAll(OldWorlds.all());
+			if (!OtherMods.present()) {
+				// Other mods add something of their own to creatures and items.
+				tests.addAll(OldWorlds.all());
+			}
+			tests.addAll(OtherMods.all());
 			tests.removeIf(test -> !(test.id + " " + test.text).toLowerCase(java.util.Locale.ROOT).contains(ONLY));
 			tests.addAll(Saved.beforeRestart());
 		}

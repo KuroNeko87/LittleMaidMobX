@@ -100,6 +100,12 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-079 | An item that a command or another mod puts into her hand vanishes while she holds nothing | Ignored without a slot in use | Run: 5 diamonds gone | REG-047 | P4 | **Fixed in P4** |
 | LMMX-080 | The reward of a level is now and then given twice | Rounding: right after a new level she counts as one lower | Run: 16 name tags for 15 | LEVEL-001 | P4 | **Fixed in P4** |
 | LMMX-081 | Several levels at once: every event for addons names the last level. Right after being hired she counts as on strike for a moment | The level after all of them is sent; the contract is only looked at in her next tick | Run | LEVEL-002, REG-042 | P4 | **Fixed in P4** |
+| LMMX-082 | With Epic Fight the server stops when a monster hits a maid | Her stand-in player has only her own values, not those other mods give to every player | Run | INT-09, REG-049 | P5 | **Fixed in P5** |
+| LMMX-083 | Armour that hurts everyone near its wearer, such as Shadow Steel of Metallurgy, kills her at the first blow | The wearer is her stand-in, so she counts as somebody near, again and again | Run | INT-08, REG-050 | P5 | **Fixed in P5** |
+| LMMX-084 | Ripe plants can be taken for unripe ones, and in a winter of another mod the other way round | She asks whether bone meal would help, and other mods answer that in their own way | Read | INT-01 | P5 | **Fixed in P5** |
+| LMMX-085 | What she puts into a chest of Lootr is lost | It looks like a chest, but every player finds only his own things in it | Read | INT-05 | P5 | **Fixed in P5** |
+| LMMX-086 | A wooden hoe makes a cook of her, and torches too if another mod makes them burn | Anything that burns counted before hoes and torches | Run | AI-015 | P5 | **Fixed in P5** |
+| LMMX-087 | Weapons that need time before each blow do nothing in her hand | She hits at her own pace and swings her arm first | Run | INT-07 | P5 | **Fixed in P5** |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced

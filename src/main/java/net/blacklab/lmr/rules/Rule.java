@@ -19,7 +19,8 @@ public enum Rule {
 	HOTBAR("RefillHotbar", false, true, "A maid who follows you refills stacks in your hotbar that are less than half full, from her unprotected slots."),
 	SORT("SortIntoChests", false, true, "A full maid looks first for chests that already hold the same items."),
 	BREED("BreedAnimals", false, true, "A maid with wheat or seeds in her hand breeds animals, up to BreedLimit of a kind."),
-	GUARD("GuardPlace", false, true, "Maids can guard the place where they stand: they fight around it and go back to it.");
+	GUARD("GuardPlace", false, true, "Maids can guard the place where they stand: they fight around it and go back to it."),
+	OTHER_CHESTS("OtherChests", false, true, "A full maid also uses the chests and drawers of other mods that are named in ChestBlocks. Drawers only get what they already hold.");
 
 	/** In the settings file. */
 	public final String key;

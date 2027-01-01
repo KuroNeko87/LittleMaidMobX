@@ -5,6 +5,7 @@ import java.util.Collections;
 
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
+import net.blacklab.lmr.entity.StandInAttributes;
 import net.blacklab.lmr.entity.IEntityLittleMaidAvatar;
 import net.blacklab.lmr.util.EnumSound;
 import net.blacklab.lmr.util.helper.CommonHelper;
@@ -29,6 +30,7 @@ import net.minecraft.world.World;
 public class EntityLittleMaidAvatarSP extends EntityPlayer implements IEntityLittleMaidAvatar
 {
 	public EntityLittleMaid avatar;
+	private StandInAttributes attributes;
 	/** いらん？ **/
 	public boolean isItemTrigger;
 	/** いらん？ **/
@@ -397,7 +399,13 @@ public class EntityLittleMaidAvatarSP extends EntityPlayer implements IEntityLit
 	 */
 	public AbstractAttributeMap getAttributeMap() {
 //		return super.func_110140_aT();
-		return avatar == null ? super.getAttributeMap() : avatar.getAttributeMap();
+		if (avatar == null) {
+			return super.getAttributeMap();
+		}
+		if (attributes == null) {
+			attributes = new StandInAttributes(avatar.getAttributeMap(), super.getAttributeMap());
+		}
+		return attributes;
 	}
 
 	@Override

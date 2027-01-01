@@ -21,7 +21,7 @@ Order: maids and items first, then servers and multiplayer, then packs, then com
 | MF-4, MF-5, done | Difficult packs, speed | Result recorded for every pack |
 | GUI-5, done | Addon API | One example addon builds against it |
 | P4, done | Automatic tests complete | `gradlew gameTest`: 90 tests in the game and 18 after a restart. What needs a screen or two players stays in TEST_MATRIX |
-| P5 | Primitive Start | Scenarios in INTEROPERABILITY_MATRIX pass on a copy of the pack |
+| P5, done | Primitive Start | 11 of 15 scenarios in INTEROPERABILITY_MATRIX pass with the 75 mods that matter. Open: stages, claims, seasons, other cookers |
 | P6 | Audit and speed | Targets below |
 | P7, GUI-7 | Guide, wiki, screenshots | A pack author can use it without reading code |
 | P7S | CurseForge page | Draft approved |

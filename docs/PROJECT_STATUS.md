@@ -25,7 +25,8 @@
 | MF-4, MF-5 | Done. Packs of 1.5.1 and 1.6.4 work, 231 of 231 looks. Speed measured, no changes needed |
 | GUI-5 | Done. Addon API with an example |
 | P4 | Done. `gradlew gameTest` runs 108 tests on a real server |
-| **P5** | **Next: Primitive Start** |
+| P5 | Done. 75 mods of Primitive Start together, server and client. Six faults found and repaired |
+| **P6** | **Next: audit and speed** |
 
 ## Blocked or left for later
 
@@ -46,6 +47,7 @@
 - Models for ModchuLib need ModchuLib v21d. Other versions were not tried.
 - A maid is known to the registry after her area has been loaded once with this version.
 - A recovered maid is as she was at her last copy, up to one minute before she was last seen.
+- Farmers do not ask mods that protect land whether they may harvest. To be decided how: in the name of her owner would be best.
 - `/lmmx` answers in English only.
 - The Maid Manager cannot call maids who are far away or in another dimension.
 

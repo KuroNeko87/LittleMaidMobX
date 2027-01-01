@@ -27,12 +27,15 @@ import net.blacklab.lmr.util.IFF;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.attributes.IAttribute;
+import net.minecraft.entity.ai.attributes.RangedAttribute;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.monster.EntityCreeper;
 import net.minecraft.entity.monster.EntityHusk;
 import net.minecraft.entity.passive.EntityCow;
 import net.minecraft.entity.passive.EntitySheep;
 import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.inventory.EntityEquipmentSlot;
@@ -44,6 +47,8 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
 /** The tests. The IDs are those of docs/TEST_MATRIX.md. */
@@ -93,9 +98,10 @@ final class Tests {
 
 	private static void jobs() {
 		test("AI-010", "Fencer defeats a husk", 60, pen -> {
-			hired(pen, "iron_sword", 1, "Fencer");
+			EntityLittleMaid maid = hired(pen, "iron_sword", 1, "Fencer");
 			pen.spawn("husk", 4, 4);
-			return until(() -> pen.all(EntityHusk.class).isEmpty(), () -> pen.all(EntityHusk.class));
+			return until(() -> pen.all(EntityHusk.class).isEmpty(), () -> pen.all(EntityHusk.class) + " against " + maid + ", health " + maid.getHealth() + ", target "
+					+ maid.getAttackTarget() + ", hand " + maid.getHeldItemMainhand() + ", job " + maid.getMaidModeString() + pen.all(EntityHusk.class).get(0).getHealth());
 		});
 		test("AI-010", "Bloodsucker defeats a husk", 60, pen -> {
 			hired(pen, "iron_axe", 1, "Bloodsucker");
@@ -106,7 +112,7 @@ final class Tests {
 			EntityLittleMaid maid = hired(pen, "bow", 1, "Archer", "arrow", 64);
 			pen.spawn("husk", 5, 5, "{NoAI:1b}");
 			return until(() -> pen.all(EntityHusk.class).isEmpty() && Pen.count(maid.maidInventory, "arrow") < 64,
-					() -> Pen.count(maid.maidInventory, "arrow") + " arrows, " + pen.all(EntityHusk.class));
+					() -> Pen.count(maid.maidInventory, "arrow") + " arrows, " + pen.all(EntityHusk.class) + pen.all(EntityHusk.class).stream().map(h -> h.getHealth() + "/" + h.getMaxHealth() + " armour " + h.getTotalArmorValue() + h.getActivePotionEffects()).collect(java.util.stream.Collectors.toList()));
 		});
 		test("AI-010", "Blazing star sets fire", 90, pen -> {
 			hired(pen, "bow", 1, "Blazingstar", "arrow", 64, "flint_and_steel");
@@ -121,6 +127,7 @@ final class Tests {
 		});
 		test("AI-010", "Shears: a creeper after her does not explode while they last", 40, pen -> {
 			EntityLittleMaid maid = hired(pen, "shears", 1, "Ripper");
+			maid.getHeldItemMainhand().setTagCompound(null);
 			EntityCreeper creeper = (EntityCreeper) pen.spawn("creeper", 4, 4);
 			return tick -> {
 				creeper.setAttackTarget(maid);
@@ -171,7 +178,7 @@ final class Tests {
 			return until(() -> pen.blocks(Blocks.TORCH) >= 2, () -> pen.blocks(Blocks.TORCH) + " torches");
 		});
 		test("AI-010, REG-016", "Farmer hoes, sows and harvests", 120, pen -> {
-			pen.fill(-4, -1, 0, 4, -1, 0, "water").fill(-4, -1, 1, 4, -1, 1, "dirt").fill(-4, -1, -1, 4, -1, -1, "farmland 7").fill(-4, 0, -1, 4, 0, -1, "wheat 7");
+			pen.fill(-6, -1, -6, 6, -1, 6, "stone").fill(-4, -1, 0, 4, -1, 0, "water").fill(-4, -1, 1, 4, -1, 1, "dirt").fill(-4, -1, -1, 4, -1, -1, "farmland 7").fill(-4, 0, -1, 4, 0, -1, "wheat 7");
 			EntityLittleMaid maid = pen.maid(0, 4, "Escorter", "{Wait:1b}", "wheat_seeds", 32);
 			Pen.hand(maid, "iron_hoe", 1);
 			Pen.use(pen.owner(1, 4), maid, Pen.item("sugar", 1));
@@ -208,9 +215,16 @@ final class Tests {
 			pen.spawn("item", 4, 4, "{Item:{id:\"minecraft:diamond\",Count:3b,Damage:0s},PickupDelay:0s}");
 			return until(() -> Pen.count(maid.maidInventory, "diamond") == 3, () -> contents(maid.maidInventory));
 		});
+		for (String tool : new String[] { "wooden_hoe", "wooden_sword", "torch" }) {
+			test("AI-015", "A tool that burns does not make a cook: " + tool, 5, pen -> {
+				hired(pen, tool, 1, tool.equals("torch") ? "Torcher" : tool.equals("wooden_hoe") ? "Farmer" : "Fencer");
+				return null;
+			});
+		}
 		test("REG-015", "A worn out sword is replaced by the next one", 60, pen -> {
 			EntityLittleMaid maid = hired(pen, "iron_sword", 1, "Fencer", "stone_sword");
-			maid.getHeldItemMainhand().setItemDamage(250);
+			maid.getHeldItemMainhand().setTagCompound(null);
+			maid.getHeldItemMainhand().setItemDamage(maid.getHeldItemMainhand().getMaxDamage());
 			pen.spawn("husk", 4, 4);
 			return until(() -> Item.getByNameOrId("stone_sword") == maid.getHeldItemMainhand().getItem(), () -> "in her hand " + maid.getHeldItemMainhand());
 		});
@@ -566,7 +580,39 @@ final class Tests {
 		return (EntityLittleMaid) again;
 	}
 
+	/** Like a mod that gives every player a value of its own and reads it when he is hurt. */
+	public static class Weighing {
+		static final IAttribute VALUE = new RangedAttribute(null, "lmmxgametest.value", 3, 0, 9).setShouldWatch(true);
+		double found = -1;
+
+		@SubscribeEvent
+		public void onPlayerMade(AttachCapabilitiesEvent<Entity> event) {
+			if (event.getObject() instanceof EntityPlayer) {
+				((EntityPlayer) event.getObject()).getAttributeMap().registerAttribute(VALUE);
+			}
+		}
+
+		@SubscribeEvent
+		public void onHurt(LivingHurtEvent event) {
+			if (event.getEntityLiving() instanceof EntityPlayer) {
+				found = event.getEntityLiving().getAttributeMap().getAttributeInstance(VALUE).getAttributeValue();
+			}
+		}
+	}
+
 	private static void saving() {
+		test("REG-049", "Values that other mods give to players are there when she is hurt, and not in her save", 5, pen -> {
+			Weighing mod = new Weighing();
+			MinecraftForge.EVENT_BUS.register(mod);
+			EntityLittleMaid maid = pen.maid(0, 0, "Escorter", "{}");
+			maid.attackEntityFrom(DamageSource.GENERIC, 1);
+			MinecraftForge.EVENT_BUS.unregister(mod);
+			same(3.0, mod.found, "value");
+			NBTTagCompound tag = new NBTTagCompound();
+			maid.writeToNBT(tag);
+			that(!tag.toString().contains("lmmxgametest.value"), "it is in her save");
+			return null;
+		});
 		test("REG-034", "Carried away and put back: the same maid with everything", 5, pen -> {
 			ItemStack named = Pen.item("diamond_sword", 1);
 			named.setStackDisplayName("Excalibur");
@@ -639,6 +685,25 @@ final class Tests {
 			maid.attackEntityFrom(DamageSource.OUT_OF_WORLD, 1000);
 			return until(() -> MaidRegistry.of(pen.world).get(maid.getUniqueID()).state == MaidState.DEAD, () -> MaidRegistry.of(pen.world).get(maid.getUniqueID()).state);
 		});
+		test("REG-050", "Armour that hurts everyone near its wearer does not kill her", 5, pen -> {
+			EntityLittleMaid maid = pen.maid(0, 0, "Escorter", "{}");
+			int[] answers = { 0 };
+			Object armour = new Object() {
+				@SubscribeEvent
+				public void onHurt(LivingHurtEvent event) {
+					if (event.getEntityLiving() instanceof EntityPlayer && answers[0]++ < 50) {
+						maid.hurtResistantTime = 0;
+						maid.attackEntityFrom(DamageSource.IN_FIRE, 3);
+					}
+				}
+			};
+			MinecraftForge.EVENT_BUS.register(armour);
+			maid.attackEntityFrom(DamageSource.GENERIC, 1);
+			MinecraftForge.EVENT_BUS.unregister(armour);
+			same(1, answers[0], "answers to one blow");
+			that(maid.isEntityAlive(), "she is dead");
+			return null;
+		});
 		test("REG-041", "A Maid Porter gives back a maid who can be saved", 5, pen -> {
 			ItemStack porter = new ItemStack(LittleMaidReengaged.maidPorter);
 			porter.setTagCompound(Pen.tag("{\"lmreengaged:MAID_NAME\":\"Porta\",\"lmreengaged:MAID_INVENTORY\":[{Slot:3b,id:\"minecraft:diamond\",Count:7b,Damage:0s}]}"));
@@ -702,7 +767,8 @@ final class Tests {
 			EntityLittleMaid maid = pen.maid(0, 0, "Escorter", "{Wait:1b}", "wheat", 20);
 			Pen.hand(maid, "wheat", 5);
 			Pen.use(pen.owner(1, 0), maid, Pen.item("sugar", 1));
-			same(on ? "Breeder" : "Escorter", maid.getMaidModeString(maid.getMaidModeInt()), "job");
+			// Some mods make wheat eatable, then she becomes a healer.
+			same(on ? "Breeder" : Pen.item("wheat", 1).getItem() instanceof net.minecraft.item.ItemFood ? "Healer" : "Escorter", maid.getMaidModeString(maid.getMaidModeInt()), "job");
 			if (!on) {
 				return null;
 			}

@@ -237,6 +237,10 @@ public class MaidRegistry extends WorldSavedData {
 		EntityLittleMaid maid = (EntityLittleMaid) entity;
 		int before = record.generation;
 		maid.dismountRidingEntity();
+		if (maid.getHealth() <= 0F && !maid.getExperienceHandler().isWaitingForRevival()) {
+			// Mods that carry creatures take their health away first.
+			maid.setHealth(1F);
+		}
 		maid.setLocationAndAngles(x, y, z, maid.rotationYaw, 0F);
 		maid.setGeneration(before + 1);
 		record.generation = before + 1;

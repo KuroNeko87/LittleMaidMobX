@@ -1,13 +1,17 @@
 package net.blacklab.lmr.entity.mode;
 
 import net.blacklab.lmr.achievements.AchievementsLMRE;
+import net.blacklab.lmr.api.mode.UtilModeFarmer;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
 import net.blacklab.lmr.util.EnumSound;
+import net.blacklab.lmr.util.TriggerSelect;
 import net.blacklab.lmr.util.helper.ItemHelper;
 import net.minecraft.entity.ai.EntityAITasks;
 import net.minecraft.entity.item.EntityXPOrb;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.tileentity.TileEntity;
@@ -49,11 +53,17 @@ public class EntityMode_Cooking extends EntityModeBlockBase {
 		owner.addMaidMode(ltasks, "Cooking", mmode_Cooking);
 	}
 
+	/** A wooden hoe burns, and some mods make torches burn as well. */
+	private boolean isToolOfAnother(ItemStack stack) {
+		return UtilModeFarmer.isHoe(owner, stack) || stack.getItem() == Item.getItemFromBlock(Blocks.TORCH)
+				|| TriggerSelect.checkTrigger(owner.getMaidMasterUUID(), "Torch", stack.getItem());
+	}
+
 	@Override
 	public boolean changeMode(EntityPlayer pentityplayer) {
 		ItemStack litemstack = owner.getHandSlotForModeChange();
 		if (!litemstack.isEmpty()) {
-			if (ItemHelper.isItemBurned(litemstack)) {
+			if (ItemHelper.isItemBurned(litemstack) && !isToolOfAnother(litemstack)) {
 				owner.setMaidMode("Cooking");
 				if (pentityplayer != null) {
 					AchievementsLMRE.grantAdvancement(pentityplayer, "cooking");

@@ -1414,6 +1414,8 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		return true;
 	}
 
+	private int waitedForWeapon;
+
 	@Override
 	public boolean attackEntityAsMob(Entity par1Entity) {
 		//反撃設定
@@ -1433,8 +1435,16 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			return true;
 		}
 
+		// A few weapons of other mods do nothing until they are ready again. Ordinary ones always are after her usual pause.
+		if (maidAvatar.getCooledAttackStrength(0F) < 0.95F && waitedForWeapon++ < 40) {
+			return true;
+		}
+		waitedForWeapon = 0;
+
 		// 標準処理
 		setSwing(20, isBloodsuck() ? EnumSound.attack_bloodsuck : EnumSound.attack, !isPlaying());
+		// A player hits first and swings his arm afterwards. Some weapons look at that.
+		maidAvatar.swingProgress = 0F;
 		maidAvatar.attackTargetEntityWithCurrentItem(par1Entity);
 		return true;
 	}
@@ -1914,7 +1924,12 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		// 被ダメ
 		float llasthealth = getHealth();
 		if (par2 > 0 && getActiveModeClass() != null && !getActiveModeClass().damageEntity(maidMode, par1DamageSource, par2)) {
-			getAvatarIF().W_damageEntity(par1DamageSource, par2);
+			beingHurt = true;
+			try {
+				getAvatarIF().W_damageEntity(par1DamageSource, par2);
+			} finally {
+				beingHurt = false;
+			}
 //			super.damageEntity(par1DamageSource, par2);
 
 			// ダメージを受けると待機を解除
@@ -1930,9 +1945,15 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 //		super.damageEntity(par1DamageSource, par2);
 	}
 
+	/**
+	 * Some armour answers a blow by hurting everyone near its wearer. Its wearer is her stand-in player, so it would hurt
+	 * her too, answer that again, and so on until she is dead.
+	 */
+	private boolean beingHurt;
+
 	@Override
 	public boolean attackEntityFrom(DamageSource par1DamageSource, float par2) {
-		if (world.isRemote || !prepareAvatar()) {
+		if (world.isRemote || beingHurt || !prepareAvatar()) {
 			return false;
 		}
 

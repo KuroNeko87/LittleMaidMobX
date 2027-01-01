@@ -33,6 +33,8 @@ A test counts only after it has failed once on the old behaviour. The column "Or
 | REG-045 | Delete the region file with 23 maids, then recover all | Registry | No registry. **Now passes**, game: every item and setting as before |
 | REG-047 | Something put into her empty hand by a command or another mod | LMMX-079 | Gone. **Now passes**, game |
 | REG-048 | Death with doMobLoot off | LMMX-078 | Everything gone. **Now passes**, game |
+| REG-049 | Values other mods give to players, when she is hurt | LMMX-082 | Server stops with Epic Fight. **Now passes**, game |
+| REG-050 | Armour that answers a blow by hurting everyone near | LMMX-083 | Dead. **Now passes**, game |
 | REG-046 | Damaged entry in the registry file | Registry | No registry. **Now passes**, unit |
 
 After each: number of maids by ID, every slot with full item data, job, owner, contract, model, level.
@@ -97,6 +99,7 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | AI-010 | One test per job, from tool to result to storing | LMMX-063 to 068. **Now passes**, game: every job in one course of 36 maids, also below zero, and with a restart in the middle of the work |
 | AI-012 | Friends of her victim fight back | LMMX-069. **Now passes**, game: wolves, zombie pigmen, melee and bow |
 | AI-013 | 60 idle farmers, cooks and brewers | LMMX-070. **Now passes**, game: 5 ms per tick |
+| AI-015 | Wooden hoe, wooden sword, torch: the right job although they burn | LMMX-086. **Now passes**, game |
 | AI-011 | What is in a protected slot is never put into a chest, and nothing new is put into an empty one | **Now passes**, unit and game. She may still use it |
 | AI-014 | Every target setting against real creatures: first, back, never, not hand to hand, no bow, stay away; calm and aggressive | LMMX-071. **Now passes**, game: 11 pens |
 | LEVEL-001, 002 | Every reward up to level 300, one by one and all at once: 15 name tags, 6 emeralds, 3 diamonds, 2 nether stars, 20 more hearts | LMMX-080, 081. **Now passes**, game |

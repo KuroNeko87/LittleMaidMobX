@@ -72,13 +72,17 @@ tasks.register('exampleJar', Jar) {
 }
 // The same with the names of the running game, as for the mod itself.
 afterEvaluate {
+    def example = forTheGame('reobfExampleJar', 'exampleJar', 'LittleMaidGardener-example')
+    tasks.named('assemble') { dependsOn example }
+}
+
+def forTheGame(String name, String jar, String file) {
     def reobf = tasks.named('reobfJar').get()
-    def example = renamer.classes('reobfExampleJar', tasks.named('exampleJar')) {
+    return renamer.classes(name, tasks.named(jar)) {
         map.setFrom(reobf.map)
         libraries.from(reobf.libraries, sourceSets.main.output.classesDirs)
-        output = layout.buildDirectory.file('libs/LittleMaidGardener-example.jar')
+        output = layout.buildDirectory.file("libs/${file}.jar")
     }
-    tasks.named('assemble') { dependsOn example }
 }
 
 // ---------------------------------------------------------------- tests
@@ -104,6 +108,12 @@ sourceSets {
         compileClasspath += main.output + main.compileClasspath
         runtimeClasspath += main.output + main.runtimeClasspath
     }
+}
+
+tasks.register('gametestJar', Jar) {
+    archiveBaseName = 'LittleMaidMobX-gametest'
+    archiveClassifier = 'mcp'
+    from sourceSets.gametest.output
 }
 
 def gametestDir = layout.projectDirectory.dir('run/gametest')
@@ -158,6 +168,9 @@ tasks.register('gameTest') {
     description = 'Runs the tests in a running game: gradlew gameTest -Peula=true'
 }
 afterEvaluate {
+    // "gradlew gametestModJar": the tests as a mod, to run them in a server together with other mods.
+    def mod = forTheGame('reobfGametestJar', 'gametestJar', 'LittleMaidMobX-gametest')
+    tasks.register('gametestModJar') { dependsOn mod }
     tasks.named('runGameTestAgain') { dependsOn 'runGameTestFirst' }
     tasks.named('gameTest') { dependsOn 'runGameTestAgain' }
 }

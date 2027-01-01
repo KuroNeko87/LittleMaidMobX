@@ -95,7 +95,15 @@ final class OldWorlds {
 			} else if (key.equals("ColorB")) {
 				was = String.valueOf(old.getByte(key));
 			} else if (key.equals("Attributes")) {
-				was = was.replace("Modifiers:[],", "");
+				// Other mods may add more.
+				was = sorted(old.getTagList(key, 10)).replace("Modifiers:[],", "");
+				NBTTagList kept = now.getTagList(key, 10);
+				for (int i = kept.tagCount() - 1; i >= 0; i--) {
+					if (!was.contains('"' + kept.getCompoundTagAt(i).getString("Name") + '"')) {
+						kept.removeTag(i);
+					}
+				}
+				is = sorted(kept);
 			} else if (key.equals("Inventory")) {
 				was = sorted(old.getTagList(key, 10));
 				is = sorted(now.getTagList(key, 10));
