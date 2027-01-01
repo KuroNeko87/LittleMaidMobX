@@ -3,6 +3,7 @@ package net.blacklab.lmr;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.Block;
+import net.blacklab.lmr.registry.Addons;
 import net.blacklab.lmr.registry.FirisWorlds;
 import net.blacklab.lmr.item.ItemFromFiris;
 import java.io.File;
@@ -378,6 +379,7 @@ public class LittleMaidReengaged {
 		}
 
 		// モードリストを構築
+		Addons.close();
 		EntityModeManager.loadEntityMode();
 		EntityModeManager.showLoadedModes();
 		if (proxy.looksAreComplete()) {

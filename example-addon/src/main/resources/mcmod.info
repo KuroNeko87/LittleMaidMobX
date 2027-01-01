@@ -1,0 +1,8 @@
+[{
+	"modid": "lmgardener",
+	"name": "Little Maid Gardener (example)",
+	"description": "Shows how to write an addon for LittleMaidMobX.",
+	"version": "1",
+	"mcversion": "1.12.2",
+	"authorList": ["KuroNeko87"]
+}]

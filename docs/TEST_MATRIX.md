@@ -119,6 +119,15 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | PACK-010 | Models of ModchuLib v21d with MultiModelSet v30b, beside 48 packs | **Passes**, game: 319 looks |
 | PACK-008 | Armour of the built-in looks, in the world and in the list | Same picture as before the change |
 
+## Addons
+
+| ID | Test | Result |
+|---|---|---|
+| API-001 | The example addon builds against the mod | Every build |
+| API-002 | Its job works, survives the removal of the addon and comes back | **Passes**, server |
+| API-003 | Its button and action; the maid of another player; an unknown action | **Passes**, game |
+| API-004 | Double, late and nameless registrations are refused | **Passes**, unit |
+
 ## Setup
 
 | ID | Test | Result |

@@ -23,7 +23,8 @@
 | P3B | Done. Totem, shield, hotbar, sorting, breeder, guard |
 | P3A | Done. Worlds of 8.0.1.66 and of Firis's Patch: 23 of 23 maids each, every field |
 | MF-4, MF-5 | Done. Packs of 1.5.1 and 1.6.4 work, 231 of 231 looks. Speed measured, no changes needed |
-| **GUI-5** | **Next: addon API. Needs approval** |
+| GUI-5 | Done. Addon API with an example |
+| **P4** | **Next: all tests with one command** |
 
 ## Blocked or left for later
 

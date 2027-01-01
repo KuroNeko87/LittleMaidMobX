@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+import net.minecraft.util.ResourceLocation;
+import net.blacklab.lmr.registry.Addons;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.registry.MaidManager;
@@ -203,6 +205,12 @@ public class LMRNetwork {
 		case SERVER_AGGRESSIVE:
 			maid.setAggressive(contents[0] == 1);
 			break;
+		case SERVER_ADDON:
+			String action = text(contents, 0);
+			if (isName(action)) {
+				Addons.run(maid, owner, action);
+			}
+			break;
 		case SYNC_PROTECTED:
 			maid.maidInventory.setProtectedSlots(NetworkHelper.getIntFromPacket(contents, 0));
 			sendProtectedSlots(maid, owner);
@@ -276,6 +284,10 @@ public class LMRNetwork {
 	}
 
 	/** @param maid null for all */
+	public static void sendAction(EntityLittleMaid maid, ResourceLocation action) {
+		sendToServerWithEntityID(EnumPacketMode.SERVER_ADDON, maid, action.toString().getBytes(StandardCharsets.UTF_8));
+	}
+
 	public static void sendMaidAction(int action, UUID maid) {
 		ByteBuffer wish = ByteBuffer.allocate(17).put((byte) action);
 		wish.putLong(maid == null ? 0 : maid.getMostSignificantBits()).putLong(maid == null ? 0 : maid.getLeastSignificantBits());

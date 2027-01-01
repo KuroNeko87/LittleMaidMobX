@@ -28,6 +28,7 @@ import net.minecraft.entity.item.EntityArmorStand;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.item.Item;
 import net.minecraft.server.MinecraftServer;
+import net.blacklab.lmr.registry.Addons;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraftforge.fml.common.registry.EntityEntry;
@@ -142,6 +143,12 @@ public class IFF {
 			return fromFile;
 		}
 		EntityEntry entry = creatures().get(baseName(name));
+		if (entry != null && entry.getRegistryName() != null && name.equals(baseName(name))) {
+			Integer fromMod = Addons.defaultTarget(entry.getRegistryName());
+			if (fromMod != null) {
+				return fromMod;
+			}
+		}
 		return entry == null ? iff_Unknown : defaultOf(entry.getEntityClass(), name.substring(baseName(name).length()));
 	}
 

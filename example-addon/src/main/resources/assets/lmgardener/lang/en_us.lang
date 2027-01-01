@@ -1,0 +1,4 @@
+littleMaidMob.mode.lmgardener:gardener=Gardener
+lmgardener.button=Wave
+lmgardener.wave=%s waves. You have %s maids
+lmgardener.hired=%s likes gardening

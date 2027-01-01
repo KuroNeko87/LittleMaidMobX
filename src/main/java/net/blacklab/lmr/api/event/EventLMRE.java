@@ -1,6 +1,7 @@
 package net.blacklab.lmr.api.event;
 
 import net.blacklab.lmr.entity.EntityLittleMaid;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.eventhandler.Cancelable;
@@ -18,6 +19,29 @@ public class EventLMRE extends Event {
 		public MaidLevelUpEvent(EntityLittleMaid maid, int level) {
 			super(maid);
 			this.level = level;
+		}
+	}
+
+	/** A player has hired her, also if she was hired before. On the server. */
+	public static class HiredEvent extends EventLMRE {
+
+		public final EntityPlayer owner;
+
+		public HiredEvent(EntityLittleMaid maid, EntityPlayer owner) {
+			super(maid);
+			this.owner = owner;
+		}
+	}
+
+	/** She has another job. On the server, also while she is loaded. */
+	public static class JobChangedEvent extends EventLMRE {
+
+		/** As in her save, such as "Fencer" or "mymod:beekeeper". */
+		public final String job;
+
+		public JobChangedEvent(EntityLittleMaid maid, String job) {
+			super(maid);
+			this.job = job;
 		}
 	}
 

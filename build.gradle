@@ -52,6 +52,37 @@ processResources {
     }
 }
 
+// ---------------------------------------------------------------- example addon
+
+// Built with every build, so that the addon API cannot break unnoticed. Not part of the mod.
+sourceSets {
+    example {
+        java.srcDirs = ['example-addon/src/main/java']
+        resources.srcDirs = ['example-addon/src/main/resources']
+        compileClasspath += main.output + main.compileClasspath
+    }
+}
+
+tasks.register('exampleJar', Jar) {
+    group = 'build'
+    description = 'The example addon, with the names of the development environment.'
+    archiveBaseName = "LittleMaidGardener-example"
+    archiveClassifier = 'mcp'
+    from sourceSets.example.output
+}
+// The same with the names of the running game, as for the mod itself.
+afterEvaluate {
+    def reobf = tasks.named('reobfJar').get()
+    def example = renamer.classes('reobfExampleJar', tasks.named('exampleJar')) {
+        map.setFrom(reobf.map)
+        libraries.from(reobf.libraries, sourceSets.main.output.classesDirs)
+        output = layout.buildDirectory.file('libs/LittleMaidGardener-example.jar')
+    }
+    tasks.named('assemble') { dependsOn example }
+}
+
+// ---------------------------------------------------------------- tests
+
 // -Pchecked=<folder> runs the content tests on an unpacked older JAR.
 def checked = findProperty('checked')
 

@@ -13,6 +13,8 @@ import java.util.Set;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
+import net.blacklab.lmr.network.LMRNetwork;
+import net.blacklab.lmr.client.gui.AddonButtons;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.client.gui.GuiButtonArmorToggle;
 import net.blacklab.lmr.client.gui.GuiButtonBoostChange;
@@ -88,6 +90,8 @@ public class GuiMaidInventory extends GuiContainer {
 	private static final int BUTTON_TEMPER = 401;
 	private static final int BUTTON_PROTECT = 402;
 	private static final int BUTTON_MANAGER = 403;
+	/** And those after it. */
+	private static final int BUTTON_ADDON = 500;
 
 	/** The black field with her picture. */
 	private static final int PICTURE_X = 26, PICTURE_Y = 8, PICTURE_WIDTH = 52, PICTURE_HEIGHT = 52;
@@ -149,6 +153,13 @@ public class GuiMaidInventory extends GuiContainer {
 		addButton(new GuiButtonIcon(BUTTON_MANAGER, guiLeft + xSize + 2, guiTop, () -> new ItemStack(Items.WRITABLE_BOOK),
 				() -> Collections.singletonList(I18n.format("littleMaidMob.gui.manager.title"))));
 
+		List<AddonButtons.Entry> added = AddonButtons.all();
+		for (int i = 0; i < added.size(); i++) {
+			AddonButtons.Entry entry = added.get(i);
+			addButton(new GuiButtonIcon(BUTTON_ADDON + i, guiLeft + xSize + 2, guiTop + 22 * (i + 1), () -> entry.icon(entitylittlemaid),
+					() -> entry.tooltip(entitylittlemaid))).visible = entry.isShown(entitylittlemaid);
+		}
+
 		pageButtons[0] = addButton(new GuiButtonNextPage(BUTTON_MODEL_PREVIOUS, guiLeft + 26, guiTop + 8, false));
 		pageButtons[1] = addButton(new GuiButtonNextPage(BUTTON_MODEL_NEXT, guiLeft + 55, guiTop + 8, true));
 		pageButtons[2] = addButton(new GuiButtonNextPage(BUTTON_ARMOR_PREVIOUS, guiLeft + 26, guiTop + 47, false));
@@ -167,6 +178,11 @@ public class GuiMaidInventory extends GuiContainer {
 	private void updateButtons() {
 		for (int i = 0; i < 4; i++) {
 			layerButtons[i].toggle = entitylittlemaid.isArmorVisible(i);
+		}
+		for (GuiButton button : buttonList) {
+			if (button.id >= BUTTON_ADDON) {
+				button.visible = AddonButtons.all().get(button.id - BUTTON_ADDON).isShown(entitylittlemaid);
+			}
 		}
 		int boost = entitylittlemaid.getExpBooster();
 		boostMinus.setEnabled(boost > 1);
@@ -626,6 +642,10 @@ public class GuiMaidInventory extends GuiContainer {
 			setBoost(entitylittlemaid.getExpBooster() + 1);
 			break;
 		default:
+			if (button.id >= BUTTON_ADDON && button.id < BUTTON_ADDON + AddonButtons.all().size()) {
+				LMRNetwork.sendAction(entitylittlemaid, AddonButtons.all().get(button.id - BUTTON_ADDON).action);
+				break;
+			}
 			if (button.id >= BUTTON_ARMOR_LAYER && button.id < BUTTON_ARMOR_LAYER + 4) {
 				GuiButtonArmorToggle clicked = layerButtons[button.id - BUTTON_ARMOR_LAYER];
 				clicked.toggle = !clicked.toggle;

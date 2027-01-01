@@ -4,11 +4,21 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## GUI-5: Addon API
+
+| Change | Why | Tested |
+|---|---|---|
+| **A small, stable package for other mods:** jobs, default targets, buttons, actions, a player's maids, two new events. See [ADDON_API](ADDON_API.md) | Until now an addon had to use the inside of the mod, with job numbers that could collide, and broke with every change | Game and unit |
+| **An example addon**, `example-addon`: a gardener who uses bone meal, and a button. Built with every build | An API that nobody uses breaks without being noticed | Game: 49 plants fertilized; button; addon removed, job kept, addon back |
+| Actions of addons are checked on the server like our own: owner, distance, alive | A button is only a picture; anyone can send the message | Game: the maid of another player and an unknown action are refused |
+| An addon that fails is logged and left out | It must not stop a server | Read |
+| `EntityLittleMaid.mayWork()` | One question instead of four for every task | Game |
+
 ## ModchuLib
 
 | Change | Why | Tested |
 |---|---|---|
-| **If ModchuLib is installed, maids can have its models.** All 98 looks of MultiModelSet work, with swords, armour, waiting and riding. Optional: without ModchuLib nothing changes | BL-09, packs supplied by KuroNeko87. ModchuLib has its own bridge for LittleMaidReengaged, but looks for a mod with that display name | Game: 319 looks from 48 packs and ModchuLib v21d together, none fails. Seen: 47 models, 7 of them with sword, armour, waiting and in minecarts |
+| **If ModchuLib is installed, maids can have its models.** All 98 looks of MultiModelSet work, with swords, armour, waiting and riding. Optional: without ModchuLib nothing changes | BL-09, packs supplied by KuroNeko87. ModchuLib has its own bridge for LittleMaidReengaged, but looks for a mod with that display name | Game: 319 looks from 48 packs and ModchuLib v21d together, none fails. Seen: about 40 models, 7 of them with sword, armour, waiting and in minecarts |
 | How: a look whose model is in no pack gets it from ModchuLib, through that bridge. Nothing of ModchuLib is in this mod | Its terms do not allow copies of it, and none are needed | Same |
 | Looks are read a second time a few moments after the menu appears, only with ModchuLib | Until then it is still starting | Game |
 | Converted packs that bring parts of ModchuLib use their own parts | They do not fit the real one | Game: the converted MultiModelSet beside the real one |

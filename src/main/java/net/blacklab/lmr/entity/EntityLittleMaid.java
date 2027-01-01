@@ -930,6 +930,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 			}
 		}
 		getNextEquipItem();
+		if (world != null && !world.isRemote) {
+			MinecraftForge.EVENT_BUS.post(new EventLMRE.JobChangedEvent(this, mstatModeName));
+		}
 
 		return true;
 	}
@@ -3200,6 +3203,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 							playLittleMaidSound(EnumSound.Recontract, true);
 
 						}
+						if (!world.isRemote) {
+							MinecraftForge.EVENT_BUS.post(new EventLMRE.HiredEvent(this, par1EntityPlayer));
+						}
 						return true;
 					}
 
@@ -3456,6 +3462,12 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		// 契約記念日と、初期契約期間
 		maidContractLimit = (24000 * 7);
 		maidAnniversary = world.getTotalWorldTime();
+		MinecraftForge.EVENT_BUS.post(new EventLMRE.HiredEvent(this, player));
+	}
+
+	/** Hired, awake and not told to wait. Tasks of a job ask this first. */
+	public boolean mayWork() {
+		return isContractEX() && !isMaidWaitEx() && isEntityAlive();
 	}
 
 	/**
