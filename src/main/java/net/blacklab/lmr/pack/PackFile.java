@@ -5,9 +5,11 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.net.URI;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -65,8 +67,7 @@ public final class PackFile {
 	public final Path path;
 	public final String name;
 	public final Origin origin;
-	/** As class loaders write it. */
-	final String url;
+	private final Path realPath;
 
 	/** The name with "/" and the capitals of the author, and the name in the archive. */
 	private final Map<String, String> entries = new LinkedHashMap<>();
@@ -84,7 +85,7 @@ public final class PackFile {
 	private PackFile(Path path, Origin origin) {
 		this.path = path;
 		this.origin = origin;
-		this.url = path.toFile().toURI().toString();
+		this.realPath = real(path);
 		this.folder = Files.isDirectory(path);
 		this.name = path.getFileName().toString();
 	}
@@ -225,6 +226,41 @@ public final class PackFile {
 	/** It has models or jobs, which are programs. */
 	public boolean hasCode() {
 		return !modelClasses().isEmpty() || !classes(List.of(JOB_CLASS)).isEmpty();
+	}
+
+	static Path real(Path path) {
+		try {
+			return path.toRealPath();
+		} catch (IOException e) {
+			return path.toAbsolutePath().normalize();
+		}
+	}
+
+	/**
+	 * Whether an address from a class loader leads into this pack. Class loaders write the same file in different ways:
+	 * with or without codes for spaces and foreign letters, and on Windows with other capitals.
+	 */
+	boolean contains(String address) {
+		String text = address.startsWith("jar:") ? address.substring("jar:".length()) : address;
+		int inside = text.indexOf("!/");
+		if (inside >= 0) {
+			text = text.substring(0, inside);
+		}
+		if (!text.startsWith("file:")) {
+			return false;
+		}
+		try {
+			if (real(Path.of(URI.create(text))).startsWith(realPath)) {
+				return true;
+			}
+		} catch (IllegalArgumentException e) {
+			// Not encoded, see below.
+		}
+		try {
+			return real(new File(text.substring("file:".length())).toPath()).startsWith(realPath);
+		} catch (InvalidPathException e) {
+			return false;
+		}
 	}
 
 	public boolean hasClass(String entry) {

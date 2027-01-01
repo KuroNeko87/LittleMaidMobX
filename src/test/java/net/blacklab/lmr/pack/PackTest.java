@@ -13,12 +13,16 @@ import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.objectweb.asm.ClassReader;
@@ -37,6 +41,31 @@ class PackTest {
 	@TempDir
 	Path folder;
 
+	private final List<PackFile> opened = new ArrayList<>();
+
+	/** Windows cannot delete or replace a file that is still open. Linux can, so there it is checked here. */
+	@AfterEach
+	void nothingStaysOpen() throws IOException {
+		opened.forEach(PackFile::close);
+		Path handles = Path.of("/proc/self/fd");
+		if (Files.isDirectory(handles)) {
+			try (Stream<Path> all = Files.list(handles)) {
+				for (Path handle : all.toList()) {
+					if (Files.isSymbolicLink(handle)) {
+						Path file = Files.readSymbolicLink(handle);
+						assertFalse(file.startsWith(folder.toRealPath()), "still open: " + file);
+					}
+				}
+			}
+		}
+	}
+
+	private PackFile open(Path file) throws IOException {
+		PackFile pack = PackFile.open(file, Origin.PACK);
+		opened.add(pack);
+		return pack;
+	}
+
 	private Path zip(String name, Charset charset, Object... content) throws IOException {
 		Path file = folder.resolve(name);
 		try (OutputStream out = Files.newOutputStream(file); ZipOutputStream zip = new ZipOutputStream(out, charset)) {
@@ -49,7 +78,7 @@ class PackTest {
 	}
 
 	private PackFile pack(Object... content) throws IOException {
-		return PackFile.open(zip("a.zip", StandardCharsets.UTF_8, content), Origin.PACK);
+		return open(zip("a" + opened.size() + ".zip", StandardCharsets.UTF_8, content));
 	}
 
 	@Test
@@ -77,7 +106,7 @@ class PackTest {
 	@Test
 	void archivesWithJapaneseNamesCanBeRead() throws IOException {
 		Path file = zip("j.zip", Charset.forName("windows-31j"), "必ず見てください.txt", "x", LOOK, "picture");
-		PackFile pack = PackFile.open(file, Origin.PACK);
+		PackFile pack = open(file);
 		assertArrayEquals("picture".getBytes(StandardCharsets.UTF_8), pack.read(LOOK, 100));
 	}
 
@@ -100,7 +129,7 @@ class PackTest {
 
 		// A small file that says it is 60000 pixels wide.
 		byte[] wide = ByteBuffer.allocate(32).putInt(0, 0x89504E47).putInt(16, 60000).putInt(20, 1).array();
-		PackFile bomb = PackFile.open(zip("b.zip", StandardCharsets.UTF_8, LOOK, wide), Origin.PACK);
+		PackFile bomb = open(zip("b.zip", StandardCharsets.UTF_8, LOOK, wide));
 		assertThrows(IOException.class, () -> bomb.openPicture(LOOK));
 		assertThrows(IOException.class, () -> pack.openPicture(LOOK), "not a picture");
 		assertEquals(1, pack.problems().size());
@@ -111,11 +140,11 @@ class PackTest {
 		Path file = folder.resolve("unpacked").resolve(LOOK);
 		Files.createDirectories(file.getParent());
 		Files.writeString(file, "picture");
-		PackFile pack = PackFile.open(folder.resolve("unpacked"), Origin.PACK);
+		PackFile pack = open(folder.resolve("unpacked"));
 		assertEquals(List.of(LOOK), pack.pictures());
 		String before = pack.hash();
 		Files.writeString(file, "changed");
-		assertFalse(before.equals(PackFile.open(folder.resolve("unpacked"), Origin.PACK).hash()));
+		assertFalse(before.equals(open(folder.resolve("unpacked")).hash()));
 	}
 
 	@Test
@@ -130,7 +159,7 @@ class PackTest {
 		PackTrust next = new PackTrust(folder.resolve("config"));
 		next.load();
 		assertEquals(Choice.ALLOW, next.of(pack));
-		assertEquals(Choice.ASK, next.of(PackFile.open(zip("a2.zip", StandardCharsets.UTF_8, "MMM_ModelLittleMaid_Foo.class", "two"), Origin.PACK)));
+		assertEquals(Choice.ASK, next.of(open(zip("a2.zip", StandardCharsets.UTF_8, "MMM_ModelLittleMaid_Foo.class", "two"))));
 		assertEquals(Choice.ALLOW, next.of(pack(LOOK, "picture")), "pictures need no approval");
 
 		next.set(pack, Choice.PICTURES);
@@ -188,6 +217,26 @@ class PackTest {
 		assertTrue(text.contains("LMMM_ModelRendererOfMine;"));
 		assertFalse(text.contains("LMMM_ModelRenderer;"));
 		assertFalse(text.contains("mmmlibx"));
+	}
+
+	@Test
+	void classesInAPackAreRecognisedByTheirAddress() throws IOException {
+		for (String name : List.of("plain.zip", "with space #1 100%.zip", "\u30E1\u30A4\u30C9.zip")) {
+			Path file;
+			try {
+				file = folder.resolve(name);
+			} catch (InvalidPathException e) {
+				// This computer cannot have a file with that name.
+				continue;
+			}
+			PackFile pack = open(zip(name, StandardCharsets.UTF_8, "Foo.class", "x"));
+			assertTrue(pack.contains("jar:" + file.toFile().toURI() + "!/Foo.class"), name);
+			assertTrue(pack.contains("jar:" + file.toUri() + "!/Foo.class"), name);
+			assertTrue(pack.contains("jar:file:" + file.toString().replace('\\', '/') + "!/Foo.class"), name + " not encoded");
+			assertTrue(pack.contains("jar:" + folder.toUri() + "x/../" + file.toFile().toURI().toString().replaceFirst(".*/", "") + "!/Foo.class"), name + " by a detour");
+			assertFalse(pack.contains("jar:" + folder.resolve("other.zip").toUri() + "!/Foo.class"));
+			assertFalse(pack.contains("jrt:/java.base/java/lang/Object.class"));
+		}
 	}
 
 	@Test

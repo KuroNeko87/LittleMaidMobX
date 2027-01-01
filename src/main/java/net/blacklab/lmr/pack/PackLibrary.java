@@ -56,7 +56,7 @@ public final class PackLibrary {
 		}
 
 		Set<Path> seen = new HashSet<>();
-		Path ownPath = real(own.toPath());
+		Path ownPath = PackFile.real(own.toPath());
 		try {
 			PackFile mod = PackFile.open(ownPath, Origin.OWN);
 			if (mod.pictures().isEmpty() && ownPath.endsWith(Path.of("build", "classes", "java", "main"))) {
@@ -70,7 +70,7 @@ public final class PackLibrary {
 
 		Set<Path> modFiles = new HashSet<>();
 		for (File mod : mods) {
-			modFiles.add(real(mod.toPath()));
+			modFiles.add(PackFile.real(mod.toPath()));
 		}
 		List<Path> found = new ArrayList<>();
 		for (String folder : FOLDERS) {
@@ -78,7 +78,7 @@ public final class PackLibrary {
 		}
 		List<PackFile> other = new ArrayList<>();
 		for (Path path : found) {
-			Path file = real(path);
+			Path file = PackFile.real(path);
 			if (!seen.add(file)) {
 				continue;
 			}
@@ -106,14 +106,6 @@ public final class PackLibrary {
 			fileProblems.put(pack, pack.problems().size());
 		}
 		index();
-	}
-
-	private static Path real(Path path) {
-		try {
-			return path.toRealPath();
-		} catch (IOException e) {
-			return path.toAbsolutePath().normalize();
-		}
 	}
 
 	private static void collect(Path folder, int depth, List<Path> found) {
@@ -183,10 +175,9 @@ public final class PackLibrary {
 	}
 
 	static boolean isInPack(URL place) {
-		// Both spellings mean the same file.
-		String text = place.toString().replace("file:///", "file:/");
+		String address = place.toString();
 		for (PackFile pack : packs) {
-			if (pack.origin == Origin.PACK && text.contains(pack.url)) {
+			if (pack.origin == Origin.PACK && pack.contains(address)) {
 				return true;
 			}
 		}
