@@ -2,7 +2,7 @@
 
 What the mod reads, in short. For players: [Packs](../guide/PACKS.md).
 
-**New to this?** [Make your own maid](https://github.com/KuroNeko87/LittleMaidMobX/wiki/Making-Your-Own) goes step by step, with the cat maid in [example](example).
+**New to this?** [Make your own maid](https://github.com/KuroNeko87/LittleMaidMobX/wiki/Making-Your-Own) goes step by step, with the cat maid in [example](example). [Tall maids](https://github.com/KuroNeko87/LittleMaidMobX/wiki/Making-a-Tall-Maid) with elbows and knees have a page of their own.
 
 ## Texture packs
 
