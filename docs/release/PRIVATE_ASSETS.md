@@ -8,7 +8,7 @@ private-assets/assets/lmreengaged/textures/items/transfer_contract.png
 
 | File | Size | From |
 |---|---|---|
-| `transfer_contract.png` | 16 x 16 | The rolled contract with the red ribbon from [1000+ Fantasy RPG Icons](https://finalbossblues.itch.io/icons) by finalbossblues |
+| `transfer_contract.png` | 16 x 16 | `icon389.png`, the rolled contract with the red ribbon from [1000+ Fantasy RPG Icons](https://finalbossblues.itch.io/icons) by finalbossblues |
 
 With the file, the build puts it in the JAR instead of ours. Without it, ours in `src/main/resources` is used, so everybody can build the mod.
 
