@@ -86,6 +86,61 @@ processResources {
     filesMatching('mcmod.info') {
         expand values
     }
+    from 'LICENSE.md', 'THIRD_PARTY_ASSETS.md'
+}
+
+// ---------------------------------------------------------------- bought pictures
+
+// They may be in the released JARs, but not in this repository. A file in private-assets takes the place of ours with the same
+// path; without the folder, ours is used. See docs/release/PRIVATE_ASSETS.md. -Prelease=true stops if one is missing.
+def privateAssets = file('private-assets')
+def boughtPictures = ['assets/lmreengaged/textures/items/transfer_contract.png']
+def isRelease = findProperty('release') == 'true'
+
+tasks.register('checkPrivateAssets') {
+    group = 'verification'
+    description = 'Stops if a bought picture is missing in a release, or if Git knows one.'
+    def root = projectDir
+    doLast {
+        def git = { String... command ->
+            def process = new ProcessBuilder(['git', *command]).directory(root).redirectErrorStream(true).start()
+            def text = process.inputStream.text.trim()
+            [code: process.waitFor(), text: text]
+        }
+        boughtPictures.each { path ->
+            def bought = new File(privateAssets, path)
+            if (!bought.file) {
+                if (isRelease) {
+                    throw new GradleException("A release needs private-assets/${path}. See docs/release/PRIVATE_ASSETS.md")
+                }
+                logger.lifecycle("Our own picture is used: ${path}")
+                return
+            }
+            logger.lifecycle("The bought picture is used: ${path}")
+            if (!new File(root, '.git').exists()) {
+                return
+            }
+            def id = git('hash-object', '--no-filters', bought.path)
+            if (id.code != 0) {
+                throw new GradleException("Git could not be asked about ${path}: ${id.text}")
+            }
+            if (git('cat-file', '-e', id.text).code == 0) {
+                throw new GradleException("Git knows the bought picture ${path} (${id.text}). Do not push. See docs/release/PRIVATE_ASSETS.md")
+            }
+        }
+        if (new File(root, '.git').exists() && !git('ls-files', '--', 'private-assets').text.empty) {
+            throw new GradleException('private-assets is tracked by Git. Do not push. See docs/release/PRIVATE_ASSETS.md')
+        }
+    }
+}
+
+processResources {
+    dependsOn 'checkPrivateAssets'
+    from(privateAssets) {
+        include boughtPictures
+        // The bought one comes second and replaces ours.
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
 }
 
 // ---------------------------------------------------------------- example addon

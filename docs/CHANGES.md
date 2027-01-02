@@ -14,6 +14,8 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 | The contract neither burns nor disappears on the ground. If it is lost all the same, an operator brings her back to her former employer with `/lmmx recover`, and the contract no longer counts. The Maid Manager shows her as "In a contract" | A maid must not be lost with an item | REG-062 |
 | Contracts that exist can be used even where the setting is off | Otherwise a maid would be stuck in hers | REG-060 runs with the setting off when it is used |
 | A maid who has not been paid for a week (on strike) or is waiting to be revived cannot be transferred. The days she has left are kept and not filled up | The contract must not be a way around sugar or death | REG-060 |
+| The icon of the contract is by finalbossblues, from a pack that the maintainer bought. It is only in the released JARs. Who builds the mod from the source gets a drawing of ours. `THIRD_PARTY_ASSETS.md` says what may not be reused | The pack may not be passed on by itself, and a public repository would do that (D-8.3-03) | Built with and without it. Git was searched for it, by content and by picture |
+| `LICENSE.md` in the JAR is the licence | It contained only the line `../../../LICENSE.md`, left over from a link that Windows had turned into a text | Unit: ReleaseContentTest |
 | Texts speak of her employer, no longer of her owner. In the code and in saved worlds the word stays | Maids are neither slaves nor property. They work under a contract, and that is why they can go on strike | Every text read |
 
 ## 8.2.2

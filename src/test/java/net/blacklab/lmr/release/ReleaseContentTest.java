@@ -71,6 +71,14 @@ class ReleaseContentTest {
 		}
 	}
 
+	/** The icon of the contract may be a bought one, and the licence must not seem to cover it. */
+	@Test
+	void licenceAndNoticeAreInside() throws IOException {
+		assertTrue(new String(Files.readAllBytes(RESOURCES.resolve("LICENSE.md")), StandardCharsets.UTF_8).contains("NonCommercial"), "LICENSE.md");
+		assertTrue(new String(Files.readAllBytes(RESOURCES.resolve("THIRD_PARTY_ASSETS.md")), StandardCharsets.UTF_8).contains("transfer_contract.png"), "THIRD_PARTY_ASSETS.md");
+		assertTrue(Files.exists(RESOURCES.resolve("assets/lmreengaged/textures/items/transfer_contract.png")), "icon");
+	}
+
 	@Test
 	void versionIsTheSameEverywhere() throws IOException {
 		String version = System.getProperty("lmmx.version");

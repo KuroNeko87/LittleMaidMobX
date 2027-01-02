@@ -6,6 +6,7 @@ Publication always needs the maintainer's approval.
 - [ ] (Server passes on 0.7.14 and 0.7.21, client on 0.7.21) Dedicated server and client pass on every supported Cleanroom version
 - [x] Both test worlds upgrade: 23 of 23 maids, nothing lost
 - [x] No class of another project in the JAR. Sources table complete
+- [ ] Every release: both JARs built with `-Prelease=true`, with the [bought pictures](PRIVATE_ASSETS.md) in them and not in Git
 - [x] JAR manifest checked: name, ID, version, no missing entries
 - [x] Built twice from a fresh clone with the same hash
 - [x] Not on the page or in the JAR: private names, paths, tool references

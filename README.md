@@ -51,6 +51,7 @@ Many of the repairs here were first worked out by firis-games.
 | ArcusMaximus | The 1.11.2 and 1.12.2 version this project continues |
 | firis-games | Firis's Patch, the source of many fixes |
 | KuroNeko87 | LittleMaidMobX on CurseForge, this continuation |
+| finalbossblues | The icon of the Maid Contract in the released JARs, from [1000+ Fantasy RPG Icons](https://finalbossblues.itch.io/icons). **Not under the licence of this mod:** [please do not reuse it](THIRD_PARTY_ASSETS.md) |
 
 The complete history of the original code is part of this repository.
 
@@ -68,9 +69,11 @@ The JAR is written to `build/libs`. Use the one with `-forge-` in its name. No o
 
 `gradlew gameTest -Peula=true` also runs the tests in a real server. With it you accept the [EULA](https://aka.ms/MinecraftEULA) of Minecraft.
 
+Your JAR has another icon for the Maid Contract than the released one, because that one was bought and is not in this repository. Everything else is the same.
+
 ## Licence
 
-Non-commercial, see [LICENSE.md](LICENSE.md). Model, texture and voice packs belong to their authors.
+Non-commercial, see [LICENSE.md](LICENSE.md). Model, texture and voice packs belong to their authors. The files in [THIRD_PARTY_ASSETS.md](THIRD_PARTY_ASSETS.md) are not covered by this licence and may not be taken out of the mod.
 
 ## Documents
 
