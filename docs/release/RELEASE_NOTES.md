@@ -14,6 +14,8 @@
 | **Regular Forge** with Java 8 | `LittleMaidMobX-8.3.0-forge-14.23.5.2860.jar` |
 | **CleanroomMC** with Java 25 | `LittleMaidMobX-8.3.0-cleanroom-0.7.21.jar` |
 
+The icon of the contract is by [finalbossblues](https://finalbossblues.itch.io/icons). It is not under the licence of the mod, so please do not reuse it.
+
 On a server, everybody needs 8.3.0. Your worlds, settings and packs stay as they are. If you ever go back to an older version, let your maids out of their contracts first.
 
 [Wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki) | [All changes, with reasons](https://github.com/KuroNeko87/LittleMaidMobX/blob/main/docs/CHANGES.md)

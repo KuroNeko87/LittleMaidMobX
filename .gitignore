@@ -17,5 +17,8 @@
 /.classpath
 /.vscode/
 
+# Bought pictures, only for released JARs. Never commit them: docs/release/PRIVATE_ASSETS.md
+/private-assets/
+
 # Local only
 /.commitmsg
