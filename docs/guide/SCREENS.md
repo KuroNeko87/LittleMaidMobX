@@ -12,7 +12,7 @@ Left of her inventory, from the top:
 | Lead, feather, redstone or fence | Escort, freedom, tracer, and with Enhanced guard |
 | Shield or axe | **Calm** or **aggressive.** Aggressive maids also hunt animals and villagers, never pets |
 | Chest | What she keeps |
-| Contract | With Enhanced: [transfer her to another player](#transfer-contract) |
+| Contract | With Enhanced: [transfer her contract to another player](#transfer-contract) |
 
 On the right is the Maid Manager. At the top: armour layers on and off, and the **boost.** With a boost she gets more experience and eats more sugar.
 
@@ -46,7 +46,9 @@ Click the chest, choose slots, click the chest again. She may still use what is 
 
 ## Transfer Contract
 
-With Enhanced, you can transfer a maid to another player. Empty her inventory, also armour and hands, click the contract and confirm. She is now an item in your inventory. Give it to the other player: whoever **uses it on the ground** is her new owner. It is the same maid, with her name, level, look and voice.
+With Enhanced, you can transfer the contract of a maid to another player. Empty her inventory, also armour and hands, click the contract and confirm. Her contract is now an item in your inventory. Give it to the other player: whoever **uses it on the ground** is her new employer. It is the same maid, with her name, level, look and voice.
+
+Nobody owns a maid: she works under a contract, and on strike she signs nothing.
 
 Changed your mind? Use it yourself. If the contract is lost, an operator can bring her back to you with `/lmmx recover <id>`.
 

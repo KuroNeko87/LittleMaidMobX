@@ -32,5 +32,5 @@ If she should treat an item of another mod as a tool, craft a **Trigger Item Reg
 
 ## Fights with others
 
-- Maids never attack their owner, or his pets and other maids.
+- Maids never attack their employer, or his pets and other maids.
 - If the server does not allow players to fight each other, they spare the maids and pets of everybody else too.

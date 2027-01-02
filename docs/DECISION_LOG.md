@@ -57,6 +57,7 @@
 | D-P10-04 | 2027-01-01 | The mod has its own tab in creative mode | Approved |
 | D-P10-05 | 2027-01-01 | The name of the file says for which loader and which version of it the file was made, for Cleanroom as for Forge | Approved |
 | D-8.3-01 | 2027-01-02 | A maid is transferred as an item, her contract, made by her owner in her inventory screen after a confirmation and only with an empty inventory. Whoever uses it is her new owner. On in Enhanced, off in Classic like every new ability (D-P0-07) | Design of the maintainer |
+| D-8.3-02 | 2027-01-02 | Nobody owns a maid. She is employed under a contract, and that is why she can go on strike. Texts for players say "employer", "works for you", "hired", never "owner" or "yours". Names in code and saves (`OwnerUUID`) stay for compatibility | Wanted by the maintainer |
 
 ## Open
 

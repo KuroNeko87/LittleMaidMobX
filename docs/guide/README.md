@@ -31,7 +31,7 @@ Maids walk around in most places, by day, on grass. Or craft a spawn egg:
 | Sugar | Slimeball | Sugar |
 | | Egg | |
 
-**Give her a cake.** Now she is yours and follows you.
+**Give her a cake.** Now she works for you and follows you.
 
 ## Paying her
 

@@ -2,9 +2,9 @@
 
 ## 8.3.0
 
-**You can transfer a maid to another player.**
+**You can transfer a maid's contract to another player.**
 
-- Empty her inventory, click **Transfer Contract** and confirm. She becomes an item, her contract. Give it to somebody, and whoever uses it on the ground is her new owner.
+- Empty her inventory, click **Transfer Contract** and confirm. Her contract becomes an item. Hand it to somebody, and whoever uses it on the ground is her new employer.
 - It is the **same maid:** her name, level, look, voice and settings all come with her.
 - A contract counts once, does not burn and does not disappear on the ground. If it is lost anyway, an operator can bring her back with `/lmmx recover`.
 - This is on with **Enhanced.** With Classic, switch it on with `/lmmx rule MaidContracts on` or in the settings of the mod.
@@ -69,7 +69,7 @@ The first new version since 2019. For **Minecraft 1.12.2 with CleanroomMC and Ja
 **Make a backup of your world before you open it with this version.**
 
 - **Maids do not get lost any more.** Every maid is remembered, and an operator can bring a lost one back.
-- **Servers work.** Only her owner can open, change or lead a maid.
+- **Servers work.** Only her employer can open, change or lead a maid.
 - **Worlds of 8.0.1.66 and of Firis's Patch open as they are,** with all maids and everything they have. Do not go back to Firis's Patch with such a world: it deletes maids.
 - **Old packs load again,** from Minecraft 1.5 to 1.12.2. Put them into the folder `LittleMaidPacks`. Packs with programs in them ask you first.
 - **New screens** for her look, armour, voice, targets and protected slots, and the **Maid Manager.**
