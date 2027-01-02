@@ -23,3 +23,14 @@ Nothing here is promised. Each needs a decision first, unless it says approved.
 | BL-17 | Blocking with a shield | Fights | Medium | Enhanced. **Approved, D-ADD-01** **Done in P3B** |
 | BL-18 | "Call all maids" in the Maid Manager, loaded maids only | Finding everyone | Small | GUI-4. **Done**, with the setting `CallMaids` |
 | BL-19 | A maid may look like a creature of an installed mod, for example Grimoire of Gaia. Drawn by that mod itself, nothing copied | Idea of KuroNeko87 | Large | **Done**, `CreatureLooks` |
+| BL-20 | A maid who has not seen her employer for a long time in the game says a line when he comes back, like おかえりなさいませ！ | Idea of KuroNeko87. She feels alive | Small | Not decided, see below |
+
+## BL-20: Welcome back
+
+Suggestions, nothing is decided:
+
+- **When:** she remembers the world time at which she last saw him, so it also works if her area was not loaded. After one day in the game (20 minutes), adjustable, and when she can see him. In single-player the world stops with the player, so joining it would count as coming home.
+- **Who:** only for her employer, and not on strike. Several maids answer one after another.
+- **Sound:** a new line for voice packs, `se_welcomeBack`. Packs that exist do not have it. Their maids would show hearts or a bow, and not borrow another line.
+- **Preset:** on in Enhanced, off in Classic.
+- **Perhaps later:** いってらっしゃいませ when he leaves, for example after he told her to wait.
