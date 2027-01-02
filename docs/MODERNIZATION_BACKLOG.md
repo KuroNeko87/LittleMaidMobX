@@ -2,6 +2,8 @@
 
 Nothing here is promised. Each needs a decision first, unless it says approved.
 
+**Since 8.3.0 the versions for Minecraft 1.12.2 take only repairs** ([D-8.3-05](DECISION_LOG.md)). What is still open here is not meant for them.
+
 | ID | Idea | Benefit | Effort | Needs |
 |---|---|---|---|---|
 | BL-01 | Model pack manager in the game: list, previews, trust, duplicates, reports, converting | Players see why a pack fails | Large | Model framework |
