@@ -11,9 +11,14 @@
 **She welcomes you back.** おかえりなさいませ！
 
 - Were you away for a day in the game (20 minutes), or not in the game at all? She looks at you, shows hearts and greets you when she sees you again. Not on strike, of course.
-- Voice packs can have a line for it: `se_welcomeBack`. No pack has it yet, so for now you will mostly see the hearts. **Do you make voices? Please add one!**
+**She speaks, without any pack!** No more ghast noises.
 
-Both are on with **Enhanced.** With Classic, switch them on in the settings of the mod, or with `/lmmx rule MaidContracts on` and `/lmmx rule WelcomeBack on`.
+- She has words for everything now: good morning and good night, rain, snow and heat, cooking, fighting, sugar, and of course the welcome.
+- The voice is by **[Amitaro's Voice Material Studio (あみたろの声素材工房)](https://amitaro.net/)**. You may know her: many little maids have spoken with her voice over the years.
+- **Your own voice packs come first,** nothing changes for them. In the list of voices you can choose Amitaro for any maid. Back to the old noises: `BuiltInVoice=false` in the settings file.
+- Do you make voice packs? The new line for the welcome is `se_welcomeBack`.
+
+The contract and the welcome are on with **Enhanced.** With Classic, switch them on in the settings of the mod, or with `/lmmx rule MaidContracts on` and `/lmmx rule WelcomeBack on`.
 
 **Repaired:** a maid with a clock says good morning and good night every time. Before, she mostly forgot.
 
@@ -22,7 +27,7 @@ Both are on with **Enhanced.** With Classic, switch them on in the settings of t
 | **Regular Forge** with Java 8 | `LittleMaidMobX-8.3.0-forge-14.23.5.2860.jar` |
 | **CleanroomMC** with Java 25 | `LittleMaidMobX-8.3.0-cleanroom-0.7.21.jar` |
 
-The icon of the contract is by [finalbossblues](https://finalbossblues.itch.io/icons). It is not under the licence of the mod, so please do not reuse it.
+The icon of the contract is by [finalbossblues](https://finalbossblues.itch.io/icons). The icon and the voice are not under the licence of the mod, so please do not take them out of it.
 
 On a server, everybody needs 8.3.0. Your worlds, settings and packs stay as they are. If you ever go back to an older version, let your maids out of their contracts first.
 

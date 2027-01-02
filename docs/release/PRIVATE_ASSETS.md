@@ -1,4 +1,4 @@
-# Bought pictures
+# Files that are only in the released JARs
 
 Some pictures may be in the released JARs but not in this repository (D-8.3-03). They are in the folder `private-assets`, which Git ignores. The path inside is the path in the JAR:
 
@@ -11,6 +11,17 @@ private-assets/assets/lmreengaged/textures/items/transfer_contract.png
 | `transfer_contract.png` | 16 x 16 | `icon389.png`, the rolled contract with the red ribbon from [1000+ Fantasy RPG Icons](https://finalbossblues.itch.io/icons) by finalbossblues |
 
 With the file, the build puts it in the JAR instead of ours. Without it, ours in `src/main/resources` is used, so everybody can build the mod.
+
+## The voice
+
+The lines of [Amitaro](https://amitaro.net/) may be in a mod, if her readme is with them and she is named, but the clips must not be offered by themselves (D-8.3-06). So they are not in the repository.
+
+1. Get her [free archive](https://amitaro.net/voice/voice_dl/serifzip/). Do not unpack it.
+2. `python tools/voice/build_voice.py amitarovoice_20261225_01.zip` writes the voice to `private-assets/assets/lmreengaged/voice`. It needs ffmpeg.
+
+[cast.txt](../../tools/voice/cast.txt) says which line she speaks when. The same archive always gives the same files. The build must say "The voice is in the JAR".
+
+She wants to hear about it, at best within a month after the release, in Japanese.
 
 ## For a release
 

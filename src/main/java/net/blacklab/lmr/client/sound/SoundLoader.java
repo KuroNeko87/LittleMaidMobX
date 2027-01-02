@@ -56,7 +56,8 @@ public class SoundLoader {
 
 		Map<PackFile, Set<String>> names = new HashMap<>();
 		for (PackFile pack : PackLibrary.packs()) {
-			if (!PackLibrary.isUsed(pack) || pack.sounds().isEmpty()) {
+			// The voice of the mod itself comes last, see below.
+			if (pack.origin == PackFile.Origin.OWN || !PackLibrary.isUsed(pack) || pack.sounds().isEmpty()) {
 				continue;
 			}
 			for (String entry : pack.settings()) {
@@ -87,8 +88,30 @@ public class SoundLoader {
 				}
 			}
 		}
+		if (sounds.isEmpty() && LittleMaidReengaged.cfg_ownVoice) {
+			loadOwnVoice();
+		}
 		found = !sounds.isEmpty();
 		loadVoices(looks);
+	}
+
+	/** Without any voice pack, every maid speaks with the voice that is in the mod. With one it can be chosen, like any other. */
+	private static void loadOwnVoice() {
+		for (PackFile pack : PackLibrary.packs()) {
+			if (pack.origin == PackFile.Origin.OWN && !pack.sounds().isEmpty()) {
+				SoundRegistry.clear();
+				Set<String> names = new HashSet<>();
+				for (String entry : pack.settings()) {
+					try {
+						decodeConfig(SoundRegistry.common(), pack, entry, null, names, true);
+					} catch (IOException e) {
+						pack.problem(entry + " cannot be read: " + e.getMessage());
+					}
+				}
+				SoundRegistry.copySoundsAdjust();
+				addFiles(SoundRegistry.common(), pack, names);
+			}
+		}
 	}
 
 	/** Each pack once more, for itself, so that its voice can be chosen for any maid. */

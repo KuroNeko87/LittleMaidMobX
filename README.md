@@ -28,6 +28,7 @@ This is an **unofficial continuation** of LittleMaidReengaged 8.0.1.66 for [Clea
 - **New things she can do:** block with a shield, refill your hotbar while you build, sort your chests, breed your farm animals, and guard a place. *(Enhanced)*
 - **Very old packs show their own models,** such as Maia and ymntSet, made for Minecraft 1.5.1 and 1.6.4, and the Tachikoma, made for 1.2.5. So do many packs converted for LittleMaidReBirth.
 - **Packs with programs in them ask first.** Nothing of them runs before you say yes.
+- **She speaks,** without any pack: おかえりなさいませ！ The voice is by [Amitaro's Voice Material Studio (あみたろの声素材工房)](https://amitaro.net/). Voice packs still work and come first.
 - **Big lists of looks and voices with a search,** instead of clicking through all of them one by one.
 - **Classic or Enhanced,** and every extra has its own switch. If you want her exactly as she was, leave it on Classic.
 - **Regular Forge and Cleanroom,** and both can play on one server.
@@ -52,6 +53,7 @@ Many of the repairs here were first worked out by firis-games.
 | firis-games | Firis's Patch, the source of many fixes |
 | KuroNeko87 | LittleMaidMobX on CurseForge, this continuation |
 | finalbossblues | The icon of the Maid Contract in the released JARs, from [1000+ Fantasy RPG Icons](https://finalbossblues.itch.io/icons). **Not under the licence of this mod:** [please do not reuse it](THIRD_PARTY_ASSETS.md) |
+| [Amitaro's Voice Material Studio (あみたろの声素材工房)](https://amitaro.net/) | Voice: the maid's voice in the released JARs. **Not under the licence of this mod:** [her rules](https://amitaro.net/voice/voice_rule/) count |
 
 The complete history of the original code is part of this repository.
 
@@ -69,7 +71,7 @@ The JAR is written to `build/libs`. Use the one with `-cleanroom-` in its name. 
 
 `gradlew gameTest -Peula=true` also runs the tests in a real server. With it you accept the [EULA](https://aka.ms/MinecraftEULA) of Minecraft.
 
-Your JAR has another icon for the Maid Contract than the released one, because that one was bought and is not in this repository. Everything else is the same.
+Your JAR has another icon for the Maid Contract than the released one, because that one was bought, and no voice, because her clips may be in the mod but not be offered by themselves. Neither is in this repository. You can [make the voice yourself](docs/release/PRIVATE_ASSETS.md#the-voice) from her free archive. Everything else is the same.
 
 ## Licence
 

@@ -53,6 +53,7 @@ These count after a restart. They are as in 8.0.1.66, except for `ModelPackInven
 | `maidOverdriveDelay` | 32 | How long it takes until she runs fast, 1 to 128 |
 | `DeathMessage` | true | A message when your maid dies |
 | `voiceRate` | 0.2 | How often she talks by herself, if her voice pack does not say |
+| `BuiltInVoice` | true | Without a voice pack, maids speak with the voice in the mod, by [Amitaro](https://amitaro.net/). Off: the sounds of the game, as before 8.3.0 |
 | `VoiceDistortion` | false | Her voice varies in pitch, like those of other creatures |
 | `isModelAlphaBlend` | true | Transparent parts of her look |
 | `ModelPackInventory` | false | Her screen uses the picture of her model pack, if it has one |

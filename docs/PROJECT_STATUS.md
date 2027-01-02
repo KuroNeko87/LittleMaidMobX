@@ -31,7 +31,7 @@
 | P7S | Done. The text of the CurseForge page is approved |
 | P8, P9 | 8.2.0 released without the third manual session, as the maintainer decided. `main` is frozen: only repairs |
 | **P10** | Done in the branch `1.12.2-forge`: the same on regular Forge 14.23.5.2860 with Java 8. Both versions get the number 8.2.1 |
-| **8.3.0** | Done. Transfer contract, welcome. **Both branches are frozen: only repairs** ([D-8.3-05](DECISION_LOG.md)) |
+| **8.3.0** | Done. Transfer contract, welcome, a voice in the mod. **Both branches are frozen: only repairs** ([D-8.3-05](DECISION_LOG.md)) |
 
 ## Blocked or left for later
 

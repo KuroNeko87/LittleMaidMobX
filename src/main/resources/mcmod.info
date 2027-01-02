@@ -6,7 +6,7 @@
 	"version": "${version}",
 	"url": "https://www.curseforge.com/minecraft/mc-mods/littlemaidmobx",
 	"authorList": ["MMM", "EMB4", "Verclene", "ArcusMaximus", "KuroNeko87"],
-	"credits": "Created by MMM. Continued by EMB4, Verclene and ArcusMaximus. This version is maintained by KuroNeko87.",
+	"credits": "Created by MMM. Continued by EMB4, Verclene and ArcusMaximus. This version is maintained by KuroNeko87. Voice: Amitaro's Voice Material Studio (https://amitaro.net/).",
 	"dependencies": []
 }
 ]

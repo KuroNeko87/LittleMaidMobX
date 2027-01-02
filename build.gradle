@@ -53,17 +53,19 @@ processResources {
     from 'LICENSE.md', 'THIRD_PARTY_ASSETS.md'
 }
 
-// ---------------------------------------------------------------- bought pictures
+// ---------------------------------------------------------------- bought pictures and the voice
 
 // They may be in the released JARs, but not in this repository. A file in private-assets takes the place of ours with the same
 // path; without the folder, ours is used. See docs/release/PRIVATE_ASSETS.md. -Prelease=true stops if one is missing.
 def privateAssets = file('private-assets')
 def boughtPictures = ['assets/lmreengaged/textures/items/transfer_contract.png']
+// The voice may be in the mod, but her clips must not be offered by themselves. Without it, maids make the sounds of the game.
+def voiceFolder = 'assets/lmreengaged/voice'
 def isRelease = findProperty('release') == 'true'
 
 tasks.register('checkPrivateAssets') {
     group = 'verification'
-    description = 'Stops if a bought picture is missing in a release, or if Git knows one.'
+    description = 'Stops if a bought picture or the voice is missing in a release, or if Git knows one.'
     def root = projectDir
     doLast {
         def git = { String... command ->
@@ -92,6 +94,14 @@ tasks.register('checkPrivateAssets') {
                 throw new GradleException("Git knows the bought picture ${path} (${id.text}). Do not push. See docs/release/PRIVATE_ASSETS.md")
             }
         }
+        def voice = new File(privateAssets, "${voiceFolder}/littleMaidMob.cfg").file
+        if (!voice && isRelease) {
+            throw new GradleException("A release needs the voice: tools/voice/build_voice.py. See docs/release/PRIVATE_ASSETS.md")
+        }
+        logger.lifecycle(voice ? 'The voice is in the JAR' : 'Built without the voice')
+        if (new File(root, '.git').exists() && !git('ls-files', '--', '*.ogg').text.empty) {
+            throw new GradleException('Git knows a sound file. Do not push. See docs/release/PRIVATE_ASSETS.md')
+        }
         if (new File(root, '.git').exists() && !git('ls-files', '--', 'private-assets').text.empty) {
             throw new GradleException('private-assets is tracked by Git. Do not push. See docs/release/PRIVATE_ASSETS.md')
         }
@@ -102,6 +112,7 @@ processResources {
     dependsOn 'checkPrivateAssets'
     from(privateAssets) {
         include boughtPictures
+        include "${voiceFolder}/**"
         // The bought one comes second and replaces ours.
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
     }
