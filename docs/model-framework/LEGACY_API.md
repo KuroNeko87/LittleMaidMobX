@@ -12,6 +12,7 @@
 | `mmmlibx/lib/MMM_EntityCaps`, `littleMaidMobX/EntityCaps` | MobX | `net/blacklab/lmr/util/EntityCapsLiving`, `EntityCaps` | Rename |
 | `firis/lmmm/api/model/X`, `api/caps`, `api/renderer`, `api/model/parts`, `builtin/model` | Firis | `.../maidmodel/X` | **Not yet**: no such pack in the collection to test with |
 | `LMM_EntityLittleMaid`, `littleMaidMobX/LMM_EntityLittleMaid` | up to 1.7 | `net/blacklab/lmr/entity/EntityLittleMaid` | Rename. A model that calls a method she no longer has gets the default look |
+| `ModelLittleMaid`, `ModelRendererLittleMaid` | 1.2.5 | `net/blacklab/lmr/pack/old/Maid125Model`, `Maid125Part` | Rename, with their fields. The table is `old-names-1.2.5.txt` and only used for classes made from `ModelLittleMaid` |
 | `LMM_ModelLittleMaid` | 1.5.1 | `net/blacklab/lmr/pack/old/OldMaidModel` | Rename, with its fields |
 | `modchu/...` | ModchuLib | - | Only with ModchuLib installed, through its own bridge |
 | Short names such as `bfj` | 1.5.1 and 1.6.4 obfuscated | `net/blacklab/lmr/pack/old`, our own small classes | Table in `old-names.txt`. For a name that is not in it, an empty class stands there, so that "is this a ...?" is answered with no |

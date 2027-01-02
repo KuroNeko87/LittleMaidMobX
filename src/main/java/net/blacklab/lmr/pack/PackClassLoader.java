@@ -1,15 +1,9 @@
 package net.blacklab.lmr.pack;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.lang.reflect.Method;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import net.blacklab.lmr.pack.old.OldGame;
 import org.objectweb.asm.ClassReader;
@@ -29,16 +23,12 @@ import org.objectweb.asm.tree.FieldNode;
  */
 final class PackClassLoader extends ClassLoader {
 
-	private static final Map<String, String> NAMES = new HashMap<>();
-	/** Methods and fields: "class name" and the name today. */
-	private static final Map<String, String> MEMBERS = new HashMap<>();
-
-	/** "class name" of a function or field, and the function of {@link OldGame} that is called instead. */
-	private static final Map<String, String> CALLS = new HashMap<>();
+	private static final OldNames NAMES = OldNames.read("old-names.txt");
+	/** For classes made from the maid model of Minecraft 1.2.5. */
+	private static final OldNames NAMES_1_2_5 = OldNames.read("old-names-1.2.5.txt");
 
 	static {
 		registerAsParallelCapable();
-		readNames();
 	}
 
 	private final PackFile pack;
@@ -131,11 +121,12 @@ final class PackClassLoader extends ClassLoader {
 		ClassReader in = new ClassReader(code);
 		ClassNode content = new ClassNode();
 		in.accept(content, ClassReader.SKIP_CODE);
+		OldNames old = "ModelLittleMaid".equals(content.superName) ? NAMES_1_2_5 : NAMES;
 		ClassWriter out = new ClassWriter(0);
 		ClassVisitor names = new ClassRemapper(out, new Remapper() {
 			@Override
 			public String map(String name) {
-				return NAMES.getOrDefault(name, name);
+				return old.classes.getOrDefault(name, name);
 			}
 
 			@Override
@@ -155,9 +146,9 @@ final class PackClassLoader extends ClassLoader {
 
 			/** What a class got from an old class has the name of its own class in front of it. */
 			private String member(String owner, String name, String descriptor) {
-				String now = MEMBERS.get(owner + " " + name + descriptor);
+				String now = old.members.get(owner + " " + name + descriptor);
 				if (now == null) {
-					now = MEMBERS.get(owner + " " + name);
+					now = old.members.get(owner + " " + name);
 				}
 				return now == null && owner.equals(content.name) && content.superName != null ? member(content.superName, name, descriptor)
 						: now == null ? name : now;
@@ -166,7 +157,7 @@ final class PackClassLoader extends ClassLoader {
 		in.accept(new ClassVisitor(Opcodes.ASM9, names) {
 			@Override
 			public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
-				return new CallVisitor(super.visitMethod(access, name, descriptor, signature, exceptions));
+				return new CallVisitor(old, super.visitMethod(access, name, descriptor, signature, exceptions));
 			}
 		}, 0);
 		return out.toByteArray();
@@ -185,8 +176,11 @@ final class PackClassLoader extends ClassLoader {
 	/** Leads calls to functions that are gone or different today to {@link OldGame}. */
 	private static final class CallVisitor extends MethodVisitor {
 
-		CallVisitor(MethodVisitor next) {
+		private final OldNames old;
+
+		CallVisitor(OldNames old, MethodVisitor next) {
 			super(Opcodes.ASM9, next);
+			this.old = old;
 		}
 
 		private void call(String function) {
@@ -195,7 +189,7 @@ final class PackClassLoader extends ClassLoader {
 
 		@Override
 		public void visitMethodInsn(int opcode, String owner, String name, String descriptor, boolean isInterface) {
-			String function = CALLS.get(owner + " " + name + descriptor);
+			String function = old.calls.get(owner + " " + name + descriptor);
 			if (function == null) {
 				super.visitMethodInsn(opcode, owner, name, descriptor, isInterface);
 			} else {
@@ -205,7 +199,7 @@ final class PackClassLoader extends ClassLoader {
 
 		@Override
 		public void visitFieldInsn(int opcode, String owner, String name, String descriptor) {
-			String function = opcode == Opcodes.GETFIELD ? CALLS.get(owner + " " + name) : null;
+			String function = opcode == Opcodes.GETFIELD ? old.calls.get(owner + " " + name) : null;
 			if (function == null) {
 				super.visitFieldInsn(opcode, owner, name, descriptor);
 			} else {
@@ -216,42 +210,20 @@ final class PackClassLoader extends ClassLoader {
 		@Override
 		public void visitTypeInsn(int opcode, String type) {
 			super.visitTypeInsn(opcode, type);
-			String function = opcode == Opcodes.CHECKCAST ? CALLS.get(type + " cast") : null;
+			String function = opcode == Opcodes.CHECKCAST ? old.calls.get(type + " cast") : null;
 			if (function != null) {
 				call(function);
 			}
 		}
 	}
 
-	private static void readNames() {
-		String file = "/assets/lmreengaged/packs/old-names.txt";
-		try (InputStream in = PackClassLoader.class.getResourceAsStream(file);
-				BufferedReader lines = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-			for (String line; (line = lines.readLine()) != null; ) {
-				String[] part = line.trim().split("\\s+");
-				if (line.startsWith("#")) {
-					continue;
-				}
-				if (part.length == 2) {
-					NAMES.put(part[0], part[1]);
-				} else if (part.length == 4 && part[2].equals("->")) {
-					CALLS.put(part[0] + " " + part[1], part[3]);
-				} else if (part.length == 3) {
-					MEMBERS.put(part[0] + " " + part[1], part[2]);
-				}
-			}
-		} catch (IOException e) {
-			throw new IllegalStateException(file + " cannot be read", e);
-		}
-	}
-
 	/** For tests. */
-	static Map<String, String> calls() {
-		return CALLS;
-	}
-
-	/** For tests. */
-	static Map<String, String> names() {
+	static OldNames names() {
 		return NAMES;
+	}
+
+	/** For tests. */
+	static OldNames names125() {
+		return NAMES_1_2_5;
 	}
 }

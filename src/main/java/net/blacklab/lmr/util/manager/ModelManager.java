@@ -28,6 +28,7 @@ import net.blacklab.lmr.entity.maidmodel.TextureBoxBase;
 import net.blacklab.lmr.entity.maidmodel.TextureBoxServer;
 import net.blacklab.lmr.pack.PackFile;
 import net.blacklab.lmr.pack.PackLibrary;
+import net.blacklab.lmr.pack.old.Maid125Model;
 import net.blacklab.lmr.util.helper.CommonHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.util.ResourceLocation;
@@ -77,6 +78,8 @@ public class ModelManager {
 	 * ローカルで保持しているモデルのリスト
 	 */
 	protected Map<String, ModelMultiBase[]> modelMap = new TreeMap<String, ModelMultiBase[]>();
+	/** Those for Minecraft 1.2.5, used where no newer model has the name. */
+	private final Map<String, ModelMultiBase[]> oldModels = new TreeMap<>();
 	/** The models of each pack. A pack's own model comes before one with the same name in another pack. */
 	private final Map<PackFile, Map<String, ModelMultiBase[]>> packModels = new LinkedHashMap<>();
 	/** The server in a single player game asks for sizes at the same time. */
@@ -204,6 +207,7 @@ public class ModelManager {
 
 		textures.clear();
 		modelMap.clear();
+		oldModels.clear();
 		packModels.clear();
 		defaultTextures.clear();
 		for (PackFile pack : PackLibrary.packs()) {
@@ -217,6 +221,12 @@ public class ModelManager {
 				for (String entry : pack.pictures()) {
 					addTextureName(pack, entry);
 				}
+			}
+		}
+
+		for (Entry<String, ModelMultiBase[]> old : oldModels.entrySet()) {
+			if (find(modelMap, old.getKey()) == null) {
+				modelMap.put(old.getKey(), old.getValue());
 			}
 		}
 
@@ -463,6 +473,11 @@ public class ModelManager {
 			float[] lsize = mlm[0].getArmorModelsSize();
 			mlm[1] = (ModelMultiBase) cm.newInstance(lsize[0]);
 			mlm[2] = (ModelMultiBase) cm.newInstance(lsize[1]);
+			if (mlm[0] instanceof Maid125Model) {
+				// Many packs exist once for 1.2.5 and once for a later version, with the same models. The later ones are better.
+				oldModels.putIfAbsent(pn, mlm);
+				return;
+			}
 			own.put(pn, mlm);
 			modelMap.putIfAbsent(pn, mlm);
 		} catch (Exception | LinkageError e) {

@@ -116,6 +116,7 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-096 | `ClassNotFoundException: firis.lmmm.api.model.ModelLittleMaidBase`: newer packs for 1.12.2 have no models | The names of that loader lead to our classes, and `LmmmMaidModel` has what is new in its base class | Client, 71 packs | OldNamesTest, PACK-015 | 8.2.2 | **Fixed in 8.2.2** |
 | LMMX-097 | Chloe2, Beverly7, Elsa5 and Maia fold over when they sneak and walk too wildly | `setRotationAngles` was called by the game and again by `render`, and these models add to their angles. `ModelBaseSolo` now passes on only the call that a model needs, see `movesInRender` | Client, nine poses | PACK-015 | 8.2.2 | **Fixed in 8.2.2** |
 | LMMX-098 | The head of tall models is inside their body when they sneak | `ModelLittleMaidBase` set `bipedHead.rotationPointY` to 1 instead of adding 1 | Client, nine poses | PACK-015 | 8.2.2 | **Fixed in 8.2.2** |
+| LMMX-099 | `ClassNotFoundException: ModelLittleMaid`: models made for Minecraft 1.2.5 cannot be used | `old-names-1.2.5.txt`, `Maid125Model` and `Maid125Part` stand in for the maid of that time | Client, 14 packs | OldNamesTest, PACK-016 | 8.2.2 | **Fixed in 8.2.2** |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced
