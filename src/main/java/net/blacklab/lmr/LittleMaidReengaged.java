@@ -124,6 +124,8 @@ public class LittleMaidReengaged {
 
 	// @MLProp(info="LittleMaid Voice distortion.")
 	public static boolean cfg_VoiceDistortion = false;
+	/** Without a voice pack, maids speak with the voice in the mod. */
+	public static boolean cfg_ownVoice = true;
 
 	// @MLProp(info="Print Debug Massages.")
 	public static boolean cfg_PrintDebugMessage = false;
@@ -248,6 +250,8 @@ public class LittleMaidReengaged {
 		cfg_DeathMessage = cfg.getBoolean("DeathMessage", true);
 		cfg.setComment("VoiceDistortion", "If 'true', voices distorts like as vanila mobs.");
 		cfg_VoiceDistortion = cfg.getBoolean("VoiceDistortion", false);
+		cfg.setComment("BuiltInVoice", "Without a voice pack, maids speak with the voice in the mod, by Amitaro. If 'false', they make the sounds of the game.");
+		cfg_ownVoice = cfg.getBoolean("BuiltInVoice", true);
 		cfg_Dominant = cfg.getBoolean("Dominant", false);
 		cfg.setComment("enableSpawnEgg", "If 'true', you can use a recipe of LittleMaid SpawnEgg.");
 		cfg_enableSpawnEgg = cfg.getBoolean("enableSpawnEgg", true);

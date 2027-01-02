@@ -1,0 +1,55 @@
+# Who says what: the voice in the mod, with lines from Amitaro's Voice Material Studio (https://amitaro.net/).
+# event = files of her archive, without ".wav". The same file may be used more than once.
+
+# She is hired, paid, greets
+getCake = yoroshiku_01 hajimemasite_01 yoroshiku_03 osewaninarimasu_01
+Recontract = ohisashiburidesu_03 osewaninarimasu_01 yoroshiku_05 ureshii_02
+welcomeBack = okaerigoshujin_01 okaerinasaimattetayo_01 okaerinasai_02
+goodmorning = ohayougozaimasu_05 ohayookyoumoganbarou_01 omezamedesuka_01 yokunemureta_01
+goodnight = oyasuminasai_03 oyasuminasai_04 oyasumimataashita_02 iiyumemitene_02
+eatSugar = amaai_01 oishii_02 oishii_03 haguhaguhagu_01 uhaaoishii_01
+eatSugar_MaxPower = ikikaeru_01 uhaaoishii_01 arigatougozaimasu_06
+healing = daijoubu_01 douzo_02 haidouzo_01
+healing_potion = daijoubu_01 douzo_02 haidouzo_01
+
+# Chatter
+living_daytime = ganbarimasu_01 ganbaruyo_01 goshujinsama_06 goshujinsama_07 goshujinsama_09 nandesuka_02 omakasekudasai_01 arere_01 yoshiyaruzo_01 himadanaa_02 fuffuun_01
+living_morning = yoshiyaruzo_01 ganbarimasu_01 akubi_02 goshujinsama_07 omakasekudasai_02
+living_night = nemui_01 akubi_01 akubi_03 himadanaa_01 kurai_01
+living_whine = pinchipinchi_01 tsukaretyatta_01 goshujinsama_03 motteatosukoshidesu_01
+living_rain = amedaa_01 jimejime_01 bishobisho_02
+living_snow = yukidaa_01 yukidaa_03 samuu_01
+living_cold = samuui_02 samuui_01 samuu_01 ganbaruyo_01 yoshiyaruzo_01
+living_hot = attsuui_01 attsuu_02 ganbaruyo_01 omakasekudasai_01
+
+# Fighting
+findTarget_N = ikimaasu_01 ikuyo_01 ikuyo_03
+findTarget_B = ikuyo_04 ikimaasu_01 kakugo_01
+attack = ei_01 ei_02 kono_01 taa_01 yaa_01 torya_01 fun_03
+attack_bloodsuck = dondonnikuyo_01 korededouda_01 mouiccho_02 konokono_01 taa_01
+laughter = ahahahaha_01 ufufu_01 choroimondane_01 fuurakushourakushou_01 areowacchatta_01
+sighting = mieta_01 imada_01 sokoda_01
+shoot = sokoda_02 todoke_01 yo_02 sore_02
+shoot_burst = dondonnicchae_01 mouiccho_02 dokaan_01
+TNT_D = dokaan_01
+
+# She is hit
+hurt = ita_01 kuu_01 kuu_02 uwaa_06 itata_01
+hurt_fire = achichi_01 uwaa_06
+hurt_fall = itatatata_01 ittaa_01 auchi_01
+hurt_snow = tsumeta_01 aha_02 hawawa_01
+hurt_guard = ho_01 fun_01
+hurt_nodamege = aha_02 hawawa_01
+death = moudame_01 moumuri_01 atowamakaseta_01 konnahazuja_01
+
+# Work
+cookingStart = yakimewotsukeyou_01 yakimewotsuketetto_01 yoshiyaruzo_01
+cookingOver = jouzuniyakemashita_01 dekitaa_02 dekitatto_01 iinioi_01
+addFuel = ho_01 yo_01 yoisho_01
+installation = koredeyositto_01 ho_01 yo_01
+farmer_farm = sei_01 yo_01 yoishotto_01
+farmer_plant = ho_01 yoisho_01 koredeyositto_01
+farmer_harvest = yattaa_01 dekitajan_01 itemget_01
+collect_snow = ho_01 yukidaa_03 tsumeta_01
+findTarget_I = mitsuketa_01 a_13
+findTarget_D = kurai_01 kura_01

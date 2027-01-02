@@ -21,6 +21,9 @@ public final class Voices {
 	/** Sounds of the game, as without any voice pack. */
 	public static final String GAME = "game";
 	private static final String PACK = "pack:";
+	/** The voice in the mod itself. Saved with maids, so it must not change. */
+	public static final String OWN = "own";
+	private static final String OWN_TITLE = "Amitaro (あみたろ)";
 
 	/**
 	 * @param look the voice was made for this look. Null if it is for every maid
@@ -130,13 +133,14 @@ public final class Voices {
 
 	/** All voices of one pack. An empty text among the looks is the voice for every maid. */
 	static void add(PackFile pack, SoundRegistry sounds, List<String> looks, String lookOfPack) {
-		String title = pack.name.replaceFirst("(?i)\\.(zip|jar)$", "");
+		boolean own = pack.origin == PackFile.Origin.OWN;
+		String title = own ? OWN_TITLE : pack.name.replaceFirst("(?i)\\.(zip|jar)$", "");
 		String prefix = "voice" + registries.size() + ".";
 		for (String look : looks) {
 			boolean general = look.isEmpty();
-			String id = PACK + PackFile.small(title) + (general ? "" : "/" + PackFile.small(look));
+			String id = own ? OWN : PACK + PackFile.small(title) + (general ? "" : "/" + PackFile.small(look));
 			if (find(id) == null) {
-				voices.add(new Voice(id, general ? title : look, pack.name, general ? lookOfPack : look, sounds, prefix));
+				voices.add(new Voice(id, general ? title : look, own ? "LittleMaidMobX" : pack.name, general ? lookOfPack : look, sounds, prefix));
 			}
 		}
 		registries.add(new Voice("", title, pack.name, null, sounds, prefix));
