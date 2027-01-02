@@ -8,6 +8,8 @@ Old packs work, from the days of Minecraft 1.2.5 to those for 1.12.2: [what was 
 
 You can change your mind in the list of mods, LittleMaidMobX, "Config", "Model packs". The same list says what is in a pack and what is wrong with it.
 
+**She speaks without a pack.** Her voice is by [Amitaro's Voice Material Studio](https://amitaro.net/). Your own voice packs come first. With `BuiltInVoice=false` in the settings file, the old noises are back.
+
 - **On servers** every player needs the pack to see or hear it. The server does not.
 - If a pack is missing, the maid looks ordinary, but keeps the name. Put the pack back, and she looks as before.
 - Packs for **ModchuLib** need ModchuLib v21d in `mods`.
