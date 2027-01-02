@@ -1,12 +1,14 @@
 package net.blacklab.lmr.pack;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -32,5 +34,18 @@ class OldNamesTest {
 		}
 		assertTrue(first.size() > 20);
 		assertEquals(later, first);
+	}
+
+	/** LMMX-096: most packs for 1.12.2 since 2020 are made for the loader of Firis. */
+	@Test
+	void everyNameOfFirissLoaderLeadsToAClassWeHave() {
+		int count = 0;
+		for (Map.Entry<String, String> name : PackClassLoader.names().entrySet()) {
+			if (name.getKey().startsWith("firis/lmmm/")) {
+				count++;
+				assertNotNull(getClass().getResource("/" + name.getValue() + ".class"), name.getKey());
+			}
+		}
+		assertEquals(16, count);
 	}
 }

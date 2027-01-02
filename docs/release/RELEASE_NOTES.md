@@ -1,5 +1,26 @@
 # Release notes
 
+## 8.2.2
+
+**For everybody who loves model packs.** I tried 286 of them at once, and looked at 469 models in nine poses each.
+
+- **Chloe2, Beverly7, Elsa5 and Maia move properly again.** They used to fold over when sneaking and throw their legs about when walking, and that since the days of Minecraft 1.8!
+- **Newer packs work:** Amelia4, Betty2, Cheryl, Allen, the GSF creatures, the Pre_ characters, the maids with the big hats, and everything else made for the newer loader of Firis.
+- **Tall maids keep their head** above their shoulders when sneaking.
+
+| Your game | File |
+|---|---|
+| **Regular Forge** with Java 8 | `LittleMaidMobX-8.2.2-forge-14.23.5.2860.jar` |
+| **CleanroomMC** with Java 25 | `LittleMaidMobX-8.2.2-cleanroom-0.7.21.jar` |
+
+On a server, everybody needs 8.2.2. Your worlds, settings and packs stay as they are.
+
+**Still not working:** packs that only have models for Minecraft 1.2.5, such as the Tachikoma.
+
+[Wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki) | [All changes, with reasons](https://github.com/KuroNeko87/LittleMaidMobX/blob/main/docs/CHANGES.md) | [What was tried](https://github.com/KuroNeko87/LittleMaidMobX/blob/main/docs/model-framework/PACK_COMPATIBILITY.csv) | [Source for regular Forge](https://github.com/KuroNeko87/LittleMaidMobX/tree/1.12.2-forge)
+
+Free and non-commercial. An unofficial continuation; thanks to MMM, EMB4, Verclene, ArcusMaximus and firis-games, and to everybody who made maids.
+
 ## 8.2.1
 
 **LittleMaidMobX now runs on regular Forge.** For Minecraft 1.12.2, and there are two files:

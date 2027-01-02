@@ -80,6 +80,20 @@ public abstract class ModelMultiBase extends ModelBase implements IModelCaps {
 	 */
 	public abstract void initModel(float psize, float pyoffset);
 
+	/** Whether render calls setRotationAngles. Otherwise it has to be called before, and exactly once in both cases. */
+	public boolean movesInRender() {
+		return true;
+	}
+
+	/** For everything that is drawn besides the game's own call: puts her into her pose once more, so that render can follow. */
+	public final void prepare(IModelCaps maid, float walk, float speed, float age, float headYaw, float headPitch, float scale,
+			float partialTicks) {
+		setLivingAnimations(maid, walk, speed, partialTicks);
+		if (!movesInRender()) {
+			setRotationAngles(walk, speed, age, headYaw, headPitch, scale, maid);
+		}
+	}
+
 	/**
 	 * モデル指定詞に依らずに使用するテクスチャパック名。
 	 * 一つのテクスチャに複数のモデルを割り当てる時に使う。

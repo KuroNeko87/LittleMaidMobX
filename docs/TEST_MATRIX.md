@@ -131,6 +131,7 @@ NET tests use a dedicated server with two real game clients, or a local network 
 | PACK-012 | 102 packs at once, among them 36 from 2012 to 2014: 571 looks with and without armour, each in eight poses, looked at by eye | Stef was broken after sneaking (LMMX-095). **Now passes**, game |
 | PACK-013 | The example maid of the guide, compiled with only the JAR for Forge: as zip on Forge, as unpacked folder on Cleanroom, with armour, glowing eyes and a picture changed while the game runs | **Passes**, game |
 | PACK-014 | The tall example maid beside Chloe2: eight poses, a bow and a sword in the bending hand, a ride in a minecart, both loaders | **Passes**, game. Armour looks of the ordinary maid are too small for her, as they have their own model |
+| PACK-015 | 286 packs at once, 2,227 looks and 3,556 voices. Each of 469 models standing, waiting, walking on either foot, sneaking, sitting, aiming, with a sword and from behind, looked at by eye and compared before and after each repair. Two models without clothes and one pack of them were run for errors only | LMMX-096 to 098. **Now passes**, game. Six models of 2012 (skinload, Tachikoma) need Minecraft 1.2.5 and do not load. Elsa and Elsa2 have a loose skirt box when sneaking: their own numbers |
 | PACK-008 | Armour of the built-in looks, in the world and in the list | Same picture as before the change |
 
 ## Addons

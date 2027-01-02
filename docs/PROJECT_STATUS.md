@@ -44,10 +44,11 @@
 | 387 ReBirth changes | Sorted by their title only | When needed |
 | Reward setting of the CurseForge project | Only the maintainer can see it | P7S |
 
-## Known limits of 8.2.1
+## Known limits of 8.2.2
 
 **Make a backup of the world first.**
 
+- Models made for Minecraft 1.2.5 do not load. Their looks work if another pack has a newer model of the same name.
 - Models for ModchuLib need ModchuLib v21d. Other versions were not tried.
 - A maid is known to the registry after her area has been loaded once with this version.
 - A recovered maid is as she was at her last copy, up to one minute before she was last seen.

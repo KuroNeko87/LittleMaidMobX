@@ -4,6 +4,15 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## 8.2.2
+
+| Change | Why | Tested |
+|---|---|---|
+| Maids with the models Chloe2, Beverly7, Elsa5 and Maia move as their maker meant: they bend a little when they sneak instead of folding over, and walk with normal steps | Since Minecraft 1.8 the game itself asks a model to move before it draws it, and our drawing did it a second time. Models that *add* to their angles moved twice as far (LMMX-097). Every model is now asked exactly once. Glowing parts and armour follow the same rule | 469 models in nine poses, compared before and after |
+| Packs made for the newer loader of Firis work: Amelia4, Betty2, Cheryl, Allen, Byron, Cecil, the creatures of GSF, the Pre_ characters, the maids with hats, and more | Its classes are called `firis.lmmm`, which we did not know, so about half of the newer packs for 1.12.2 had no models (LMMX-096). Its models expect to be moved *before* they are drawn, and are | Unit, and drawn in the client |
+| Tall maids keep their head above their shoulders when they sneak | The head was set to a fixed height, which is inside the body of a tall model. Now it goes down by the same small step from where it was (LMMX-098) | The same comparison: about 20 models are better, none is worse |
+| The list of packs that were tried is longer by 190. Nothing changes in the mod | The maintainer collected them | See the list |
+
 ## 8.2.1
 
 For Cleanroom and for regular Forge, with the same changes and the same number.
