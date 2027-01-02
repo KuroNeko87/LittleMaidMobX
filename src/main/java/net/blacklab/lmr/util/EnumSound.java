@@ -49,6 +49,8 @@ public enum EnumSound {
 	living_hot(0x507,		"Living Voice at Hot. Null is no Voice",				""),
 	goodmorning(0x551,		"Goodmorning Voice. Null is no Voice",					"entity.wolf.howl"),
 	goodnight(0x561,		"Goodnight Voice. Null is no Voice",					"entity.ghast.warn"),
+	/** Not in the packs from before 8.3.0. A number with 0 at the end, so that it takes no line of another sound. */
+	welcomeBack(0x570,		"Welcome back Voice. Null is no Voice",					""),
 
 
 	Null(0, "", null);
@@ -64,6 +66,11 @@ public enum EnumSound {
 		index = findex;
 		info = finfo;
 		DefaultValue = fdefault;
+	}
+
+	/** What she says by herself now and then, as often as LivingVoiceRate allows. Greetings are always said. */
+	public boolean isChatter() {
+		return (index & 0xff0) == living_daytime.index;
 	}
 
 	/**

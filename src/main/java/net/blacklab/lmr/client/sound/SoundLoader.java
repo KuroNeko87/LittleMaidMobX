@@ -274,7 +274,7 @@ public class SoundLoader {
 				}
 				registry.addName(sound, texture != null ? texture : texname, col, name);
 				names.add(PackFile.small(name));
-				if ((sound.index & 0xf00) == EnumSound.living_daytime.index) {
+				if (sound.isChatter()) {
 					// LivingSound
 					registry.setRatio(name, livingVoiceRate);
 				}

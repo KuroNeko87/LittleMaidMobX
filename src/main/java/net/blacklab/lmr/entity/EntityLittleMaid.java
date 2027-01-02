@@ -316,6 +316,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	protected float maidSoundRate;
 
 	// クライアント専用音声再生フラグ
+	private final WelcomeBack welcomeBack = new WelcomeBack();
+	/** While she looks at whom she has just welcomed back. */
+	private int lookAtMaster;
 	private CopyOnWriteArrayList<EnumSound> playingSound = new CopyOnWriteArrayList<EnumSound>();
 
 	// 実験用
@@ -1062,7 +1065,10 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 				}
 			}
 			playingSound.add(enumsound);
-			maidSoundInterval = 10;
+			if (!enumsound.isChatter()) {
+				// Chatter must not swallow what she has to say.
+				maidSoundInterval = 10;
+			}
 //			float lpitch = LMM_LittleMaidMobNX.cfg_VoiceDistortion ? (rand.nextFloat() * 0.2F) + 0.95F : 1.0F;
 //			LMM_LittleMaidMobNX.proxy.playLittleMaidSound(world, posX, posY, posZ, s, getSoundVolume(), lpitch, false);
 		}
@@ -1568,6 +1574,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		if (maidInventory.getProtectedSlots() != 0) {
 			own.setInteger("protectedSlots", maidInventory.getProtectedSlots());
 		}
+		welcomeBack.write(own);
 		if (unreadData != null) {
 			own.setTag("unread", unreadData);
 		}
@@ -1583,6 +1590,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		setMaidFlags(own.getBoolean("aggressive"), dataWatch_Flags_Aggressive);
 		setMaidFlags(own.getBoolean("guard"), dataWatch_Flags_Guard);
 		maidInventory.setProtectedSlots(own.getInteger("protectedSlots"));
+		welcomeBack.read(own);
 		unreadData = own.hasKey("unread", 10) ? own.getCompoundTag("unread") : null;
 
 		boolean complete = savePart("entity", () -> super.readEntityFromNBT(tag));
@@ -2164,8 +2172,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 					continue;
 				}
 				Voices.Line line = Voices.line(chosen, enumsound, textureNameMain, getColor());
-				boolean living = (enumsound.index & 0xf00) == EnumSound.living_daytime.index;
-				if (line != null && !(living && rand.nextFloat() > line.rate())) {
+				if (line != null && !(enumsound.isChatter() && rand.nextFloat() > line.rate())) {
 					LittleMaidReengaged.Debug("id:%d, se:%04x-%s (%s)", getEntityId(), enumsound.index, enumsound.name(), line.event());
 					playVoice(line.event(), lpitch);
 				}
@@ -2362,6 +2369,9 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 						}
 					}
 				}
+			}
+			if (!world.isRemote) {
+				updateWelcomeBack();
 			}
 			// 時計を持っている
 			// TODO:多分この辺りの処理はおかしい
@@ -3241,6 +3251,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 							playLittleMaidSound(EnumSound.getCake, true);
 							world.setEntityState(this, (byte)7);
 							maidAnniversary = world.getTotalWorldTime();
+							welcomeBack.reset();
 						}else{
 							// ごめんねメイドちゃん
 							world.setEntityState(this, (byte)11);
@@ -3506,6 +3517,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		// 契約記念日と、初期契約期間
 		startWeek();
 		maidAnniversary = world.getTotalWorldTime();
+		welcomeBack.reset();
 		MinecraftForge.EVENT_BUS.post(new EventLMRE.HiredEvent(this, player));
 	}
 
@@ -3522,6 +3534,7 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 	public void changeOwner(EntityPlayer player) {
 		if (!isMaidContractOwner(player)) {
 			maidAnniversary = world.getTotalWorldTime();
+			welcomeBack.reset();
 		}
 		OwnableEntityHelper.setOwner(this, CommonHelper.getPlayerUUID(player));
 		setFreedom(false);
@@ -3535,6 +3548,41 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		playLittleMaidSound(EnumSound.getCake, true);
 		world.setEntityState(this, (byte) 7);
 		MinecraftForge.EVENT_BUS.post(new EventLMRE.HiredEvent(this, player));
+	}
+
+	/** If her employer was away for a long time, she says so when she sees him again. On strike she says nothing. */
+	private void updateWelcomeBack() {
+		EntityPlayer master = mstatMasterEntity;
+		if (master == null || master.isDead || master.isSpectator()) {
+			return;
+		}
+		if (lookAtMaster > 0) {
+			lookAtMaster--;
+			getLookHelper().setLookPositionWithEntity(master, 30F, 30F);
+		}
+		if (ticksExisted % 10 != 0) {
+			return;
+		}
+		double distance = getDistanceSq(master);
+		if (distance > WelcomeBack.HOME * WelcomeBack.HOME) {
+			return;
+		}
+		welcomeBack.near(world.getTotalWorldTime(), System.currentTimeMillis(), LittleMaidReengaged.cfg_welcomeAfter);
+		if (!Rule.WELCOME.isOn() || !isContractEX()) {
+			welcomeBack.done();
+		}
+		if (welcomeBack.isDue() && distance <= WelcomeBack.GREETING * WelcomeBack.GREETING && !master.isPlayerSleeping()
+				&& getAttackTarget() == null && getEntitySenses().canSee(master) && WelcomeBack.isTurn(master, world.getTotalWorldTime())) {
+			welcomeBack.done();
+			lookAtMaster = 60;
+			playLittleMaidSound(EnumSound.welcomeBack, true);
+			world.setEntityState(this, (byte) 7);
+		}
+	}
+
+	/** Still to be said. */
+	public boolean isWelcomeDue() {
+		return welcomeBack.isDue();
 	}
 
 	/** Hired, awake and not told to wait. Tasks of a job ask this first. */

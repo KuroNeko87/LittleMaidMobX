@@ -353,3 +353,5 @@ littleMaidMob.gui.manager.state.in_contract=In a contract
 littleMaidMob.gui.manager.state.in_contract.below=Whoever signs the contract is her new employer
 littleMaidMob.rule.MaidContracts=Transfer contracts
 littleMaidMob.rule.MaidContracts.below=A maid with an empty inventory can be put into a contract. Whoever uses it on the ground is her new employer.
+littleMaidMob.rule.WelcomeBack=Welcome back
+littleMaidMob.rule.WelcomeBack.below=After a day without you, a maid greets you when she sees you again.

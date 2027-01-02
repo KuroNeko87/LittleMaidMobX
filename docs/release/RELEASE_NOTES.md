@@ -7,7 +7,15 @@
 - Empty her inventory, click **Transfer Contract** and confirm. Her contract becomes an item. Hand it to somebody, and whoever uses it on the ground is her new employer.
 - It is the **same maid:** her name, level, look, voice and settings all come with her.
 - A contract counts once, does not burn and does not disappear on the ground. If it is lost anyway, an operator can bring her back with `/lmmx recover`.
-- This is on with **Enhanced.** With Classic, switch it on with `/lmmx rule MaidContracts on` or in the settings of the mod.
+
+**She welcomes you back.** おかえりなさいませ！
+
+- Were you away for a day in the game (20 minutes), or not in the game at all? She looks at you, shows hearts and greets you when she sees you again. Not on strike, of course.
+- Voice packs can have a line for it: `se_welcomeBack`. No pack has it yet, so for now you will mostly see the hearts. **Do you make voices? Please add one!**
+
+Both are on with **Enhanced.** With Classic, switch them on in the settings of the mod, or with `/lmmx rule MaidContracts on` and `/lmmx rule WelcomeBack on`.
+
+**Repaired:** a maid with a clock says good morning and good night every time. Before, she mostly forgot.
 
 | Your game | File |
 |---|---|
