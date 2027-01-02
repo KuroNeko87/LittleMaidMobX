@@ -1,5 +1,23 @@
 # Release notes
 
+## 8.3.0
+
+**You can transfer a maid to another player.**
+
+- Empty her inventory, click **Transfer Contract** and confirm. She becomes an item, her contract. Give it to somebody, and whoever uses it on the ground is her new owner.
+- It is the **same maid:** her name, level, look, voice and settings all come with her.
+- A contract counts once, does not burn and does not disappear on the ground. If it is lost anyway, an operator can bring her back with `/lmmx recover`.
+- This is on with **Enhanced.** With Classic, switch it on with `/lmmx rule MaidContracts on` or in the settings of the mod.
+
+| Your game | File |
+|---|---|
+| **Regular Forge** with Java 8 | `LittleMaidMobX-8.3.0-forge-14.23.5.2860.jar` |
+| **CleanroomMC** with Java 25 | `LittleMaidMobX-8.3.0-cleanroom-0.7.21.jar` |
+
+On a server, everybody needs 8.3.0. Your worlds, settings and packs stay as they are. If you ever go back to an older version, let your maids out of their contracts first.
+
+[Wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki) | [All changes, with reasons](https://github.com/KuroNeko87/LittleMaidMobX/blob/main/docs/CHANGES.md)
+
 ## 8.2.2
 
 **For everybody who loves model packs.** 286 of them were tested at once, and 469 models were checked in nine poses each.

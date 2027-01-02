@@ -131,6 +131,29 @@ public class MaidRegistry extends WorldSavedData {
 		}
 	}
 
+	/**
+	 * Her owner puts her into a contract. After this she is taken out of the world.
+	 *
+	 * @param data all of her
+	 * @return the number of the contract
+	 */
+	public String intoContract(EntityLittleMaid maid, NBTTagCompound data) {
+		seen(maid, false);
+		MaidRecord record = records.get(maid.getUniqueID());
+		record.copy = data.copy();
+		record.copyTime = record.seen;
+		record.state = MaidState.IN_CONTRACT;
+		record.contract = UUID.randomUUID().toString();
+		markDirty();
+		return record.contract;
+	}
+
+	/** False for a copy of a contract that was used, and if she was brought back some other way. A maid from another world is not known here. */
+	public boolean isValid(UUID maid, String contract) {
+		MaidRecord record = records.get(maid);
+		return record == null || record.state == MaidState.IN_CONTRACT && record.contract.equals(contract);
+	}
+
 	private void update(MaidRecord record, EntityLittleMaid maid, boolean withCopy) {
 		record.owner = maid.getMaidMasterUUID();
 		record.name = maid.getName();
@@ -241,7 +264,7 @@ public class MaidRegistry extends WorldSavedData {
 			// Mods that carry creatures take their health away first.
 			maid.setHealth(1F);
 		}
-		maid.setLocationAndAngles(x, y, z, maid.rotationYaw, 0F);
+		maid.appearAt(x, y, z, maid.rotationYaw);
 		maid.setGeneration(before + 1);
 		record.generation = before + 1;
 		if (!world.spawnEntity(maid)) {

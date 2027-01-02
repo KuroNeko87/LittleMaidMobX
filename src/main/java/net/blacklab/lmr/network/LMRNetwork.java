@@ -12,6 +12,7 @@ import net.minecraft.util.ResourceLocation;
 import net.blacklab.lmr.registry.Addons;
 import net.blacklab.lmr.LittleMaidReengaged;
 import net.blacklab.lmr.entity.EntityLittleMaid;
+import net.blacklab.lmr.item.ItemMaidContract;
 import net.blacklab.lmr.registry.MaidManager;
 import net.blacklab.lmr.registry.TargetSettings;
 import net.blacklab.lmr.rules.Rule;
@@ -210,6 +211,9 @@ public class LMRNetwork {
 			if (isName(action)) {
 				Addons.run(maid, owner, action);
 			}
+			break;
+		case SERVER_CONTRACT:
+			ItemMaidContract.make(owner, maid);
 			break;
 		case SYNC_PROTECTED:
 			maid.maidInventory.setProtectedSlots(NetworkHelper.getIntFromPacket(contents, 0));

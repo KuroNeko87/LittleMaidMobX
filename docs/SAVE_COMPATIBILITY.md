@@ -35,6 +35,10 @@ New fields go into one group, `lmmx`. Now: `generation`, rises with each recover
 | `data/lmmx_maids.dat` | The maid registry. If it is deleted, it fills again as maids are seen, but the copies of missing maids are gone |
 | `data/lmmx_set_aside/` | Data of old copies that turned up after a recovery. Never read by the mod |
 
+## Contracts (8.3.0)
+
+A maid in a contract is saved twice: complete in the item `lmreengaged:transfer_contract`, and as the copy in the registry. Going back from 8.3.0 to an older version removes the item, as the game does with every unknown item. So let all maids out of their contracts first. Without that, she is still in the registry and can be recovered after coming back to 8.3.0.
+
 ## Test worlds
 
 | ID | Content | State |

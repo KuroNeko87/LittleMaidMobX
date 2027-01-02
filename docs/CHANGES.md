@@ -4,6 +4,17 @@ Every change to the code of 8.0.1.66, in order. Each entry says what players or 
 
 **Rule for new entries:** no commit that changes the mod without an entry here. "Because it is better" is not a reason; the entry names the fault, the player report or the decision behind it.
 
+## 8.3.0
+
+| Change | Why | Tested |
+|---|---|---|
+| **New setting `MaidContracts`, on in Enhanced, off in Classic: transfer a maid to another player.** "Transfer Contract" in her inventory screen asks once more, and then she is a contract, an item. Whoever uses it on the ground is her owner. She is the same maid with her name, level, look, voice and settings, and follows her new owner | The maintainer wants to give maids away. Until now a maid could only change hands by starving her of sugar for a week, and then anybody with a cake could take her. His design: a button with a confirmation, an item with all her data, and an empty inventory (LMMX-100) | Game: REG-060 to REG-062. The button, the question and the item in the client |
+| Her inventory must be empty, with armour and hands | So nobody gives away his things by mistake. It is checked again on the server | REG-061 |
+| A contract counts once. The registry of maids knows its number, so a copy, for example from creative mode, makes no second maid | Two maids with the same identity would be the old fault of doubled maids again | REG-060 |
+| The contract neither burns nor disappears on the ground. If it is lost all the same, an operator brings her back to her former owner with `/lmmx recover`, and the contract no longer counts. The Maid Manager shows her as "In a contract" | A maid must not be lost with an item | REG-062 |
+| Contracts that exist can be used even where the setting is off | Otherwise a maid would be stuck in hers | REG-060 runs with the setting off when it is used |
+| A maid who has not been paid for a week (on strike) or is waiting to be revived cannot be transferred. The days she has left are kept and not filled up | The contract must not be a way around sugar or death | REG-060 |
+
 ## 8.2.2
 
 | Change | Why | Tested |

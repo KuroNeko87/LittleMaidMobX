@@ -49,7 +49,9 @@ public enum EnumPacketMode {
 	/** The owner wants her calm (0) or aggressive (1). */
 	SERVER_AGGRESSIVE		(0x31,  true,  true, false),
 	/** An action of another mod. Its name. */
-	SERVER_ADDON			(0x32,  true,  true, false);
+	SERVER_ADDON			(0x32,  true,  true, false),
+	/** The owner wants a contract for her, to give her away. */
+	SERVER_CONTRACT			(0x33,  true,  true, false);
 
 	public final byte modeByte;
 	/** It is about one maid. If it goes to the server, only her owner may send it. */

@@ -38,6 +38,9 @@ A test counts only after it has failed once on the old behaviour. The column "Or
 | REG-051 | Nonsense in a book | LMMX-088 | Server stops. **Now passes**, game |
 | REG-052 | The trigger item is used up after 32 times | LMMX-090 | Error. **Now passes**, game |
 | REG-053 | The tab of creative mode shows the three items of the mod | | New. **Passes**, client |
+| REG-060 | A contract brings the same maid to another owner: name, colour, level, look, voice, protected slots, days left. Not by a stranger, not inside a wall, and a copy does nothing | LMMX-100 | New. **Passes**, game |
+| REG-061 | No contract while she wears a helmet, or where the setting is off | LMMX-100 | New. **Passes**, game |
+| REG-062 | A lost contract: she is recovered for her former owner, and the contract does not count any more | LMMX-100 | New. **Passes**, game |
 | REG-046 | Damaged entry in the registry file | Registry | No registry. **Now passes**, unit |
 
 After each: number of maids by ID, every slot with full item data, job, owner, contract, model, level.
