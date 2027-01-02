@@ -29,11 +29,12 @@ Each of these can follow the preset (`preset`) or be set by itself (`on`, `off`)
 | `GuardPlace` | off | on | "Guard" on the movement button |
 | `OtherChests` | off | on | A full maid also uses chests and drawers of other mods, those named in `ChestBlocks`. Drawers only get more of what they already hold |
 | `MaidContracts` | off | on | "Transfer Contract" in her inventory: the contract of a maid with empty slots becomes an item, and whoever uses it on the ground is her new employer. Existing contracts always work |
+| `WelcomeBack` | off | on | A maid who has not had you near for a day greets you when she sees you again. `WelcomeAfter` sets the time |
 | `TeleportToOwner` | on | on | A maid who cannot walk to you appears beside you |
 
 ## Everything else
 
-These count after a restart. They are as in 8.0.1.66, except for `ModelPackInventory`, `BreedLimit` and `ChestBlocks`, which are new.
+These count after a restart. They are as in 8.0.1.66, except for `ModelPackInventory`, `BreedLimit`, `WelcomeAfter` and `ChestBlocks`, which are new.
 
 | Setting | At first | What it does |
 |---|---|---|
@@ -47,6 +48,7 @@ These count after a restart. They are as in 8.0.1.66, except for `ModelPackInven
 | `checkOwnerName` | true | In a world for one player, a maid obeys only the player who hired her. On servers this is always so |
 | `Aggressive` | true | Maids may attack things that do not live, for example minecarts |
 | `BreedLimit` | 10 | A breeder stops if there are so many animals of a kind within 12 blocks |
+| `WelcomeAfter` | 20 | For `WelcomeBack`: for how many minutes you must have been away. 20 are a day in the game |
 | `ChestBlocks` | Iron Chests and Storage Drawers | For `OtherChests`: `mod:block`, or `mod:*` for all of a mod, with commas. Do not name machines |
 | `maidOverdriveDelay` | 32 | How long it takes until she runs fast, 1 to 128 |
 | `DeathMessage` | true | A message when your maid dies |

@@ -44,7 +44,10 @@ Players must approve packs with code. Keep your files unchanged after release: e
 LivingVoiceRate=0.2
 se_hurt=littleMaidMob.hurt
 se_living_daytime=littleMaidMob.living_daytime
+se_welcomeBack=littleMaidMob.welcomeBack
 ```
+
+`se_welcomeBack` is new in 8.3.0: what she says when you come back after a long time, for example おかえりなさいませ. Older versions ignore it, so you can add it to every pack. `LivingVoiceRate` counts only for the lines that begin with `se_living`.
 
 Several files with a number at the end, such as `hurt1.ogg` and `hurt2.ogg`, are chosen at random. A file named after a texture instead of `littleMaidMob` applies to that texture only.
 

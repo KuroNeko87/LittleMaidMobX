@@ -118,6 +118,8 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-098 | The head of tall models is inside their body when they sneak | `ModelLittleMaidBase` set `bipedHead.rotationPointY` to 1 instead of adding 1 | Client, nine poses | PACK-015 | 8.2.2 | **Fixed in 8.2.2** |
 | LMMX-099 | `ClassNotFoundException: ModelLittleMaid`: models made for Minecraft 1.2.5 cannot be used | `old-names-1.2.5.txt`, `Maid125Model` and `Maid125Part` stand in for the maid of that time | Client, 14 packs | OldNamesTest, PACK-016 | 8.2.2 | **Fixed in 8.2.2** |
 | LMMX-100 | Wish: a maid cannot be transferred to another player | `ItemMaidContract`, state `IN_CONTRACT` and the number of the contract in `MaidRegistry`, message `SERVER_CONTRACT`, rule `MaidContracts` | Game, client | REG-060, REG-061, REG-062 | 8.3.0 | **Done in 8.3.0** |
+| LMMX-101 | Wish: a maid welcomes her employer back | `WelcomeBack`, rule `WelcomeBack`, setting `WelcomeAfter`, sound `welcomeBack` | Unit, game, client | REG-063, REG-064 | 8.3.0 | **Done in 8.3.0** |
+| LMMX-102 | Good morning and good night are mostly silent, and chatter swallows other lines | Every sound from 0x500 counted as chatter, and every sound blocked the next for half a second | Heard, log | REG-065 | 8.3.0 | **Fixed in 8.3.0** |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced

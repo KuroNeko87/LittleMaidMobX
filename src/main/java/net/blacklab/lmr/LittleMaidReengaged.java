@@ -146,6 +146,8 @@ public class LittleMaidReengaged {
 	public static int cfg_maidOverdriveDelay = 64;
 	/** No more animals of a kind near her than this. */
 	public static int cfg_breedLimit = 10;
+	/** Minutes. */
+	public static int cfg_welcomeAfter = 20;
 
 	@SidedProxy(clientSide = "net.blacklab.lmr.network.ProxyClient", serverSide = "net.blacklab.lmr.network.ProxyCommon")
 	public static ProxyCommon proxy;
@@ -270,6 +272,8 @@ public class LittleMaidReengaged {
 
 		cfg.setComment("BreedLimit", "A maid breeds no more animals if there are so many of a kind within 12 blocks.");
 		cfg_breedLimit = cfg.getInt("BreedLimit", 10);
+		cfg.setComment("WelcomeAfter", "With WelcomeBack: for how many minutes you must have been away. 20 minutes are a day in the game.");
+		cfg_welcomeAfter = Math.max(1, cfg.getInt("WelcomeAfter", 20));
 		cfg.setComment("ChestBlocks", "Blocks of other mods where a maid may store things, with OtherChests. \"mod:block\" or \"mod:*\". No machines.");
 		OtherChest.setBlocks(cfg.getText("ChestBlocks", OtherChest.DEFAULT_BLOCKS));
 		cfg_maidOverdriveDelay = cfg.getInt("maidOverdriveDelay", 32);

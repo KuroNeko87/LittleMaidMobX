@@ -48,6 +48,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumFacing;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.EnumHand;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
@@ -820,6 +821,31 @@ final class Tests {
 				same(1, pen.all(EntityLittleMaid.class).size(), "maids");
 				owner.inventory.clear();
 			});
+		});
+		test("REG-064", "She welcomes her employer back once, when she sees him, and not on strike", 12, pen -> {
+			Rules.change(Rules.now().with(Rule.WELCOME, true));
+			EntityLittleMaid before = pen.maid(-1, 0, "Escorter", "{Wait:1b}");
+			EntityLittleMaid first = pen.maid(0, 0, "Escorter", "{Wait:1b,lmmx:{welcome:1b}}");
+			EntityLittleMaid second = pen.maid(1, 0, "Escorter", "{Wait:1b,lmmx:{welcome:1b}}");
+			EntityLittleMaid third = pen.maid(0, 1, "Escorter", "{Wait:1b,lmmx:{lastNear:0L,lastNearClock:1L}}");
+			EntityLittleMaid strike = pen.maid(1, 1, "Escorter", "{Wait:1b,LimitCount:-5,lmmx:{welcome:1b}}");
+			EntityPlayerMP owner = pen.owner(0, 20);
+			return tick -> {
+				if (tick == 25) {
+					that(first.isWelcomeDue() && second.isWelcomeDue(), "welcomed from 20 blocks away");
+					that(third.isWelcomeDue(), "nothing is due after years outside of the game");
+					that(!before.isWelcomeDue(), "due at the first meeting");
+					that(!strike.isWelcomeDue(), "due on strike");
+					BlockPos p = pen.at(0, 0, 2);
+					owner.setPosition(p.getX() + 0.5, p.getY(), p.getZ() + 0.5);
+				} else if (tick == 40) {
+					same(2, (first.isWelcomeDue() ? 1 : 0) + (second.isWelcomeDue() ? 1 : 0) + (third.isWelcomeDue() ? 1 : 0), "maids who wait for their turn");
+				} else if (tick == 140) {
+					that(!first.isWelcomeDue() && !second.isWelcomeDue() && !third.isWelcomeDue(), "somebody has not said it");
+					Rules.change(Rules.now().with(Rule.WELCOME, null));
+				}
+				return tick >= 140;
+			};
 		});
 		test("REG-041", "A Maid Porter gives back a maid who can be saved", 5, pen -> {
 			ItemStack porter = new ItemStack(LittleMaidReengaged.maidPorter);

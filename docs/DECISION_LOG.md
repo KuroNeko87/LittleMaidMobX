@@ -57,6 +57,7 @@
 | D-8.3-01 | 2027-01-02 | A maid is transferred as an item, her contract, made by her owner in her inventory screen after a confirmation and only with an empty inventory. Whoever uses it is her new owner. On in Enhanced, off in Classic like every new ability (D-P0-07) | Design of the maintainer |
 | D-8.3-02 | 2027-01-02 | Nobody owns a maid. She is employed under a contract, and that is why she can go on strike. Texts for players say "employer", "works for you", "hired", never "owner" or "yours". Names in code and saves (`OwnerUUID`) stay for compatibility | Wanted by the maintainer |
 | D-8.3-03 | 2027-01-02 | The icon of the Maid Contract is a bought one by finalbossblues. It is in the released JARs, not in the repository, where a drawing of our own takes its place, with a [notice](../THIRD_PARTY_ASSETS.md) that it may not be reused. Known: the Pro Licence of GameDev Market, which he names for his work, allows passing an asset on only as part of a product. Not quite clear: whether a mod counts as that, because he once answered a question about mods with "technically not", but that he could overlook a few icons | Decided by the maintainer, who knows what is unclear and takes responsibility. Only to be reopened with new facts |
+| D-8.3-04 | 2027-01-02 | The welcome (BL-20) goes into 8.3.0, on in Enhanced, off in Classic. The farewell, いってらっしゃいませ, waits | Approved by the maintainer |
 
 ## Open
 

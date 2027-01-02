@@ -41,6 +41,9 @@ A test counts only after it has failed once on the old behaviour. The column "Or
 | REG-060 | A contract brings the same maid to another owner: name, colour, level, look, voice, protected slots, days left. Not by a stranger, not inside a wall, and a copy does nothing | LMMX-100 | New. **Passes**, game |
 | REG-061 | No contract while she wears a helmet, or where the setting is off | LMMX-100 | New. **Passes**, game |
 | REG-062 | A lost contract: she is recovered for her former owner, and the contract does not count any more | LMMX-100 | New. **Passes**, game |
+| REG-063 | When a welcome is due: after a day of the world or 20 minutes outside of the game, not at the first meeting, not for a new employer, kept in saves | LMMX-101 | New. **Passes**, unit |
+| REG-064 | Maids welcome their employer once he is near and seen, one after another. Not from 20 blocks away, not on strike | LMMX-101 | New. **Passes**, game |
+| REG-065 | Greetings are not left to chance, only chatter is, and the new line takes none of another sound | LMMX-101, LMMX-102 | New. **Passes**, unit |
 | REG-046 | Damaged entry in the registry file | Registry | No registry. **Now passes**, unit |
 
 After each: number of maids by ID, every slot with full item data, job, owner, contract, model, level.

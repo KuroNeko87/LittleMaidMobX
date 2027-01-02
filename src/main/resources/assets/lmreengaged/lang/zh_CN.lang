@@ -368,3 +368,5 @@ littleMaidMob.gui.manager.state.in_contract=在契约中
 littleMaidMob.gui.manager.state.in_contract.below=使用契约的人将成为她的新雇主
 littleMaidMob.rule.MaidContracts=转让契约
 littleMaidMob.rule.MaidContracts.below=物品栏为空的女仆可以变成契约。对地面使用它的人就是她的新雇主。
+littleMaidMob.rule.WelcomeBack=欢迎回来
+littleMaidMob.rule.WelcomeBack.below=分别一天以上后，女仆再次见到你时会迎接你。

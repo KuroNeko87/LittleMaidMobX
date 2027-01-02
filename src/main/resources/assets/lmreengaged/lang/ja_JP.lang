@@ -336,3 +336,5 @@ littleMaidMob.gui.manager.state.in_contract=契約書の中
 littleMaidMob.gui.manager.state.in_contract.below=契約書を使った人が新しい雇い主になります
 littleMaidMob.rule.MaidContracts=契約の譲渡
 littleMaidMob.rule.MaidContracts.below=持ち物が空のメイドを契約書にできます。それを地面に使った人が新しい雇い主です。
+littleMaidMob.rule.WelcomeBack=おかえりなさいませ
+littleMaidMob.rule.WelcomeBack.below=1日以上離れていたご主人様を、再会したときに出迎えます。
