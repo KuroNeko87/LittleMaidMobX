@@ -2,7 +2,7 @@
 
 ## 8.2.2
 
-**For everybody who loves model packs.** I tried 286 of them at once, and looked at 469 models in nine poses each.
+**For everybody who loves model packs.** 286 of them were tested at once, and 469 models were checked in nine poses each.
 
 - **Chloe2, Beverly7, Elsa5 and Maia move properly again.** They used to fold over when sneaking and throw their legs about when walking, and that since the days of Minecraft 1.8!
 - **Newer packs work:** Amelia4, Betty2, Cheryl, Allen, the GSF creatures, the Pre_ characters, the maids with the big hats, and everything else made for the newer loader of Firis.
