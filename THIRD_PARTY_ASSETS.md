@@ -14,3 +14,7 @@ The licence of this mod ([LICENSE.md](LICENSE.md)) does **not** cover the files 
 The source on GitHub contains neither. A JAR that is built from there has no voice, and maids make the sounds of the game. The contract has another icon there, drawn for this project, and for that one the licence of the mod counts.
 
 finalbossblues and Amitaro have nothing to do with this mod and do not endorse it.
+
+## Pictures of the project page
+
+`docs/images/curseforge` is not in the JAR. The maids in these pictures are drawn from the model and the textures of the mod, and the licence of the mod counts for them. The other drawings belong to KuroNeko87 and are only for LittleMaidMobX and KNMDF. The typefaces in them are Mochiy Pop One, Fredoka, Nunito Sans, Zen Maru Gothic and others under the SIL Open Font License 1.1.
