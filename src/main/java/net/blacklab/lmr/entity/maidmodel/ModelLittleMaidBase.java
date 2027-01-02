@@ -238,7 +238,7 @@ public abstract class ModelLittleMaidBase extends ModelMultiMMMBase {
 			bipedPelvic.addRotationPointY(-0.5F);
 			bipedPelvic.addRotationPointZ(-0.6F);
 			bipedPelvic.addRotateAngleX(-0.5F);
-			bipedHead.rotationPointY = 1.0F;
+			bipedHead.rotationPointY += 1.0F;
 //			Skirt.setRotationPoint(0.0F, 5.8F, 2.7F);
 			Skirt.rotationPointY -= 0.25F;
 			Skirt.rotationPointZ += 0.00F;

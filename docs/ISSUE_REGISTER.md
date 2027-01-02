@@ -114,6 +114,9 @@ Problems in 8.0.1.66 that this project must fix. Player reports with their sourc
 | LMMX-093 | The heads of models like Chloe2 and Beverly7 lie on the ground beside them | `ModelBase.mh_sin` and `mh_cos` add 360 to an angle below zero, but the angle is in radians | Client, 41 looks | ModelBaseTest | 8.2.1 | **Fixed in 8.2.1** |
 | LMMX-094 | `ClassNotFoundException: net.sistr.lmml.maidmodel.ModelLittleMaidBase`: three models of one pack cannot be used | The first name of the ReBirth loader was not known | Report with a picture | OldNamesTest | 8.2.1 | **Fixed in 8.2.1** |
 | LMMX-095 | A maid with the model Stef disappears, or only her legs are left | `ModelMulti_Stef.setDefaultPause`, and its copies in packs, do not put the upper body back, which sneaking tilts. It adds up with every frame. Now `ModelMulti_Steve` does it before | Client | PACK-012 | 8.2.1 | **Fixed in 8.2.1** |
+| LMMX-096 | `ClassNotFoundException: firis.lmmm.api.model.ModelLittleMaidBase`: newer packs for 1.12.2 have no models | The names of that loader lead to our classes, and `LmmmMaidModel` has what is new in its base class | Client, 71 packs | OldNamesTest, PACK-015 | 8.2.2 | **Fixed in 8.2.2** |
+| LMMX-097 | Chloe2, Beverly7, Elsa5 and Maia fold over when they sneak and walk too wildly | `setRotationAngles` was called by the game and again by `render`, and these models add to their angles. `ModelBaseSolo` now passes on only the call that a model needs, see `movesInRender` | Client, nine poses | PACK-015 | 8.2.2 | **Fixed in 8.2.2** |
+| LMMX-098 | The head of tall models is inside their body when they sneak | `ModelLittleMaidBase` set `bipedHead.rotationPointY` to 1 instead of adding 1 | Client, nine poses | PACK-015 | 8.2.2 | **Fixed in 8.2.2** |
 | LMMX-072 | A full maid who has only sugar and clocks searches chests for ever | Asks only whether she is full | Read | AI-011 | GUI-3 | **Fixed in GUI-3** |
 
 ## Not reproduced

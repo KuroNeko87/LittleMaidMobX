@@ -100,8 +100,7 @@ public class RenderLittleMaid extends RenderModelMulti {
 						Minecraft.getMinecraft().getTextureManager().bindTexture(texInner);
 						GL11.glEnable(GL11.GL_BLEND);
 						GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-						modelFATT.modelInner.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, fcaps);
-						modelFATT.modelInner.setLivingAnimations(fcaps, limbSwing, limbSwingAmount, partialTicks);
+						modelFATT.modelInner.prepare(fcaps, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, partialTicks);
 						modelFATT.modelInner.render(fcaps, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, true);
 					}
 				} else {
@@ -130,6 +129,7 @@ public class RenderLittleMaid extends RenderModelMulti {
 									modelFATT.textureLightColor[2],
 									modelFATT.textureLightColor[3]);
 						}
+						modelFATT.modelInner.prepare(fcaps, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, partialTicks);
 						modelFATT.modelInner.render(fcaps, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, true);
 						RendererHelper.setLightmapTextureCoords(modelFATT.lighting);
 						GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -148,8 +148,7 @@ public class RenderLittleMaid extends RenderModelMulti {
 						Minecraft.getMinecraft().getTextureManager().bindTexture(texOuter);
 						GL11.glEnable(GL11.GL_BLEND);
 						GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-						modelFATT.modelOuter.setRotationAngles(limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, fcaps);
-						modelFATT.modelOuter.setLivingAnimations(fcaps, limbSwing, limbSwingAmount, partialTicks);
+						modelFATT.modelOuter.prepare(fcaps, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, partialTicks);
 						modelFATT.modelOuter.render(fcaps, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, true);
 					}
 				}else{
@@ -178,6 +177,7 @@ public class RenderLittleMaid extends RenderModelMulti {
 									modelFATT.textureLightColor[2],
 									modelFATT.textureLightColor[3]);
 						}
+						modelFATT.modelOuter.prepare(fcaps, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, partialTicks);
 						if(lmm.isArmorVisible(1)) modelFATT.modelOuter.render(fcaps, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, renderScale, true);
 						RendererHelper.setLightmapTextureCoords(modelFATT.lighting);
 						GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

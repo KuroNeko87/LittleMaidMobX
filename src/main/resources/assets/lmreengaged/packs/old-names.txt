@@ -129,6 +129,24 @@ net/sistr/lmml/entity/EntityLittleMaid net/blacklab/lmr/entity/EntityLittleMaid
 net/sistr/lmml/maidmodel/ModelBoxBase$TexturedQuad flipFace func_78235_a
 net/sistr/lmml/entity/EntityLittleMaid aN field_70761_aq
 
+# Packs for the loader of Firis, from 2020 on. Newer packs for 1.12.2 are mostly made for it.
+firis/lmmm/api/caps/IModelCaps net/blacklab/lmr/entity/maidmodel/IModelCaps
+firis/lmmm/api/caps/ModelCapsHelper net/blacklab/lmr/entity/maidmodel/ModelCapsHelper
+firis/lmmm/api/model/AbstractModelBase net/blacklab/lmr/entity/maidmodel/AbstractModelBase
+firis/lmmm/api/model/ModelBase net/blacklab/lmr/entity/maidmodel/ModelBase
+firis/lmmm/api/model/ModelMultiBase net/blacklab/lmr/entity/maidmodel/ModelMultiBase
+firis/lmmm/api/model/ModelMultiMMMBase net/blacklab/lmr/entity/maidmodel/ModelMultiMMMBase
+firis/lmmm/api/model/parts/ModelBox net/blacklab/lmr/entity/maidmodel/ModelBox
+firis/lmmm/api/model/parts/ModelBoxBase net/blacklab/lmr/entity/maidmodel/ModelBoxBase
+firis/lmmm/api/model/parts/ModelPlate net/blacklab/lmr/entity/maidmodel/ModelPlate
+firis/lmmm/api/renderer/ModelRenderer net/blacklab/lmr/entity/maidmodel/ModelRenderer
+firis/lmmm/api/model/ModelLittleMaidBase net/blacklab/lmr/pack/old/LmmmMaidModel
+firis/lmmm/api/model/motion/ILMMotion net/blacklab/lmr/pack/old/LmmmMotion
+firis/lmmm/builtin/model/ModelLittleMaid_Archetype net/blacklab/lmr/entity/maidmodel/ModelLittleMaid_Archetype
+firis/lmmm/builtin/model/ModelLittleMaid_Aug net/blacklab/lmr/entity/maidmodel/ModelLittleMaid_Aug
+firis/lmmm/builtin/model/ModelLittleMaid_Orign net/blacklab/lmr/entity/maidmodel/ModelLittleMaid_Orign
+firis/lmmm/builtin/model/ModelLittleMaid_SR2 net/blacklab/lmr/entity/maidmodel/ModelLittleMaid_SR2
+
 # Minecraft 1.6.4 under its short names. "a b -> c": instead of b in a, call the function c of pack/old/OldGame.
 ls a(F)F -> sin
 ls b(F)F -> cos
