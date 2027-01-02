@@ -11,6 +11,7 @@
 **She welcomes you back.** おかえりなさいませ！
 
 - Were you away for a day in the game (20 minutes), or not in the game at all? She looks at you, shows hearts and greets you when she sees you again. Not on strike, of course.
+
 **She speaks, without any pack!** No more ghast noises.
 
 - She has words for everything now: good morning and good night, rain, snow and heat, cooking, fighting, sugar, and of course the welcome.
@@ -30,6 +31,8 @@ The contract and the welcome are on with **Enhanced.** With Classic, switch them
 The icon of the contract is by [finalbossblues](https://finalbossblues.itch.io/icons). The icon and the voice are not under the licence of the mod, so please do not take them out of it.
 
 On a server, everybody needs 8.3.0. Your worlds, settings and packs stay as they are. If you ever go back to an older version, let your maids out of their contracts first.
+
+**The version for Minecraft 1.12.2 is complete with this.** From here on it gets repairs, so please keep telling me what breaks.
 
 [Wiki](https://github.com/KuroNeko87/LittleMaidMobX/wiki) | [All changes, with reasons](https://github.com/KuroNeko87/LittleMaidMobX/blob/main/docs/CHANGES.md)
 
