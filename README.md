@@ -26,7 +26,7 @@ This is an **unofficial continuation** of LittleMaidReengaged 8.0.1.66 for Minec
 - **A maid who is lost can be brought back.** The world remembers her with everything she had.
 - **The Maid's Totem** saves her life once. *(Enhanced)*
 - **New things she can do:** block with a shield, refill your hotbar while you build, sort your chests, breed your farm animals, and guard a place. *(Enhanced)*
-- **Very old packs show their own models,** such as Maia and ymntSet, made for Minecraft 1.5.1 and 1.6.4. So do many packs converted for LittleMaidReBirth.
+- **Very old packs show their own models,** such as Maia and ymntSet, made for Minecraft 1.5.1 and 1.6.4, and the Tachikoma, made for 1.2.5. So do many packs converted for LittleMaidReBirth.
 - **Packs with programs in them ask first.** Nothing of them runs before you say yes.
 - **Big lists of looks and voices with a search,** instead of clicking through all of them one by one.
 - **Classic or Enhanced,** and every extra has its own switch. If you want her exactly as she was, leave it on Classic.

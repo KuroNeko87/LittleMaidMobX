@@ -1,0 +1,66 @@
+# Names of Minecraft 1.2.5 and of the littleMaidMob of that time. Only for classes made from its ModelLittleMaid, because other
+# versions used the same short names for other things. Written like old-names.txt.
+
+ModelLittleMaid net/blacklab/lmr/pack/old/Maid125Model
+ModelLittleMaid c head
+ModelLittleMaid d hair
+ModelLittleMaid e body
+ModelLittleMaid f rightArm
+ModelLittleMaid g leftArm
+ModelLittleMaid n rightLeg
+ModelLittleMaid o leftLeg
+ModelLittleMaid Skirt skirt
+ModelLittleMaid p ears
+ModelLittleMaid q cloak
+ModelLittleMaid h onGround
+ModelLittleMaid i isRiding
+ModelLittleMaid l textureWidth
+ModelLittleMaid m textureHeight
+ModelLittleMaid r heldLeft
+ModelLittleMaid s heldRight
+ModelLittleMaid t isSneak
+ModelLittleMaid u aimedBow
+ModelLittleMaid a(FFFFFF)V setRotationAngles
+
+ModelRendererLittleMaid net/blacklab/lmr/pack/old/Maid125Part
+ModelRendererLittleMaid c rotationPointX
+ModelRendererLittleMaid d rotationPointY
+ModelRendererLittleMaid e rotationPointZ
+ModelRendererLittleMaid f rotateAngleX
+ModelRendererLittleMaid g rotateAngleY
+ModelRendererLittleMaid h rotateAngleZ
+ModelRendererLittleMaid i mirror
+ModelRendererLittleMaid j showModel
+ModelRendererLittleMaid a(Lqp;)V addChild
+ModelRendererLittleMaid a(FFF)V -> setRotationPoint
+ModelRendererLittleMaid a(FFFIIIF)V -> addBox
+ModelRendererLittleMaid setMirror(Z)V -> setMirror
+ModelRendererLittleMaid setRotateAngle(FFF)V -> setRotateAngle
+ModelRendererLittleMaid setRotateAngleDeg(FFF)V -> setRotateAngleDeg
+
+EntityLittleMaid net/blacklab/lmr/entity/EntityLittleMaid
+EntityLittleMaid bx -> health
+
+ho net/blacklab/lmr/entity/maidmodel/ModelBase
+qp net/blacklab/lmr/entity/maidmodel/ModelRenderer
+qp j showModel
+qp a(FFFIIIF)V -> addBox
+gk a(F)F -> sin
+gk b(F)F -> cos
+gk c(F)F -> sqrt
+gk c(D)I -> floor
+nn net/minecraft/entity/Entity
+acq net/minecraft/entity/EntityLivingBase
+acq f -> entityId
+acq j -> riding
+acq k -> world
+acq o -> posX
+acq q -> posZ
+acq V -> ticksExisted
+acq V()Z -> sneaking
+acq y -> box
+wu e -> top
+xd i(III)Z -> air
+yw net/minecraft/entity/player/EntityPlayer
+ed net/minecraft/entity/passive/EntityVillager
+ed x_()Z -> mating

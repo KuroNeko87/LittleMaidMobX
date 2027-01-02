@@ -1,6 +1,6 @@
 # Packs
 
-Old packs work, from the days of Minecraft 1.5 to those for 1.12.2: [what was tried](../model-framework/PACK_COMPATIBILITY.csv).
+Old packs work, from the days of Minecraft 1.2.5 to those for 1.12.2: [what was tried](../model-framework/PACK_COMPATIBILITY.csv).
 
 1. Put the ZIP as it is into the folder **`LittleMaidPacks`** beside `mods`. The mod makes this folder at the first start. `mods` works as well.
 2. Start the game.

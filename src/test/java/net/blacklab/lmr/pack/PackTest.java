@@ -321,10 +321,10 @@ class PackTest {
 
 	@Test
 	void everyNewNameExists() {
-		for (String name : PackClassLoader.names().values()) {
+		for (String name : PackClassLoader.names().classes.values()) {
 			assertNotNull(getClass().getResource("/" + name + ".class"), name);
 		}
-		for (String function : PackClassLoader.calls().values()) {
+		for (String function : PackClassLoader.names().calls.values()) {
 			assertNotNull(PackClassLoader.descriptor(function), function);
 		}
 		assertTrue(PackClassLoader.isShortName("bfj"));
