@@ -99,7 +99,7 @@ class MaidRegistryTest {
 	@Test
 	void onlyMissingMaidsCanBeRecovered() {
 		for (MaidState state : MaidState.values()) {
-			assertEquals(state == MaidState.NOT_FOUND || state == MaidState.REMOVED, record(state).canBeRecovered(), state.name());
+			assertEquals(state == MaidState.NOT_FOUND || state == MaidState.REMOVED || state == MaidState.IN_CONTRACT, record(state).canBeRecovered(), state.name());
 		}
 	}
 

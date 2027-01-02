@@ -18,9 +18,12 @@ import net.blacklab.lmr.entity.experience.ExperienceUtil;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
 import net.blacklab.lmr.network.MaidList;
 import net.blacklab.lmr.registry.MaidManager;
+import net.blacklab.lmr.item.ItemMaidContract;
 import net.blacklab.lmr.registry.MaidRecord;
 import net.blacklab.lmr.registry.MaidRegistry;
 import net.blacklab.lmr.registry.MaidState;
+import net.blacklab.lmr.rules.Rules;
+import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.registry.TargetSettings;
 import net.blacklab.lmr.rules.Preset;
 import net.blacklab.lmr.util.IFF;
@@ -59,6 +62,12 @@ final class Tests {
 	private static Preset preset;
 
 	private Tests() {}
+
+	/** On the ground beside the middle of the pen. */
+	private static void use(Pen pen, EntityPlayerMP player, ItemStack stack) {
+		player.setHeldItem(EnumHand.MAIN_HAND, stack);
+		stack.getItem().onItemUse(player, pen.world, pen.at(2, -1, 2), EnumHand.MAIN_HAND, EnumFacing.UP, 0, 0, 0);
+	}
 
 	private static void test(String id, String text, int seconds, Function<Pen, GameTest.Going> start) {
 		ALL.add(new GameTest(preset, id, text, seconds, start));
@@ -724,6 +733,93 @@ final class Tests {
 			same(1, answers[0], "answers to one blow");
 			that(maid.isEntityAlive(), "she is dead");
 			return null;
+		});
+		test("REG-060", "A contract brings the same maid to another owner, once", 5, pen -> {
+			Rules.change(Rules.now().with(Rule.CONTRACT, true));
+			EntityLittleMaid maid = pen.maid(0, 0, "Escorter", "{CustomName:\"Rosa\",Color:5,Wait:1b,LimitCount:30000,Dimension:-1,\"lmreengaged:MAID_EXP\":5000f,lmmx:{voice:\"a voice\",aggressive:1b,protectedSlots:3}}");
+			int level = maid.getMaidLevel();
+			String look = maid.getModelNameMain();
+			UUID id = maid.getUniqueID();
+			EntityPlayerMP owner = pen.owner(1, 0);
+			EntityPlayerMP other = pen.stranger(-1, 0);
+			owner.inventory.clear();
+			that(!ItemMaidContract.make(other, maid), "a stranger may");
+			that(ItemMaidContract.make(owner, maid), "no contract");
+			Rules.change(Rules.now().with(Rule.CONTRACT, null));
+			ItemStack contract = owner.inventory.getStackInSlot(0).copy();
+			owner.inventory.clear();
+			that(!contract.isEmpty(), "he has no contract");
+			that(maid.isDead, "she is still there");
+			same(MaidState.IN_CONTRACT, MaidRegistry.of(pen.world).get(id).state, "state");
+			ItemStack copy = contract.copy();
+			return after(1, () -> {
+				pen.set(2, 0, 2, "stone");
+				pen.set(2, 1, 2, "stone");
+				use(pen, other, contract);
+				that(!other.getHeldItemMainhand().isEmpty(), "used inside a wall");
+				same(0, pen.all(EntityLittleMaid.class).size(), "maids inside a wall");
+				pen.set(2, 1, 2, "air");
+				pen.set(2, 0, 2, "air");
+				use(pen, other, contract);
+				that(other.getHeldItemMainhand().isEmpty(), "the contract is left");
+				List<EntityLittleMaid> maids = pen.all(EntityLittleMaid.class);
+				same(1, maids.size(), "maids");
+				EntityLittleMaid again = maids.get(0);
+				same(id, again.getUniqueID(), "id");
+				same("Rosa", again.getName(), "name");
+				same(5, again.getColor(), "colour");
+				same(level, again.getMaidLevel(), "level");
+				same(look, again.getModelNameMain(), "look");
+				same("a voice", again.getVoice(), "voice");
+				that(again.isAggressive(), "no longer aggressive");
+				same(3, again.maidInventory.getProtectedSlots(), "protected slots");
+				same(0, again.dimension, "dimension");
+				that(again.getContractLimitDays() <= 2, "a new week for nothing: " + again.getContractLimitDays());
+				that(again.isMaidContractOwner(other) && !again.isMaidContractOwner(owner), "wrong owner");
+				that(!again.isMaidWait() && !again.isFreedom(), "she does not follow him");
+				same(other.getUniqueID(), MaidRegistry.of(pen.world).get(id).owner, "owner in the registry");
+				same(MaidState.LOADED, MaidRegistry.of(pen.world).get(id).state, "state");
+				use(pen, other, copy);
+				same(1, pen.all(EntityLittleMaid.class).size(), "maids after using a copy");
+				that(!other.getHeldItemMainhand().isEmpty(), "the copy is gone");
+				again.onRemovedFromWorld();
+				that(!MaidRegistry.of(pen.world).isValid(id, copy.getTagCompound().getString("Number")), "the copy counts while she is away");
+				again.setDead();
+				other.setHeldItem(EnumHand.MAIN_HAND, ItemStack.EMPTY);
+			});
+		});
+		test("REG-061", "No contract while she has anything, or where it is switched off", 5, pen -> {
+			EntityPlayerMP owner = pen.owner(1, 0);
+			EntityLittleMaid maid = pen.maid(0, 0, "Escorter", "{}", "iron_helmet");
+			Rules.change(Rules.now().with(Rule.CONTRACT, true));
+			that(!ItemMaidContract.make(owner, maid), "with a helmet");
+			for (int slot = 0; slot < maid.maidInventory.getSizeInventory(); slot++) {
+				maid.maidInventory.setInventorySlotContents(slot, ItemStack.EMPTY);
+			}
+			Rules.change(Rules.now().with(Rule.CONTRACT, false));
+			that(!ItemMaidContract.make(owner, maid), "switched off");
+			Rules.change(Rules.now().with(Rule.CONTRACT, null));
+			that(maid.isEntityAlive(), "she is gone");
+			return null;
+		});
+		test("REG-062", "If a contract is lost, an operator brings her back, and it does not count any more", 5, pen -> {
+			Rules.change(Rules.now().with(Rule.CONTRACT, true));
+			EntityLittleMaid maid = pen.maid(0, 0, "Escorter", "{}");
+			EntityPlayerMP owner = pen.owner(1, 0);
+			owner.inventory.clear();
+			that(ItemMaidContract.make(owner, maid), "no contract");
+			Rules.change(Rules.now().with(Rule.CONTRACT, null));
+			ItemStack contract = owner.inventory.getStackInSlot(0).copy();
+			MaidRegistry registry = MaidRegistry.of(pen.world);
+			return after(1, () -> {
+				EntityLittleMaid again = registry.recover(registry.get(maid.getUniqueID()), pen.world, maid.posX, maid.posY, maid.posZ);
+				that(again != null, "not recovered");
+				that(again.isMaidContractOwner(owner), "not for her owner");
+				use(pen, owner, contract);
+				that(!owner.getHeldItemMainhand().isEmpty(), "the contract was used");
+				same(1, pen.all(EntityLittleMaid.class).size(), "maids");
+				owner.inventory.clear();
+			});
 		});
 		test("REG-041", "A Maid Porter gives back a maid who can be saved", 5, pen -> {
 			ItemStack porter = new ItemStack(LittleMaidReengaged.maidPorter);

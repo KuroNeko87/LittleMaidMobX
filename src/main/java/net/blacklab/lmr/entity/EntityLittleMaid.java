@@ -3509,6 +3509,34 @@ public class EntityLittleMaid extends EntityTameable implements IModelEntity {
 		MinecraftForge.EVENT_BUS.post(new EventLMRE.HiredEvent(this, player));
 	}
 
+	/** Before she enters the world from saved data. Her data names the dimension it was written in, which may be another one. */
+	public void appearAt(double x, double y, double z, float yaw) {
+		dimension = world.provider.getDimension();
+		setLocationAndAngles(x, y, z, yaw, 0F);
+		rotationYawHead = renderYawOffset = yaw;
+		motionX = motionY = motionZ = 0D;
+		fallDistance = 0F;
+	}
+
+	/** By a contract. She keeps everything else, also the days she has left. Her old home means nothing any more, so she follows him. */
+	public void changeOwner(EntityPlayer player) {
+		if (!isMaidContractOwner(player)) {
+			maidAnniversary = world.getTotalWorldTime();
+		}
+		OwnableEntityHelper.setOwner(this, CommonHelper.getPlayerUUID(player));
+		setFreedom(false);
+		setTracer(false);
+		setMaidWait(false);
+	}
+
+	/** As if he had just hired her, but without a new week. */
+	public void welcome(EntityPlayer player) {
+		AchievementsLMRE.grantAdvancement(player, "contract");
+		playLittleMaidSound(EnumSound.getCake, true);
+		world.setEntityState(this, (byte) 7);
+		MinecraftForge.EVENT_BUS.post(new EventLMRE.HiredEvent(this, player));
+	}
+
 	/** Hired, awake and not told to wait. Tasks of a job ask this first. */
 	public boolean mayWork() {
 		return isContractEX() && !isMaidWaitEx() && isEntityAlive();

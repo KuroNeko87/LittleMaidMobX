@@ -95,6 +95,9 @@ public class CommandMaids extends CommandBase {
 			if (maid.state == MaidState.REMOVED) {
 				say(sender, "She was taken without dying. If another mod is carrying her, put her down there instead.");
 			}
+			if (maid.state == MaidState.IN_CONTRACT) {
+				say(sender, "She is in a contract that her owner made. It becomes worthless, and she belongs to him again.");
+			}
 			say(sender, "To do it: /lmmx recover " + shortId(maid) + " confirm");
 			return;
 		}

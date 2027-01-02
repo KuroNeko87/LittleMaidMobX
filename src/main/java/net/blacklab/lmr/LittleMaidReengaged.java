@@ -22,6 +22,7 @@ import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.event.EventHookLMRE;
 import net.blacklab.lmr.item.ItemMaidPorter;
 import net.blacklab.lmr.item.ItemMaidSpawnEgg;
+import net.blacklab.lmr.item.ItemMaidContract;
 import net.blacklab.lmr.item.ItemMaidTotem;
 import net.blacklab.lmr.item.ItemTriggerRegisterKey;
 import net.blacklab.lmr.network.GuiHandler;
@@ -80,7 +81,7 @@ public class LittleMaidReengaged {
 
 	public static final String DOMAIN = "lmreengaged";
 	public static final String NAME = "LittleMaidMobX";
-	public static final String VERSION = "8.2.2";
+	public static final String VERSION = "8.3.0";
 	public static final String ACCEPTED_MCVERSION = "[1.12.2]";
 	public static final int VERSION_CODE = 1;
 	public static final String DEPENDENCIES = "required-after:forge@[1.12.2-14.23.0.2517,)";
@@ -166,6 +167,7 @@ public class LittleMaidReengaged {
 	public static ItemTriggerRegisterKey registerKey;
 	public static ItemMaidPorter maidPorter;
 	public static ItemMaidTotem maidTotem;
+	public static ItemMaidContract maidContract;
 
 	/** The items of Firis's Patch, and its sugar box. */
 	public static final List<Item> fromFiris = new ArrayList<>();
@@ -319,6 +321,8 @@ public class LittleMaidReengaged {
 
 		maidTotem = new ItemMaidTotem();
 		ForgeRegistries.ITEMS.register(maidTotem);
+		maidContract = new ItemMaidContract();
+		ForgeRegistries.ITEMS.register(maidContract);
 		ForgeRegistries.RECIPES.register(new ItemMaidTotem.Recipe(maidTotem, "dgd", "gag", "dgd", 'd', "gemDiamond", 'g', "ingotGold", 'a', Items.GOLDEN_APPLE));
 
 		Block sugarBox = new Block(Material.PISTON).setHardness(5).setResistance(20).setLightLevel(1)

@@ -31,6 +31,9 @@ public class MaidRecord {
 
 	public static final int NO_ORDER = 0, WAIT = 1, GO_ON = 2;
 
+	/** While she is in a contract: which one. Only this one counts. */
+	public String contract = "";
+
 	/** Number of the entity in the world now. Not saved. */
 	transient int entityId = -1;
 
@@ -39,7 +42,7 @@ public class MaidRecord {
 	}
 
 	public boolean canBeRecovered() {
-		return copy != null && (state == MaidState.NOT_FOUND || state == MaidState.REMOVED);
+		return copy != null && (state == MaidState.NOT_FOUND || state == MaidState.REMOVED || state == MaidState.IN_CONTRACT);
 	}
 
 	NBTTagCompound write() {
@@ -60,6 +63,9 @@ public class MaidRecord {
 		tag.setInteger("Generation", generation);
 		if (order != NO_ORDER) {
 			tag.setInteger("Order", order);
+		}
+		if (state == MaidState.IN_CONTRACT) {
+			tag.setString("Contract", contract);
 		}
 		if (copy != null) {
 			tag.setTag("Copy", copy);
@@ -90,6 +96,7 @@ public class MaidRecord {
 		}
 		record.generation = tag.getInteger("Generation");
 		record.order = tag.getInteger("Order");
+		record.contract = tag.getString("Contract");
 		if (tag.hasKey("Copy", 10)) {
 			record.copy = tag.getCompoundTag("Copy");
 			record.copyTime = tag.getLong("CopyTime");

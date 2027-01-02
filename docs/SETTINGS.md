@@ -28,6 +28,7 @@ Each of these can follow the preset (`preset`) or be set by itself (`on`, `off`)
 | `BreedAnimals` | off | on | A maid with wheat or seeds in her hand breeds animals |
 | `GuardPlace` | off | on | "Guard" on the movement button |
 | `OtherChests` | off | on | A full maid also uses chests and drawers of other mods, those named in `ChestBlocks`. Drawers only get more of what they already hold |
+| `MaidContracts` | off | on | "Transfer Contract" in her inventory: a maid with empty slots becomes an item, and whoever uses it on the ground is her new owner. Existing contracts always work |
 | `TeleportToOwner` | on | on | A maid who cannot walk to you appears beside you |
 
 ## Everything else

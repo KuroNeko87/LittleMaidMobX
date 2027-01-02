@@ -29,12 +29,14 @@ import net.blacklab.lmr.entity.EntityLittleMaid;
 import net.blacklab.lmr.entity.experience.ExperienceUtil;
 import net.blacklab.lmr.inventory.ContainerInventoryLittleMaid;
 import net.blacklab.lmr.inventory.InventoryLittleMaid;
+import net.blacklab.lmr.item.ItemMaidContract;
 import net.blacklab.lmr.network.EnumPacketMode;
 import net.blacklab.lmr.rules.Rule;
 import net.blacklab.lmr.util.helper.NetworkHelper;
 import net.minecraft.block.material.Material;
 import net.blacklab.lmr.util.manager.ModelManager;
 import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiYesNo;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.gui.inventory.GuiInventory;
@@ -90,6 +92,7 @@ public class GuiMaidInventory extends GuiContainer {
 	private static final int BUTTON_TEMPER = 401;
 	private static final int BUTTON_PROTECT = 402;
 	private static final int BUTTON_MANAGER = 403;
+	private static final int BUTTON_CONTRACT = 404;
 	/** And those after it. */
 	private static final int BUTTON_ADDON = 500;
 
@@ -150,6 +153,11 @@ public class GuiMaidInventory extends GuiContainer {
 				I18n.format("littleMaidMob.gui.button.protect", Integer.bitCount(entitylittlemaid.maidInventory.getProtectedSlots())),
 				TextFormatting.GRAY + I18n.format(choosingSlots ? "littleMaidMob.gui.button.protect.end" : "littleMaidMob.gui.button.protect.below"))));
 
+		addButton(new GuiButtonIcon(BUTTON_CONTRACT, left, guiTop + 132, () -> new ItemStack(LittleMaidReengaged.maidContract), () -> Arrays.asList(
+				I18n.format("littleMaidMob.contract.button"),
+				ItemMaidContract.hasNothing(entitylittlemaid) ? TextFormatting.GRAY + I18n.format("littleMaidMob.contract.button.below")
+						: TextFormatting.RED + I18n.format("littleMaidMob.contract.button.notempty")))).visible = Rule.CONTRACT.isOnHere();
+
 		addButton(new GuiButtonIcon(BUTTON_MANAGER, guiLeft + xSize + 2, guiTop, () -> new ItemStack(Items.WRITABLE_BOOK),
 				() -> Collections.singletonList(I18n.format("littleMaidMob.gui.manager.title"))));
 
@@ -182,6 +190,12 @@ public class GuiMaidInventory extends GuiContainer {
 		for (GuiButton button : buttonList) {
 			if (button.id >= BUTTON_ADDON) {
 				button.visible = AddonButtons.all().get(button.id - BUTTON_ADDON).isShown(entitylittlemaid);
+			}
+		}
+		for (GuiButton button : buttonList) {
+			if (button.id == BUTTON_CONTRACT) {
+				button.visible = Rule.CONTRACT.isOnHere();
+				button.enabled = ItemMaidContract.hasNothing(entitylittlemaid);
 			}
 		}
 		int boost = entitylittlemaid.getExpBooster();
@@ -635,6 +649,10 @@ public class GuiMaidInventory extends GuiContainer {
 		case BUTTON_PROTECT:
 			choosingSlots = !choosingSlots;
 			break;
+		case BUTTON_CONTRACT:
+			mc.displayGuiScreen(new GuiYesNo(this, I18n.format("littleMaidMob.contract.ask", entitylittlemaid.getName()), I18n.format("littleMaidMob.contract.ask.below"),
+					I18n.format("littleMaidMob.contract.yes"), I18n.format("gui.cancel"), BUTTON_CONTRACT));
+			break;
 		case BUTTON_BOOST_MINUS:
 			setBoost(entitylittlemaid.getExpBooster() - 1);
 			break;
@@ -653,6 +671,15 @@ public class GuiMaidInventory extends GuiContainer {
 				entitylittlemaid.syncMaidArmorVisible();
 			}
 			break;
+		}
+	}
+
+	@Override
+	public void confirmClicked(boolean yes, int question) {
+		mc.displayGuiScreen(this);
+		if (yes && question == BUTTON_CONTRACT) {
+			// The server closes this screen.
+			entitylittlemaid.syncNet(EnumPacketMode.SERVER_CONTRACT, new byte[0]);
 		}
 	}
 

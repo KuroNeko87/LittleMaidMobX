@@ -44,7 +44,7 @@
 | 387 ReBirth changes | Sorted by their title only | When needed |
 | Reward setting of the CurseForge project | Only the maintainer can see it | P7S |
 
-## Known limits of 8.2.2
+## Known limits of 8.3.0
 
 **Make a backup of the world first.**
 

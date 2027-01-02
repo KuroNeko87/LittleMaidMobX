@@ -15,7 +15,9 @@ public enum MaidState {
 	/** Taken out of the world without dying, for example picked up by another mod. */
 	REMOVED,
 	/** Her chunk was loaded, but she was not in it. */
-	NOT_FOUND;
+	NOT_FOUND,
+	/** In a contract that goes to another owner. See ItemMaidContract. */
+	IN_CONTRACT;
 
 	static MaidState byName(String name) {
 		for (MaidState state : values()) {
