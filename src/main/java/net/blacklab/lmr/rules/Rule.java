@@ -21,7 +21,7 @@ public enum Rule {
 	BREED("BreedAnimals", false, true, "A maid with wheat or seeds in her hand breeds animals, up to BreedLimit of a kind."),
 	GUARD("GuardPlace", false, true, "Maids can guard the place where they stand: they fight around it and go back to it."),
 	OTHER_CHESTS("OtherChests", false, true, "A full maid also uses the chests and drawers of other mods that are named in ChestBlocks. Drawers only get what they already hold."),
-	CONTRACT("MaidContracts", false, true, "An owner can turn a maid with an empty inventory into a contract. Whoever uses it on the ground is her new owner.");
+	CONTRACT("MaidContracts", false, true, "The contract of a maid with an empty inventory can be transferred. Whoever uses it on the ground is her new employer.");
 
 	/** In the settings file. */
 	public final String key;

@@ -59,7 +59,7 @@ public class CommandMaids extends CommandBase {
 		} else if (action.equals("info") && args.length == 2) {
 			MaidRecord maid = find(registry, args[1]);
 			say(sender, line(maid));
-			say(sender, "ID " + maid.maid + ", owner " + maid.owner);
+			say(sender, "ID " + maid.maid + ", employer " + maid.owner);
 			say(sender, "Job " + maid.job + ", health " + maid.health + ", look " + maid.look + ", recovered " + maid.generation + " times");
 			say(sender, maid.copy == null ? "No copy of her data." : "Copy of her data: " + age(server, maid.copyTime) + " old.");
 		} else if (action.equals("recover") && (args.length == 2 || args.length == 3 && args[2].equals("confirm"))) {
@@ -96,7 +96,7 @@ public class CommandMaids extends CommandBase {
 				say(sender, "She was taken without dying. If another mod is carrying her, put her down there instead.");
 			}
 			if (maid.state == MaidState.IN_CONTRACT) {
-				say(sender, "She is in a contract that her owner made. It becomes worthless, and she belongs to him again.");
+				say(sender, "Her contract is being transferred. It becomes worthless, and she works for her former employer again.");
 			}
 			say(sender, "To do it: /lmmx recover " + shortId(maid) + " confirm");
 			return;

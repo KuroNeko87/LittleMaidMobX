@@ -6,7 +6,7 @@ Worlds of LittleMaidReengaged 8.0.1.66 and of Firis's Patch open as they are, wi
 
 ## Servers
 
-- A maid obeys only her owner. Nobody else can open, change or lead her.
+- A maid obeys only her employer. Nobody else can open, change or lead her.
 - Operators: `/lmmx rules`, `/lmmx preset Enhanced`, `/lmmx rule CallMaids on`.
 - Settings are in `config/LittleMaidReengaged.cfg`: [all of them](../SETTINGS.md).
 
